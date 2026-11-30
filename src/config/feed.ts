@@ -69,15 +69,15 @@ export const FEED = {
     /** Opacity of the noise sheet. Under the multiplexer's own 0.06 on purpose. */
     alpha: 0.04,
     /**
-     * How often the noise pattern jumps, ms. Stepped, never per frame: analogue
-     * shimmer without a strobe. This is deliberately outside the 2 second loop
-     * floor, which governs coherent swings of brightness or position: this is
-     * uncorrelated static at 4 percent opacity, it carries no rhythm the eye
-     * can lock onto, the multiplexer inset shipped the same treatment at 120ms
-     * in Phase 10, and the whole sheet obeys the SCREEN EFFECTS toggle. Never
-     * set this below 120.
+     * How often the noise pattern jumps, ms. 0 means a fixed grain: the
+     * pattern is generated once and never re-rolled, so there is no temporal
+     * flicker at all. That is the default, because the spec's comfort rule
+     * (grain static per frame, never read as flicker) was never signed off
+     * for the old stepped static. Any other value re-rolls the pattern that
+     * often; it was 150 before the feel-pass completion. If it is ever turned
+     * back on, never set it below 120.
      */
-    stepMs: 150,
+    stepMs: 0,
     /** Edge of the generated noise tile, px. */
     tilePx: 64,
   },
