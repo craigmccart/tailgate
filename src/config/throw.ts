@@ -64,8 +64,10 @@ export const THROW = {
     /** Reticle radius when the aim point is inside throw range, px. */
     reticleRadiusPx: 3,
     /**
-     * Reticle radius while the aim is pinned at maxRangePx, px: the pointer is
-     * past where a bolt can reach, so the landing point is only a suggestion.
+     * Reticle radius while the mouse aim is pinned at maxRangePx, px: the
+     * pointer is past where a bolt can reach, so the landing point is only a
+     * suggestion. Right-stick aim is never clamped (it sets direction only and
+     * full range is a real landing point), so it keeps the full-size reticle.
      */
     reticleClampedRadiusPx: 1.6,
     /** Reticle opacity at full aim visibility. */
