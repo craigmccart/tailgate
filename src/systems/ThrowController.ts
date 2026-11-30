@@ -6,6 +6,7 @@ import { Bolt } from '../entities/Bolt';
 import { recordBoltThrown } from '../state/runStats';
 import { AimDisplayState } from './AimDisplayState';
 import { aimArcDots, reticleRadius } from './aimArc';
+import { pointerAimPoint, stickAimPoint, type AimPoint } from './aimPoint';
 
 /**
  * Handles the distraction throw: aiming, the throw trigger, the live bolts and
@@ -138,20 +139,17 @@ export class ThrowController {
 
   /**
    * The aim point, clamped to throw range, and whether it was clamped. Right
-   * stick wins over the mouse; stick aim always sits at full range.
+   * stick wins over the mouse; stick aim always sits at full range and is
+   * never marked clamped (see systems/aimPoint.ts).
    */
   private computeAim(
     scene: Phaser.Scene,
     px: number,
     py: number,
     pad: Phaser.Input.Gamepad.Gamepad | undefined
-  ): { x: number; y: number; clamped: boolean } {
-    const player = new Phaser.Math.Vector2(px, py);
-
+  ): AimPoint {
     if (pad && pad.rightStick.length() >= THROW.aimDeadzone) {
-      const dir = pad.rightStick.clone().normalize();
-      const p = player.add(dir.scale(THROW.maxRangePx));
-      return { x: p.x, y: p.y, clamped: true };
+      return stickAimPoint(px, py, pad.rightStick.x, pad.rightStick.y, THROW.maxRangePx);
     }
 
     const pointer = scene.input.activePointer;
@@ -159,13 +157,7 @@ export class ThrowController {
     // keeps easing after that (travel and pointer look-ahead), so work the
     // world point out afresh through the camera, or the aim would trail the cursor.
     pointer.updateWorldPoint(scene.cameras.main);
-    const aim = new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
-    const to = aim.clone().subtract(player);
-    if (to.length() > THROW.maxRangePx) {
-      const p = player.add(to.normalize().scale(THROW.maxRangePx));
-      return { x: p.x, y: p.y, clamped: true };
-    }
-    return { x: aim.x, y: aim.y, clamped: false };
+    return pointerAimPoint(px, py, pointer.worldX, pointer.worldY, THROW.maxRangePx);
   }
 
   private drawTrajectory(
