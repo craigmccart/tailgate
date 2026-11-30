@@ -27,12 +27,17 @@
 - P25-3 Portrait is optional at build time. Load `public/assets/portrait/operative.png` if it exists; where it does not, draw today's NO PHOTO treatment in the same rectangle. All three placements are 4:5. The texture filters linearly.
 - P25-4 Kiosk badge. The printed badge replaces BADGE NONE ISSUED when an engagement has been selected this session, or when saved progress exists.
 - P25-5 Report byline. Page one's CONSULTANT row carries the full name with the company if it fits without shrinking anything (it does: see Task 5).
-- P25-6 Counters. Add `breakerThrown` to RunStats. "Console loop used" is derived from the existing `feedsFrozen`. Add one recording-only stat for the cameras whose live view held the player. Nothing reads these during play.
+- P25-6 Counters. Add `breakerThrown` to RunStats. "Console loop used" is derived from the existing `feedsFrozen`. Add one recording-only stat, `cameraCover`, per camera: `crossed` when its live view held the player, `noticed` (sticky) when it also pinged or alarmed on them. Nothing reads these during play.
 - P25-7 Controls assessed. Verdicts are `BYPASSED`, `EVADED` (CCTV only) and `NOT EXERCISED`. Guards are left out. Controls live in `public/data/<level>/controls.json`; a pure module turns RunStats plus that file into verdicts. Every "the door is the only way in" assumption is checked against the wall data by a test.
 - P25-8 Report pages. Page one is unchanged and nothing on it shrinks or moves. Page two holds Controls assessed and the signature block with the portrait. Left and right, the d-pad and the shoulder buttons flip pages, only after the reveal has finished. A small page marker sits in the footer. Export saves the page on screen.
 - P25-9 Briefing line. One assessment-question line per level in `levels.json`, in the briefing's existing voice.
 - Visual identity (AGENTS.md): every new element is a corporate access-control artefact in the fixed palette (`PALETTE` / `PALETTE_HEX` from `src/config/palette.ts`, never literals except the existing `0x0e1116` / `0x151a21` fills already used by these scenes) and fonts (`FONTS.display` Saira Condensed, `FONTS.mono` IBM Plex Mono). Never a default look.
-- Browser checks use only the built-in browser pane (`mcp__Claude_Browser__*`), with your own `tabId` from `tabs_create` on every call. The chrome-devtools Chrome is reserved for another stream: do not use it. Dev server: `npx vite --port 5182 --strictPort` from this worktree, in the background; stop the process you started when done. Read `C:/Repos/Tailgate/.claude/finish/browser-testing.md` first (timer trick for a hidden pane, `window.__game`). Set the viewport to 960 by 540 (`resize_window` width 960, height 540) and HUD SCALE to its largest, 1.4x (SETTINGS screen, HUD SCALE row), before captures. Screenshots go to `output/phase25/` (git-ignored).
+- Browser checks use only the built-in browser pane (`mcp__Claude_Browser__*`), with your own `tabId` from `tabs_create` on every call. The chrome-devtools Chrome is reserved for another stream: do not use it. Dev server: `npx vite --port 5182 --strictPort` from this worktree, in the background; stop the process you started when done. Read `C:/Repos/Tailgate/.claude/finish/browser-testing.md` first (timer trick for a hidden pane, `window.__game`). Set the viewport to 960 by 540 (`resize_window` width 960, height 540) before captures. HUD SCALE is not touched: only the building HUD reads it, and no screen in this phase is part of that HUD.
+- Capture recipe (every "Save `output/phase25/<name>.png`" below means this). The pane's own screenshot comes back to you with no file path, so files are written by a tiny local receiver instead:
+  1. Once per task, write `output/phase25/save-server.mjs` (the folder is git-ignored; never commit the script): a `node:http` server on `127.0.0.1:5192` that answers `OPTIONS` with `204` and `POST /<name>` by writing the request body to `output/phase25/<name>`, accepting only names matching `^[a-z0-9-]+\.(png|json)$` (anything else gets `400`), and sends `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: POST, OPTIONS` and `Access-Control-Allow-Headers: content-type` on every response. Start it with `node output/phase25/save-server.mjs` in the background; stop it with the dev server.
+  2. In `javascript_tool`: `await new Promise((r) => window.__game.renderer.snapshot((img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.toBlob((b) => fetch('http://127.0.0.1:5192/<name>.png', { method: 'POST', body: b }).then((res) => r(res.status)), 'image/png'); }))`. Expected: `200`.
+  3. Open the saved file with the Read tool and check every "Must be true" item against it. Write each item and its result (true, or what you saw instead) in your task report. A check you could not make is reported as not made, never as passed.
+- Fresh profile. Starting `'report'` from the console runs its `create()`, which calls `recordCompletion` and `unlockLevel` and so writes saved progress. Before any check that assumes a fresh profile, run `localStorage.removeItem('tailgate.progress')` and reload.
 
 ## Review Focus
 
@@ -56,7 +61,7 @@
 - [ ] **Step 1: Insert this exact text** (one blank line before and after, matching the Phase 22 and 23 entries)
 
 ```markdown
-**Phase 25, the operative.** The game's red teamer gets a name and a face. The kiosk's visitor line and the pause badge print A. REYES, and once an engagement has been picked this session, or the browser holds saved progress, the kiosk prints a visitor badge where it said NONE ISSUED. The kiosk badge, the pause badge and the report's signature block show the operative's portrait when `public/assets/portrait/operative.png` is in the build, and today's NO PHOTO box in the same 4:5 frame when it is not, so the game ships and plays either way. The portrait is Craig's own, made through his ChatGPT account, and nobody else sources a face. The briefing's SCOPE block gains one line per site stating the assessment question. The Engagement Report becomes two pages. Page one is exactly as before, except that the consultant's name, Alex Reyes, joins the CONSULTANT row. Page two lists the site's own controls from a `controls.json` per site, each with a verdict: BYPASSED (the run used that route or tool), EVADED (CCTV only: the player crossed a live camera's view without a loop or the breaker) or NOT EXERCISED. There is no "held", because the game cannot see a failed attempt, and guards are not listed. Two recording-only run stats feed it: breaker throws and the cameras whose live view held the player. Page two ends with a signature block. Left and right, the d-pad or the shoulder buttons turn the page once the rating stamp has landed, clicking the page marker turns it too, and EXPORT saves the page on screen.
+**Phase 25, the operative.** The game's red teamer gets a name and a face. The kiosk's visitor line and the pause badge print A. REYES, and once an engagement has been picked this session, or the browser holds saved progress, the kiosk prints a visitor badge where it said NONE ISSUED. The kiosk badge, the pause badge and the report's signature block show the operative's portrait when `public/assets/portrait/operative.png` is in the build, and today's NO PHOTO box in the same 4:5 frame when it is not, so the game ships and plays either way. The portrait is Craig's own, made through his ChatGPT account, and nobody else sources a face. The briefing's SCOPE block gains one line per site stating the assessment question. The Engagement Report becomes two pages. Page one is exactly as before, except that the consultant's name, Alex Reyes, joins the CONSULTANT row. Page two lists the site's own controls from a `controls.json` per site, each with a verdict: BYPASSED (the run used that route or tool), EVADED (CCTV only: the player crossed a live camera's view, without a loop or the breaker, and the camera never noticed them) or NOT EXERCISED. There is no "held", because the game cannot see a failed attempt, and guards are not listed. Two recording-only run stats feed it: breaker throws and, per camera, whether its live view held the player and whether it noticed them. Page two ends with a signature block. Left and right, the d-pad or the shoulder buttons turn the page once the rating stamp has landed, clicking the page marker turns it too, and EXPORT saves the page on screen.
 Done when: the kiosk and pause print A. REYES; the kiosk shows NONE ISSUED on a fresh profile and a printed badge once an engagement has been picked or progress is saved; all three photo frames are 4:5 and show NO PHOTO with no network request when the portrait file is absent, and a centre-cropped, linearly filtered portrait when it is present; each site's briefing has its assessment line and still fits above the countersignature; page one of the report has the same layout as before apart from the CONSULTANT row; page two shows every control on the site with a verdict and the signature block; pages turn on keyboard, d-pad, shoulder buttons and a click, never during the reveal; EXPORT saves the page on screen; every "only way in" assumption in the controls files is proved by a test against the wall data; and typecheck, lint, tests and build are clean.
 ```
 
@@ -74,7 +79,7 @@ git commit -m "docs: add Phase 25 entry and done-when list" -m "Co-Authored-By: 
 
 ---
 
-### Task 2: RunStats counters for the breaker and camera crossings
+### Task 2: RunStats counters for the breaker and camera cover
 
 **Files:**
 - Modify: `src/state/runStats.ts`
@@ -87,13 +92,16 @@ git commit -m "docs: add Phase 25 entry and done-when list" -m "Co-Authored-By: 
 - Consumes: nothing from earlier tasks.
 - Produces (Task 3 and Task 5 rely on these exact names):
   - `RunStats.breakerThrown: number` (times the player tripped the breaker this run, starts 0)
-  - `RunStats.camerasCrossed: string[]` (camera ids whose live, unlooped view held the player for at least one frame, first-crossing order, no duplicates, starts `[]`)
+  - `type CameraCover = 'crossed' | 'noticed'` (exported from `src/state/runStats.ts`)
+  - `RunStats.cameraCover: Record<string, CameraCover>` (keyed by camera id, starts `{}`). `crossed`: the camera's live, unlooped view held the player for at least one frame. `noticed`: on some frame the same camera also sent a curious ping or raised the alarm. `noticed` is sticky: a later `crossed` never downgrades it.
   - `recordBreakerThrown(): void`
-  - `recordCameraCrossed(cameraId: string): void`
+  - `recordCameraCover(cameraId: string, cover: CameraCover): void`
   - `CameraTickResult.playerInView: boolean` (in `src/entities/Camera.ts`)
   - `CameraTick.playerInViewIds: string[]` (in `src/systems/CameraSystem.ts`)
 
 This is recording only (P25-6). `Camera.update` already computes `const sees = this.cone.canSee(...)` on the live, unfrozen path; set `result.playerInView = sees` there and leave every other line of that method as it is. The dead and looped early returns leave it `false`, which is exactly "while they were live". The console loop gets no new field: it is `feedsFrozen.length > 0`.
+
+Why `noticed` exists: `sees` is also true on the frames where dwell carries on to a curious ping or a building alert (`Camera.ts` lines 263-276). Without it, a camera that raised the alarm would print EVADED on page two while page one's CLIENT DETECTIONS reports the same run as detected. `noticed` is read from what the tick already returns (`camTick.investigatePoints[].id`, `camTick.alarmPoints[].id`), so detection logic is not touched. This is the proxy P25-6 allows; it is listed in the PR notes at the end of this plan.
 
 - [ ] **Step 1: Write the failing test** `src/state/runStats.test.ts`
 
@@ -102,7 +110,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   getRunStats,
   recordBreakerThrown,
-  recordCameraCrossed,
+  recordCameraCover,
   recordFeedFrozen,
   resetRunStats,
 } from './runStats';
@@ -110,9 +118,9 @@ import {
 describe('run stats recording for the controls page', () => {
   beforeEach(() => resetRunStats());
 
-  it('starts a run with no breaker throws and no cameras crossed', () => {
+  it('starts a run with no breaker throws and no camera cover', () => {
     expect(getRunStats().breakerThrown).toBe(0);
-    expect(getRunStats().camerasCrossed).toEqual([]);
+    expect(getRunStats().cameraCover).toEqual({});
   });
 
   it('counts every breaker throw', () => {
@@ -121,21 +129,30 @@ describe('run stats recording for the controls page', () => {
     expect(getRunStats().breakerThrown).toBe(2);
   });
 
-  it('records each crossed camera once, in first-crossing order', () => {
-    recordCameraCrossed('office');
-    recordCameraCrossed('dock');
-    recordCameraCrossed('office');
-    expect(getRunStats().camerasCrossed).toEqual(['office', 'dock']);
+  it('records a crossed camera', () => {
+    recordCameraCover('office', 'crossed');
+    recordCameraCover('dock', 'crossed');
+    expect(getRunStats().cameraCover).toEqual({ office: 'crossed', dock: 'crossed' });
+  });
+
+  it('lets noticed win over crossed and keeps it', () => {
+    recordCameraCover('office', 'crossed');
+    recordCameraCover('office', 'noticed');
+    recordCameraCover('office', 'crossed');
+    recordCameraCover('dock', 'noticed');
+    recordCameraCover('dock', 'crossed');
+    expect(getRunStats().cameraCover).toEqual({ office: 'noticed', dock: 'noticed' });
   });
 
   it('clears both on a fresh engagement', () => {
     recordBreakerThrown();
-    recordCameraCrossed('office');
+    recordCameraCover('office', 'noticed');
     resetRunStats();
     expect(getRunStats().breakerThrown).toBe(0);
-    expect(getRunStats().camerasCrossed).toEqual([]);
+    expect(getRunStats().cameraCover).toEqual({});
   });
 
+  // Regression guard, not a red test: it already passes before this task.
   it('keeps the console loop derived from feedsFrozen, with no second counter', () => {
     recordFeedFrozen('office');
     expect(getRunStats().feedsFrozen).toEqual(['office']);
@@ -147,14 +164,14 @@ describe('run stats recording for the controls page', () => {
 - [ ] **Step 2: Run it to see it fail**
 
 Run: `npx vitest run src/state/runStats.test.ts`
-Expected: FAIL, `recordBreakerThrown` is not exported.
+Expected: FAIL, `recordBreakerThrown` and `recordCameraCover` are not exported. The failing evidence is the breaker and camera-cover tests; the `feedsFrozen` test is a regression guard and passes either way.
 
-- [ ] **Step 3: Add the two fields, their `freshStats()` defaults and the two record functions** in `src/state/runStats.ts`, each with a one-line doc comment in the file's style. `recordCameraCrossed` pushes only if the id is not already present.
+- [ ] **Step 3: Add the two fields, their `freshStats()` defaults and the two record functions** in `src/state/runStats.ts`, plus the exported `CameraCover` type, each with a one-line doc comment in the file's style. `recordCameraCover` writes `cover` unless the stored value is already `noticed`.
 
 - [ ] **Step 4: Wire the writers**
   - `Camera.ts`: add `playerInView: boolean` to `CameraTickResult` (doc comment: "True when the live, unlooped view held the player this frame. Recording only."); initialise it `false` in `update()`'s `result` literal and set `result.playerInView = sees` right after `sees` is computed.
   - `CameraSystem.ts`: add `playerInViewIds: string[]` to `CameraTick`; in the camera loop push `camera.id` when `result.playerInView`; return it.
-  - `BuildingScene.ts`: import `recordBreakerThrown` and `recordCameraCrossed`; after `const camTick = ...` add `for (const id of camTick.playerInViewIds) recordCameraCrossed(id);`; inside the existing `if (camTick.breakerPoint && camTick.breakerTrippedNow) {` block add `recordBreakerThrown();` before the foley call. Touch nothing else.
+  - `BuildingScene.ts`: import `recordBreakerThrown` and `recordCameraCover`; after `const camTick = ...` add three loops, in this order: `for (const id of camTick.playerInViewIds) recordCameraCover(id, 'crossed');`, `for (const p of camTick.investigatePoints) recordCameraCover(p.id, 'noticed');`, `for (const p of camTick.alarmPoints) recordCameraCover(p.id, 'noticed');`; inside the existing `if (camTick.breakerPoint && camTick.breakerTrippedNow) {` block add `recordBreakerThrown();` before the foley call. Touch nothing else.
 
 - [ ] **Step 5: Run the tests and checks**
 
@@ -165,7 +182,7 @@ Expected: all pass, including `src/scenes/buildingSceneFeedback.test.ts` unchang
 
 ```bash
 git add src/state/runStats.ts src/state/runStats.test.ts src/entities/Camera.ts src/systems/CameraSystem.ts src/scenes/BuildingScene.ts
-git commit -m "feat: record breaker throws and camera crossings for the report" -m "Recording only: nothing reads these during play. Console loop use stays derived from feedsFrozen." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -m "feat: record breaker throws and camera cover for the report" -m "Recording only: nothing reads these during play. Console loop use stays derived from feedsFrozen." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -182,22 +199,22 @@ git commit -m "feat: record breaker throws and camera crossings for the report" 
 - Modify: `public/data/levels.json` (each of the three levels gains `"controls": "data/<id>/controls.json"` after `"cameras"`)
 
 **Interfaces:**
-- Consumes: `RunStats.breakerThrown`, `RunStats.camerasCrossed` (Task 2), and existing `RunStats` fields `ingressRoutes`, `feedsFrozen`, `disguiseWornAtMs`, `secondaries`, `plantedAtMs`.
+- Consumes: `RunStats.breakerThrown`, `RunStats.cameraCover`, `CameraCover` (Task 2), and existing `RunStats` fields `ingressRoutes`, `feedsFrozen`, `disguiseWornAtMs`, `secondaries`, `plantedAtMs`.
 - Produces (Task 5 relies on these exact names), all in `src/report/controlsAssessed.ts`, pure, no Phaser:
   - `type ControlVerdict = 'BYPASSED' | 'EVADED' | 'NOT EXERCISED'`
   - `interface ControlDef { id: string; name: string; bypassedIf?: string[]; cameras?: string[] }` (a control with `cameras` is a CCTV control)
   - `interface CameraCircuits { cameras: { id: string; circuitId: string }[]; breaker?: { circuits: string[] }; console?: unknown }` (structurally satisfied by the parsed `cameras.json`)
-  - `type AssessStats = Pick<RunStats, 'ingressRoutes' | 'feedsFrozen' | 'breakerThrown' | 'camerasCrossed' | 'disguiseWornAtMs' | 'secondaries' | 'plantedAtMs'>`
+  - `type AssessStats = Pick<RunStats, 'ingressRoutes' | 'feedsFrozen' | 'breakerThrown' | 'cameraCover' | 'disguiseWornAtMs' | 'secondaries' | 'plantedAtMs'>`
   - `interface AssessedControl { id: string; name: string; verdict: ControlVerdict; basis: string }`
-  - `parseControls(data: unknown): ControlDef[]` (returns `[]` for anything malformed; drops entries without a string `id` and `name`)
+  - `parseControls(data: unknown): ControlDef[]` (returns `[]` when `data.controls` is not an array; drops entries without a string `id` and `name`, and entries whose `bypassedIf` or `cameras` is present but is not an array of strings)
   - `assessControls(stats: AssessStats, controls: readonly ControlDef[], cams: CameraCircuits): AssessedControl[]` (file order kept)
   - `validateControls(controls: readonly ControlDef[], cams: CameraCircuits): string[]` (human-readable errors, empty when valid)
   - `CONTROL_LIMITS = { maxControls: 14, maxNameChars: 44, maxBasisChars: 26 } as const`
 
 **Rules the module implements:**
 - Evidence tokens for `bypassedIf`: `ingress:smokers|reception|shutter` (route in `ingressRoutes`), `anyFeedLooped` (`feedsFrozen.length > 0`), `breaker` (`breakerThrown > 0`), `disguiseWorn` (`disguiseWornAtMs !== null`), `secondary:<objectiveId>` (key present in `secondaries`), `planted` (`plantedAtMs !== null`). A non-CCTV control is BYPASSED if any token holds, else NOT EXERCISED. It is never EVADED.
-- A CCTV control is BYPASSED if any listed camera is in `feedsFrozen`, or `breakerThrown > 0` and any listed camera's `circuitId` is in `cams.breaker.circuits`. Otherwise EVADED if any listed camera is in `camerasCrossed`. Otherwise NOT EXERCISED. Bypass outranks evade; a looped feed outranks the breaker when both hold.
-- `basis` (fixed copy, dry register): `ingress` "Entry recorded"; `anyFeedLooped` "Console used"; `breaker` "Breaker thrown"; `disguiseWorn` "Hi-vis worn on site"; `secondary` "Photo evidence taken"; `planted` "Device planted"; CCTV looped "Feed looped at console"; CCTV breaker "Power cut at breaker"; EVADED "Crossed live cover"; NOT EXERCISED "" (empty). For a non-CCTV control the first token that holds, in file order, gives the basis.
+- A CCTV control is BYPASSED if any listed camera is in `feedsFrozen`, or `breakerThrown > 0` and any listed camera's `circuitId` is in `cams.breaker.circuits`. Otherwise, if any listed camera's `cameraCover` is `noticed`, NOT EXERCISED with basis "Noticed, see detections" (the camera did its job; page one's CLIENT DETECTIONS already says so). Otherwise EVADED if any listed camera's `cameraCover` is `crossed`. Otherwise NOT EXERCISED. Bypass outranks noticed and noticed outranks evade, so a camera that raised the alarm never prints EVADED; a looped feed outranks the breaker when both hold.
+- `basis` (fixed copy, dry register): `ingress` "Entry recorded"; `anyFeedLooped` "Console used"; `breaker` "Breaker thrown"; `disguiseWorn` "Hi-vis worn on site"; `secondary` "Photo evidence taken"; `planted` "Device planted"; CCTV looped "Feed looped at console"; CCTV breaker "Power cut at breaker"; EVADED "Crossed live cover"; CCTV noticed "Noticed, see detections"; any other NOT EXERCISED "" (empty). For a non-CCTV control the first token that holds, in file order, gives the basis.
 - `validateControls` errors on: an unknown token; a control with both `cameras` and `bypassedIf`, or neither; a camera id not in `cams.cameras`; `anyFeedLooped` when `cams.console` is undefined; a name longer than `maxNameChars`; more than `maxControls` controls; a duplicate `id`.
 
 - [ ] **Step 1: Write the failing unit tests** `src/report/controlsAssessed.test.ts`
@@ -221,7 +238,7 @@ const cams = {
   console: { x: 0, y: 0 },
 };
 const blank: AssessStats = {
-  ingressRoutes: [], feedsFrozen: [], breakerThrown: 0, camerasCrossed: [],
+  ingressRoutes: [], feedsFrozen: [], breakerThrown: 0, cameraCover: {},
   disguiseWornAtMs: null, secondaries: {}, plantedAtMs: null,
 };
 const schedule = parseControls({
@@ -257,15 +274,19 @@ describe('assessControls', () => {
     expect(v['cctv-b'].verdict).toBe('NOT EXERCISED');
   });
   it('crossing live cover without a loop or the breaker is EVADED', () => {
-    expect(verdicts({ camerasCrossed: ['b'] })['cctv-b']).toMatchObject({ verdict: 'EVADED', basis: 'Crossed live cover' });
+    expect(verdicts({ cameraCover: { b: 'crossed' } })['cctv-b']).toMatchObject({ verdict: 'EVADED', basis: 'Crossed live cover' });
   });
-  it('bypass outranks evade', () => {
-    expect(verdicts({ camerasCrossed: ['a'], feedsFrozen: ['a'] })['cctv-a'].verdict).toBe('BYPASSED');
+  it('a camera that noticed the player is never EVADED', () => {
+    expect(verdicts({ cameraCover: { b: 'noticed' } })['cctv-b']).toMatchObject({ verdict: 'NOT EXERCISED', basis: 'Noticed, see detections' });
+  });
+  it('bypass outranks evade and noticed', () => {
+    expect(verdicts({ cameraCover: { a: 'crossed' }, feedsFrozen: ['a'] })['cctv-a'].verdict).toBe('BYPASSED');
+    expect(verdicts({ cameraCover: { a: 'noticed' }, breakerThrown: 1 })['cctv-a'].verdict).toBe('BYPASSED');
   });
   it('never gives EVADED to a control without cameras', () => {
     const all = verdicts({
       ingressRoutes: ['smokers', 'reception', 'shutter'], feedsFrozen: ['a', 'b'], breakerThrown: 1,
-      camerasCrossed: ['a', 'b'], disguiseWornAtMs: 1, secondaries: { workstation: 1 }, plantedAtMs: 1,
+      cameraCover: { a: 'crossed', b: 'crossed' }, disguiseWornAtMs: 1, secondaries: { workstation: 1 }, plantedAtMs: 1,
     });
     expect(all['fire-door'].verdict).not.toBe('EVADED');
     expect(all.console.verdict).not.toBe('EVADED');
@@ -280,6 +301,14 @@ describe('parseControls', () => {
     expect(parseControls(undefined)).toEqual([]);
     expect(parseControls({ controls: 'x' })).toEqual([]);
     expect(parseControls({ controls: [{ id: 'x' }, { id: 'y', name: 'Y', bypassedIf: ['planted'] }] })).toHaveLength(1);
+  });
+  it('drops entries whose evidence lists are not string arrays', () => {
+    expect(parseControls({ controls: [
+      { id: 'a', name: 'A', bypassedIf: 'planted' },
+      { id: 'b', name: 'B', cameras: 'office' },
+      { id: 'c', name: 'C', cameras: ['office', 7] },
+      { id: 'd', name: 'D', bypassedIf: ['planted'] },
+    ] }).map((c) => c.id)).toEqual(['d']);
   });
 });
 
@@ -298,7 +327,7 @@ describe('validateControls', () => {
     expect(validateControls([{ id: 'c', name: 'C', bypassedIf: ['anyFeedLooped'] }], noConsole)).not.toEqual([]);
   });
   it('keeps every basis inside its column', () => {
-    for (const basis of ['Entry recorded', 'Console used', 'Breaker thrown', 'Hi-vis worn on site', 'Photo evidence taken', 'Device planted', 'Feed looped at console', 'Power cut at breaker', 'Crossed live cover']) {
+    for (const basis of ['Entry recorded', 'Console used', 'Breaker thrown', 'Hi-vis worn on site', 'Photo evidence taken', 'Device planted', 'Feed looped at console', 'Power cut at breaker', 'Crossed live cover', 'Noticed, see detections']) {
       expect(basis.length).toBeLessThanOrEqual(CONTROL_LIMITS.maxBasisChars);
     }
   });
@@ -392,7 +421,7 @@ Import `public/data/levels.json` the way `src/state/levelGuidance.test.ts` does,
 
 This proves each "the door is the only way in" assumption against the wall data (P25-7). Checked by hand while planning with an 8 px grid: all five hold.
 
-Approach (in the test file, pure): build an 8 px occupancy grid over the map (`parseMapData(raw).widthPx/heightPx`), mark every `walls` rect from `parseMapData` and the one named door's rect (from the raw `doors` layer by `name`) as blocked, leave every other door open, flood-fill from the `spawn` layer's `playerStart`, and assert that no reachable cell centre lies within `rangePx + 16` of the evidence point (16 px is a generous body margin). Points are read from the map's `objectives` layer by name, or from `cameras.json` `console`, never typed in.
+Approach (in the test file, pure): build an 8 px occupancy grid over the map (`parseMapData(raw).widthPx/heightPx`). A cell is blocked only when its centre lies inside a `walls` rect from `parseMapData` or inside the one named door's rect (from the raw `doors` layer by `name`); a cell that merely overlaps a wall stays open. That is the lenient direction for an unreachability proof, so rounding can never seal a real gap. Leave every other door open, flood-fill from the `spawn` layer's `playerStart`, and assert that no reachable cell centre lies within `rangePx + 16` of the evidence point (16 px is a generous body margin). Points are read from the map's `objectives` layer by name, or from `cameras.json` `console`, never typed in.
 
 ```ts
 const CASES = [
@@ -437,6 +466,7 @@ git commit -m "feat: assess each site's controls from the run's evidence" -m "Ve
 - Create: `src/ui/operative.test.ts`
 - Create: `src/ui/operativePhoto.ts` (Phaser helper)
 - Modify: `src/state/progress.ts` (add `hasSavedProgress`)
+- Create: `src/state/progress.test.ts`
 - Modify: `src/scenes/MenuScene.ts`
 - Modify: `src/scenes/PauseScene.ts`
 
@@ -470,6 +500,8 @@ git commit -m "feat: assess each site's controls from the run's evidence" -m "Ve
   - In `src/ui/operativePhoto.ts` (Phaser):
     - `loadOperativePortrait(scene: Phaser.Scene): void` (queues `scene.load.image(OPERATIVE.portrait.key, OPERATIVE.portrait.path)` only when `portraitAvailable()` and the texture is not already in the cache)
     - `drawOperativePhoto(scene: Phaser.Scene, rect: PhotoRect): Array<Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Text>`: if `scene.textures.exists(key)`, set the texture's filter to `Phaser.Textures.FilterMode.LINEAR` (pattern: `src/systems/rackGlows.ts` lines 29-30), add the image with origin 0.5 placed by `portraitPlacement` (`setCrop`, `setScale`) and a 1 px `PALETTE_HEX.text` stroke rectangle at alpha 0.5 over the rect; otherwise return today's NO PHOTO pair exactly: `rectangle(cx, cy, w, h, 0x0e1116).setStrokeStyle(1, PALETTE_HEX.text, 0.5)` and `text(cx, cy, 'NO\nPHOTO', { fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.text, align: 'center' }).setOrigin(0.5)`. The caller places the returned objects; the helper adds them to the scene's display list only.
+
+**Asset tests stay untouched (G5):** the portrait is loaded directly by `loadOperativePortrait`, never added to `IMAGE_ASSETS` (`src/config/tiles.ts`) or to any venue visual profile. So `environmentAssets.test.ts` and `venueVisualProfiles.test.ts` must stay green and unchanged in this task. If either fails, stop and report; do not edit them.
 
 **How "exists" is detected, exactly:** at build time and at dev-server start, `vite.config.ts` checks the file with `existsSync` and bakes the answer into `__HAS_OPERATIVE_PORTRAIT__`. When it is false, no code path asks the loader for the file, so there is no request and no 404 or SPA-fallback HTML to decode. When it is true but the load still fails, Phaser's loader logs and carries on, `textures.exists` is false, and NO PHOTO is drawn: the scene never breaks either way. Adding the file later needs a dev-server restart or a rebuild, which the PR must say.
 
@@ -546,7 +578,42 @@ describe('the operative', () => {
 Run: `npx vitest run src/ui/operative.test.ts`
 Expected: FAIL, `OPERATIVE` is not exported.
 
-- [ ] **Step 3: Implement** `OPERATIVE`, the `define`, `src/env.d.ts`, `src/ui/operative.ts` and `hasSavedProgress` to the Interfaces above. Run the test again: PASS.
+- [ ] **Step 3: Write the failing test** `src/state/progress.test.ts`
+
+`progress.ts` loads saved state once at import, so each test gets a fresh module with no storage:
+
+```ts
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubGlobal('localStorage', undefined);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const fresh = () => import('./progress');
+
+describe('hasSavedProgress', () => {
+  it('is false on a fresh profile', async () => {
+    expect((await fresh()).hasSavedProgress()).toBe(false);
+  });
+  it('is true once a briefing has been read', async () => {
+    const p = await fresh();
+    p.markBriefingSeen('building-c');
+    expect(p.hasSavedProgress()).toBe(true);
+  });
+  it('is true once a contract has been completed', async () => {
+    const p = await fresh();
+    p.recordCompletion('building-c', 'GHOST', 120);
+    expect(p.hasSavedProgress()).toBe(true);
+  });
+});
+```
+
+Run: `npx vitest run src/state/progress.test.ts`
+Expected: FAIL, `hasSavedProgress` is not a function.
+
+- [ ] **Step 3b: Implement** `OPERATIVE`, the `define`, `src/env.d.ts`, `src/ui/operative.ts` and `hasSavedProgress` to the Interfaces above. Run `npx vitest run src/ui/operative.test.ts src/state/progress.test.ts`. Expected: PASS.
 
 - [ ] **Step 4: Implement `src/ui/operativePhoto.ts`** to its Interface.
 
@@ -564,13 +631,14 @@ Expected: FAIL, `OPERATIVE` is not exported.
   - Add `Phaser.GameObjects.Image` to the `BadgePart` union.
   - Replace the NO PHOTO rectangle and text with `parts.push(...drawOperativePhoto(this, OPERATIVE.photo.pause))`, before `hangBadge`, so the photo sways with the card.
   - The name text prints `OPERATIVE.badgeName`. The line `SONOFG0THAM SECURITY` stays (P25-2).
+  - The `'ID   TG-0007'` entry (line 97) becomes `` `ID   ${OPERATIVE.badgeId}` `` so the badge id has one source.
 
 - [ ] **Step 7: Checks**
 
 Run: `npx vitest run` then `npm run typecheck` then `npm run lint` then `npm run build`
-Expected: all pass. Then `grep -rn "MCCART" src` prints nothing.
+Expected: all pass. Then `grep -rn "MCCART" src` prints nothing, and `grep -rn "TG-0007" src` prints only `src/config/kiosk.ts`.
 
-- [ ] **Step 8: Browser layout check** (built-in pane, your own `tabId`, port 5182, 960 by 540, HUD SCALE 1.4x; see Global Constraints)
+- [ ] **Step 8: Browser layout check** (built-in pane, your own `tabId`, port 5182, 960 by 540, capture recipe; see Global Constraints)
   1. Fresh profile: in the page, `localStorage.removeItem('tailgate.progress')`, reload. Save `output/phase25/kiosk-none-issued.png`. Must be true: VISITOR reads `A. REYES`, BADGE reads `NONE ISSUED`, no badge card, everything else as today.
   2. `read_network_requests` with `urlPattern: "portrait"`: zero requests.
   3. Returning visitor: set `tailgate.progress` to `{"version":1,"levels":{},"briefingsSeen":{"building-c":true}}`, reload. Save `output/phase25/kiosk-badge-no-photo.png`. Must be true: the badge card sits inside the sign-in card, right of the fields, above the divider, overlapping no text; the photo frame shows NO PHOTO; every badge line is inside the card.
@@ -581,7 +649,7 @@ Expected: all pass. Then `grep -rn "MCCART" src` prints nothing.
 - [ ] **Step 9: Commit**
 
 ```bash
-git add src/config/kiosk.ts vite.config.ts src/env.d.ts src/ui/operative.ts src/ui/operative.test.ts src/ui/operativePhoto.ts src/state/progress.ts src/scenes/MenuScene.ts src/scenes/PauseScene.ts
+git add src/config/kiosk.ts vite.config.ts src/env.d.ts src/ui/operative.ts src/ui/operative.test.ts src/ui/operativePhoto.ts src/state/progress.ts src/state/progress.test.ts src/scenes/MenuScene.ts src/scenes/PauseScene.ts
 git commit -m "feat: name the operative and print their badge on the kiosk and pause card" -m "The portrait is optional at build time: without public/assets/portrait/operative.png the NO PHOTO box is drawn in the same 4:5 frame and the file is never requested." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
@@ -592,10 +660,29 @@ git commit -m "feat: name the operative and print their badge on the kiosk and p
 **Files:**
 - Create: `src/report/reportPages.ts` (pure)
 - Create: `src/report/reportPages.test.ts`
+- Modify: `src/config/kiosk.ts` (add `REPORT_PAGE_TWO` beside `OPERATIVE`)
 - Modify: `src/scenes/ReportScene.ts`
 
 **Interfaces:**
-- Consumes: `parseControls`, `assessControls`, `AssessedControl` (Task 3); `LevelDef.controls` (Task 3); `OPERATIVE`, `drawOperativePhoto` (Task 4); `getRunStats()` with `breakerThrown` and `camerasCrossed` (Task 2); `ENGAGEMENT.consultant` from `src/config/engagement.ts`.
+- Consumes: `parseControls`, `assessControls`, `AssessedControl` (Task 3); `LevelDef.controls` (Task 3); `OPERATIVE`, `drawOperativePhoto` (Task 4); `getRunStats()` with `breakerThrown` and `cameraCover` (Task 2); `ENGAGEMENT.consultant` from `src/config/engagement.ts`.
+- Produces, in `src/config/kiosk.ts` (G10: every page-two number and line of copy lives here; the scene only reads it):
+  ```ts
+  export const REPORT_PAGE_TWO = {
+    caption: { x: 68, y: 40 },
+    title: { x: 68, y: 56, text: 'CONTROLS ASSESSED' },
+    columns: { control: 68, verdict: 372, basis: 470 },
+    headY: 108,
+    rowTopY: 126,
+    rowStep: 16,
+    note: { y: 380, text: 'Verdicts record what this engagement used. Attempts that failed leave no record.' },
+    emptyText: 'No controls schedule on file for this site.',
+    signature: { x: 680, nameY: 196, rule: { cx: 786, y: 230, w: 212 }, lineTopY: 238, lineStep: 14 },
+    footerY: 506,
+    marker: { x: 892 },
+    hint: { x: 68, text: 'LEFT/RIGHT  L1/R1  TURN PAGE', alpha: 0.7 },
+  } as const;
+  ```
+  The hint names the shoulder buttons L1/R1, the same family as the kiosk legend's `R2 / R-stick`, and no glyphs Plex Mono might lack. The basis strings stay in `controlsAssessed.ts`, the pure module that owns and tests them.
 - Produces, in `src/report/reportPages.ts` (pure, no Phaser):
   - `REPORT_PAGE_COUNT = 2`
   - `interface PageState { page: number; revealDoneFrame: number | null }`
@@ -609,7 +696,7 @@ git commit -m "feat: name the operative and print their badge on the kiosk and p
   - `markerClickTarget(page: number, count?: number): number` (next page, or back to 0 from the last)
   - `pageMarker(page: number, count?: number): string` → `PAGE 1 OF 2`
   - `consultantByline(fullName: string, company: string): string` → `${fullName.toUpperCase()}, ${company}`
-  - `BYLINE_MAX_CHARS = 66` (the CONSULTANT row's room: x 68 to the REF column at x 508, at 6.6 units per 11px Plex Mono character, less the 12-character `CONSULTANT: ` label)
+  - `BYLINE_MAX_CHARS = 54` (66 characters for the row, x 68 to the REF column at x 508 at 6.6 units per 11px Plex Mono character, less the 12-character `CONSULTANT: ` label; Step 8's right-edge check is the real proof)
   - `exportFileName(ref: string, page: number): string` → page 0 `tailgate-engagement-${ref}.png` (unchanged), page 1 `tailgate-engagement-${ref}-page2.png`
 
 - [ ] **Step 1: Write the failing tests** `src/report/reportPages.test.ts`
@@ -687,23 +774,23 @@ Expected: FAIL first (module missing), then PASS.
 
 - [ ] **Step 3: Record page one's layout before touching the scene**
 
-Start the dev server (port 5182), open the pane, viewport 960 by 540. Reach the report with `const g = window.__game; g.scene.getScenes(true).forEach(s => g.scene.stop(s.scene.key)); g.scene.start('report');`, wait 2 s, then dump every Text in the report scene (walking into containers) as `{ text, x, y, fontSize, originX, originY }` in world coordinates (`getWorldTransformMatrix()` for children of containers) sorted by y then x, plus every Rectangle's `{ x, y, width, height }`. Save the JSON to `output/phase25/report-page1-before.json`.
+Start the dev server (port 5182), open the pane, viewport 960 by 540. Reach the report with `const g = window.__game; g.scene.getScenes(true).forEach(s => g.scene.stop(s.scene.key)); g.scene.start('report');`, wait 2 s, then dump every Text in the report scene (walking into containers) as `{ text, x, y, fontSize, originX, originY }` in world coordinates (`getWorldTransformMatrix()` for children of containers) sorted by y then x, plus every Rectangle's `{ x, y, width, height }`. Include an object only when its own `visible` is true and so is every parent container's (walk `parentContainer` up), and leave out the page marker and hint by their text (`/^PAGE \d OF \d$/` and `REPORT_PAGE_TWO.hint.text`), so the same dump run after the change sees page one only. Save the JSON to `output/phase25/report-page1-before.json` (POST it to the capture receiver). This writes saved progress (see "Fresh profile" in Global Constraints).
 
-- [ ] **Step 4: Group page one** in `ReportScene.create()`: put every object that `drawHeader`, `drawFindings`, `drawClientDetections`, `drawSummary` and `drawRatingStamp` create into one `Phaser.GameObjects.Container` at (0, 0), `this.pageOne`, without changing any position, size, font, origin or draw order. The backdrop, the sheet rectangle and the menu stay outside both pages. `this.printed` and the stamp logic are unchanged. The one content change on page one: the CONSULTANT row prints `CONSULTANT: ${consultantByline(OPERATIVE.fullName, header.consultant)}` (P25-5).
+- [ ] **Step 4: Group page one** in `ReportScene.create()`: put every object that `drawHeader`, `drawFindings`, `drawClientDetections`, `drawSummary` and `drawRatingStamp` create into one `Phaser.GameObjects.Container` at (0, 0), `this.pageOne`, without changing any position, size, font, origin or draw order. Method: `const before = new Set(this.children.list)` just before `drawHeader`; after `drawRatingStamp`, `const added = this.children.list.filter((o) => !before.has(o))`, then `this.pageOne = this.add.container(0, 0, added)` (the array keeps their current order; the stamp's border and label are already inside `stampGroup`, so only the group is in `added`). Build page two the same way (Step 5) straight after, and only then call `buildMenu`, so the menu, the marker and the hint sit above both pages. The backdrop, the sheet rectangle and the menu stay outside both pages. `this.printed` and the stamp logic are unchanged. The one content change on page one: the CONSULTANT row prints `CONSULTANT: ${consultantByline(OPERATIVE.fullName, header.consultant)}` (P25-5).
 
-- [ ] **Step 5: Build page two** as `this.pageTwo`, a container at (0, 0), hidden at create, not part of `this.printed` (it shows complete, no print reveal):
-  - Caption `PHYSICAL SECURITY ASSESSMENT / PRIVATE AND CONFIDENTIAL` at (68, 40), mono 10px, `PALETTE.text` (same as page one).
-  - Title `CONTROLS ASSESSED` at (68, 56), `FONTS.display` 34px, `PALETTE.amber`.
-  - Column heads at y 108, mono 11px, `PALETTE.amber`: `CONTROL` at x 68, `VERDICT` at x 372, `BASIS` at x 470.
-  - One row per `AssessedControl`, first at y 126, step 16, mono 11px: name at x 68 (`PALETTE.text`), verdict at x 372 (`PALETTE.amber` for BYPASSED and EVADED, `PALETTE.text` for NOT EXERCISED), basis at x 470 (`PALETTE.text`). No red anywhere.
-  - Note line at y 380, mono 10px, `PALETTE.text`: `Verdicts record what this engagement used. Attempts that failed leave no record.`
-  - With no controls (missing or malformed file), one row at y 126: `No controls schedule on file for this site.`
-  - Signature block (right column, x 680 to 892): `drawOperativePhoto(this, OPERATIVE.photo.report)` (x 680..776, y 64..184); `OPERATIVE.fullName` at (680, 196), `FONTS.display` 24px, `PALETTE.amber`; rule `rectangle(786, 230, 212, 1, PALETTE_HEX.amber, 0.4)`; mono 10px `PALETTE.text` lines at x 680, y 238, 252, 266, 280: `OPERATIVE.fullName.toUpperCase()`, `RED TEAM CONSULTANT`, `header.consultant`, `DATE: ${header.date}`.
+- [ ] **Step 5: Build page two** as `this.pageTwo`, a container at (0, 0) built with Step 4's before/after method, hidden at create, not part of `this.printed` (it shows complete, no print reveal). Every position and line of copy comes from `REPORT_PAGE_TWO` (`P2` below):
+  - Caption `PHYSICAL SECURITY ASSESSMENT / PRIVATE AND CONFIDENTIAL` at `P2.caption`, mono 10px, `PALETTE.text` (same as page one).
+  - Title `P2.title.text` at `P2.title`, `FONTS.display` 34px, `PALETTE.amber`.
+  - Column heads at `P2.headY`, mono 11px, `PALETTE.amber`: `CONTROL`, `VERDICT`, `BASIS` at `P2.columns.control`, `.verdict`, `.basis`.
+  - One row per `AssessedControl`, first at `P2.rowTopY`, step `P2.rowStep`, mono 11px, in the three columns: name (`PALETTE.text`), verdict (`PALETTE.amber` for BYPASSED and EVADED, `PALETTE.text` for NOT EXERCISED), basis (`PALETTE.text`). No red anywhere.
+  - Note line `P2.note.text` at (`P2.columns.control`, `P2.note.y`), mono 10px, `PALETTE.text`.
+  - With no controls (missing or malformed file), one row at `P2.rowTopY`: `P2.emptyText`.
+  - Signature block (right column, x 680 to 892): `drawOperativePhoto(this, OPERATIVE.photo.report)` (x 680..776, y 64..184); `OPERATIVE.fullName` at (`P2.signature.x`, `P2.signature.nameY`), `FONTS.display` 24px, `PALETTE.amber`; rule `rectangle(P2.signature.rule.cx, P2.signature.rule.y, P2.signature.rule.w, 1, PALETTE_HEX.amber, 0.4)`; mono 10px `PALETTE.text` lines at x `P2.signature.x`, from `P2.signature.lineTopY` in steps of `P2.signature.lineStep` (y 238, 252, 266, 280): `OPERATIVE.fullName.toUpperCase()`, `RED TEAM CONSULTANT`, `header.consultant`, `DATE: ${header.date}`.
   - Controls data: in a new `preload()`, `const level = getActiveLevel()`; if `level.controls` is set and `this.cache.json.exists('controls:' + level.id)` is false, `this.load.json('controls:' + level.id, level.controls)`. In `create()`, read it back and the cameras with `this.cache.json.get('cameras:' + level.id)` (loaded by BuildingScene; pass `{ cameras: [] }` when absent), then `assessControls(stats, parseControls(raw), cams)`.
 
 - [ ] **Step 6: Footer and flipping**
-  - Page marker `pageMarker(page)` at (892, 506), origin (1, 0.5), mono 10px, `PALETTE.text`, interactive (`setInteractive({ useHandCursor: true })`); on `pointerdown`, if `canFlip(...)` with `this.game.loop.frame`, go to `markerClickTarget(page)`.
-  - Hint `◂ ▸ / LB RB  TURN PAGE` at (68, 506), origin (0, 0.5), mono 10px, `PALETTE.text`, alpha 0.7.
+  - Page marker `pageMarker(page)` at (`P2.marker.x`, `P2.footerY`), origin (1, 0.5), mono 10px, `PALETTE.text`, interactive (`setInteractive({ useHandCursor: true })`); on `pointerdown`, if `canFlip(...)` with `this.game.loop.frame`, go to `markerClickTarget(page)`.
+  - Hint `P2.hint.text` at (`P2.hint.x`, `P2.footerY`), origin (0, 0.5), mono 10px, `PALETTE.text`, alpha `P2.hint.alpha`.
   - `create()` resets `this.pageState = initialPageState()`, the previous pad buttons and a `padPrimed = false` flag (scene instances are reused), shows page one and hides page two.
   - `landStamp()` calls `this.pageState = markRevealDone(this.pageState, this.game.loop.frame)` whether immediate or not (the stamp is the last thing to land, so this is "reveal finished").
   - `update()`, after the `exporting` early return and before `this.menu.update(pad)`: read keyboard `JustDown` on LEFT, RIGHT, A and D (add the keys with `this.input.keyboard.addKey`, which returns MenuController's own Key objects; MenuController reads these four with `isDown`, so `JustDown` here does not steal from it) and the pad buttons `pad.left`, `pad.right`, `pad.buttons[4]?.pressed` (L1) and `pad.buttons[5]?.pressed` (R1) with constants `PAD_L1 = 4`, `PAD_R1 = 5` (the `PAD_START = 9` pattern in `PauseScene.ts`). On the first frame only record the pad state (`padPrimed`). Direction = key direction if non-zero, else pad direction. If non-zero and `canFlip`, `turnPage`, then show that page's container, hide the other and update the marker. No tween: the swap is instant.
@@ -716,29 +803,31 @@ Expected: all pass.
 
 - [ ] **Step 8: Page one is unchanged**
 
-Repeat Step 3's dump into `output/phase25/report-page1-after.json` (page one shown). Diff the two files. Must be true: the only difference is the CONSULTANT row's text, which now reads `CONSULTANT: ALEX REYES, S0N0FG0THAM CONSULTING`; every x, y, font size and rectangle is identical; the marker and hint are new entries at y 506. Also check in the dump that the CONSULTANT text's right edge (x + width) is under 500.
+Repeat Step 3's dump, with the same visibility filter and marker and hint exclusions, into `output/phase25/report-page1-after.json` (page one shown, so the hidden page two is filtered out). Diff the two files. Must be true: the only difference is the CONSULTANT row's text, which now reads `CONSULTANT: ALEX REYES, S0N0FG0THAM CONSULTING`; every x, y, font size and rectangle is identical. Separately, check that the marker and hint exist at y 506. Also check in the dump that the CONSULTANT text's right edge (x + width) is under 500.
 
-- [ ] **Step 9: Browser layout check** (960 by 540, HUD SCALE 1.4x)
-  1. `output/phase25/report-page1.png` after the stamp lands. Must be true: page one looks as before, marker reads `PAGE 1 OF 2` bottom right, hint bottom left, neither touches the menu rows (x 290..650).
-  2. Press RIGHT. `output/phase25/report-page2-building-c.png`. Must be true: 10 rows, all NOT EXERCISED on a fresh run, columns do not touch each other or the signature column, NO PHOTO frame in the signature block, the note line clear of the menu, marker `PAGE 2 OF 2`.
+- [ ] **Step 9: Browser layout check** (960 by 540, capture recipe)
+  1. Clear `tailgate.progress` and reload (Step 8 wrote progress). Start the report from the console as in Step 3. Save `output/phase25/report-page1.png` after the stamp lands. Must be true: page one looks as before, marker reads `PAGE 1 OF 2` bottom right, hint bottom left, neither touches the menu rows (x 290..650).
+  2. Press RIGHT. Save `output/phase25/report-page2-building-c.png`. Must be true: 10 rows, all NOT EXERCISED on a fresh run, columns do not touch each other or the signature column, NO PHOTO frame in the signature block, the note line clear of the menu, marker `PAGE 2 OF 2`.
   3. Press LEFT: page one returns. Click the marker: page two. Click again: page one.
-  4. Reload, open the report again and press RIGHT within the first 300 ms: the reveal completes, the stamp lands on page one, the page does not turn; a second RIGHT turns it.
-  5. Data centre, the longest list: unlock it with `tailgate.progress` = `{"version":1,"levels":{"data-centre":{"unlocked":true,"bestRating":null,"bestTimeSec":null,"completions":0}},"briefingsSeen":{"data-centre":true}}`, reload, start it from the contract schedule, then from the console stop the building and start the report. Turn to page two: `output/phase25/report-page2-data-centre.png`. Must be true: 12 rows, the last row above the note line.
+  4. Flip during the reveal, asserted from scene state, not from a picture. Reload. In one `javascript_tool` call: start `'report'` as in Step 3, wait until `g.scene.getScene('report').sys.isActive()` plus one frame, then freeze the reveal with `scene.time.timeScale = 0` and `scene.tweens.timeScale = 0`, and return `{ page: scene.pageState.page, done: scene.pageState.revealDoneFrame, landed: scene.stampLanded }`. Must be: page 0, done null, landed false. Then `computer` action `key`, text `Right`. Read the same three values: page 0, done not null, landed true (the press only finished the reveal). Set both time scales back to 1, press `Right` again, read: page 1. If the pane's key press does not reach the game, dispatch `keydown` then `keyup` on `window` with a `KeyboardEvent` whose `keyCode` is forced to 39 with `Object.defineProperty`, and say so in the report.
+  5. Data centre, the longest list: clear `tailgate.progress`, then unlock it with `tailgate.progress` = `{"version":1,"levels":{"data-centre":{"unlocked":true,"bestRating":null,"bestTimeSec":null,"completions":0}},"briefingsSeen":{"data-centre":true}}`, reload, start it from the contract schedule, then from the console stop the building and start the report. Turn to page two and save `output/phase25/report-page2-data-centre.png`. Must be true: 12 rows, the last row above the note line.
   6. Export from page two: before clicking EXPORT, patch `HTMLAnchorElement.prototype.click` in the page to record `this.download` instead of downloading. Must be true: the recorded name ends `-page2.png`, the menu and hint were hidden for the capture, and the page stayed on page two.
   7. RE-RUN, then stop the building and start the report again from the console: it opens on page one, marker `PAGE 1 OF 2`, reveal running.
-  8. Optional stand-in portrait (as Task 4 Step 8.5, removed afterwards): `report-page2-stand-in.png`, portrait centre-cropped and smooth.
-  9. Stop the dev server you started.
+  8. Optional stand-in portrait (as Task 4 Step 8.5, removed afterwards): save `report-page2-stand-in.png`, portrait centre-cropped and smooth.
+  9. Stop the dev server and the capture receiver you started.
 
 - [ ] **Step 10: Commit**
 
 ```bash
-git add src/report/reportPages.ts src/report/reportPages.test.ts src/scenes/ReportScene.ts
+git add src/report/reportPages.ts src/report/reportPages.test.ts src/config/kiosk.ts src/scenes/ReportScene.ts
 git commit -m "feat: add the report's controls assessed page and signature block" -m "Page one keeps its layout; the consultant's name joins the CONSULTANT row. Left and right, the d-pad, the shoulder buttons or a click on the page marker turn the page once the stamp has landed. Export saves the page on screen." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
 
 ---
 
 ### Task 6: The briefing's assessment line
+
+Run after Task 3, in the same worktree: both tasks edit `src/state/levels.ts` and `public/data/levels.json`. All six tasks run strictly in order.
 
 **Files:**
 - Modify: `src/state/levels.ts` (`LevelBriefing` gains `assessment?: string`)
@@ -747,7 +836,7 @@ git commit -m "feat: add the report's controls assessed page and signature block
 - Create: `src/state/briefingAssessment.test.ts`
 
 **Interfaces:**
-- Consumes: nothing from earlier tasks.
+- Consumes: Task 3's edits to `levels.ts` and `levels.json` (build on them; leave the `"controls"` field where Task 3 put it).
 - Produces: `LevelBriefing.assessment?: string` (doc comment: "The assessment question, printed as the SCOPE block's second line."). `scope` stays a single string: `ContractSelectScene` also prints it.
 
 Copy (exact, sentence case like the intel lines, one wrapped line each at 11px within the 824-unit wrap):
@@ -787,7 +876,7 @@ Expected: FAIL, the line is empty.
 Run: `npx vitest run` then `npm run typecheck` then `npm run lint` then `npm run build`
 Expected: all pass.
 
-- [ ] **Step 5: Browser layout check** (960 by 540, HUD SCALE 1.4x). Open each site's briefing (unlock the later two with the `tailgate.progress` trick from Task 5 Step 9.5, `briefingsSeen` left out so the briefing shows). Save `output/phase25/briefing-building-c.png`, `briefing-data-centre.png`, `briefing-warehouse.png`. Must be true: the assessment line is the second SCOPE bullet on one line; the last INTEL line ends above the countersignature rule (y 424); nothing overlaps the menu. Stop the dev server.
+- [ ] **Step 5: Browser layout check** (960 by 540, capture recipe). Clear `tailgate.progress` and reload. Open each site's briefing (unlock the later two with the `tailgate.progress` trick from Task 5 Step 9.5, `briefingsSeen` left out so the briefing shows). Save `output/phase25/briefing-building-c.png`, `briefing-data-centre.png`, `briefing-warehouse.png`. Must be true: the assessment line is the second SCOPE bullet on one line; the last INTEL line ends above the countersignature rule (y 424); nothing overlaps the menu. Stop the dev server and the capture receiver.
 
 - [ ] **Step 6: Commit**
 
@@ -798,9 +887,23 @@ git commit -m "feat: state the assessment question on each briefing" -m "Co-Auth
 
 ---
 
+## PR notes: decisions made on your behalf
+
+The PR description lists every one of these under "Decisions I made on your behalf", each with its reason. Each implementer appends any further call they make to this list in their task report.
+
+- **EVADED proxy (P25-6, Task 2).** A camera counts as crossed when its live, unlooped view held the player for a frame, and as noticed when it also pinged or alarmed. Only crossed-and-never-noticed prints EVADED; a noticed camera prints NOT EXERCISED, "Noticed, see detections". Why: detection logic is not touched, and page two cannot contradict page one's CLIENT DETECTIONS. Cost if wrong: a verdict copy change.
+- **A and D also turn pages (Task 5).** Why: WASD moves in play, so a keyboard player's hand is already there. Cost if wrong: drop two key reads.
+- **Pause photo is 84 by 105, not 84 by 104 (Task 4).** Why: P25-3 asks for exactly 4:5 in all three placements. Same centre, 1 px taller.
+- **Adding the portrait later needs a dev-server restart or a rebuild (Task 4).** Why: whether the file exists is baked in at start, so an absent file is never requested.
+- **The assessment line is sentence case under the upper-case SCOPE heading (Task 6).** Why: it matches the briefing's intel lines.
+- **The page-turn hint names L1/R1 (Task 5).** Why: the kiosk legend already uses that family (`R2 / R-stick`).
+
+---
+
 ## Self-review
 
 - **Spec coverage.** Name in one constant (P25-1): Task 4. Company names untouched (P25-2): Global Constraints, Task 4 Steps 5-6. Optional portrait, 4:5, linear filter, no face sourced (P25-3): Task 4, with the CREDITS wording and a test that enforces it. Kiosk badge rule (P25-4): Task 4. Byline fits (P25-5): Task 5, `BYLINE_MAX_CHARS` test plus the layout dump. Counters (P25-6): Task 2. Controls, verdicts, guards left out, only-way-in proofs (P25-7): Task 3. Two pages, unchanged page one, flip inputs after the reveal, marker, export (P25-8): Task 5. Briefing line (P25-9): Task 6. Done-when list: Task 1. "Open items for Craig" (approving a portrait) stays open: the plan builds the slot, not the face.
-- **Types.** `breakerThrown`, `camerasCrossed`, `recordBreakerThrown`, `recordCameraCrossed`, `playerInView`, `playerInViewIds` (Task 2) are the names Tasks 3 and 5 consume. `ControlDef`, `AssessedControl`, `parseControls`, `assessControls`, `CameraCircuits` (Task 3) match Task 5. `OPERATIVE.photo.report`, `drawOperativePhoto`, `PhotoRect` (Task 4) match Task 5.
-- **Review Focus.** Each of the five has its test in the owning task: 1, 2, 3 and 5 in Task 5's `reportPages.test.ts`; 4 in Task 4's `operative.test.ts`.
+- **Types.** `breakerThrown`, `cameraCover`, `CameraCover`, `recordBreakerThrown`, `recordCameraCover`, `playerInView`, `playerInViewIds` (Task 2) are the names Tasks 3 and 5 consume. `ControlDef`, `AssessedControl`, `parseControls`, `assessControls`, `CameraCircuits` (Task 3) match Task 5. `OPERATIVE.photo.report`, `drawOperativePhoto`, `PhotoRect` (Task 4) match Task 5.
+- **Review Focus.** Each of the five has its test in the owning task: 1, 2, 3 and 5 in Task 5's `reportPages.test.ts`; 4 in Task 4's `operative.test.ts`. Item 1 also gets Task 5 Step 9.4's state-asserted browser check.
+- **Revision after review.** Camera cover gained a sticky `noticed` state so an alarming camera is never EVADED; captures go through a local receiver and a written must-be-true report; the page-one dump filters hidden objects; the reveal-flip check freezes the clock and reads scene state; `BYLINE_MAX_CHARS` is 54; the badge id, page-two layout and hint live in config; `hasSavedProgress` has its own test; Task 6 runs after Task 3; PR notes collect the on-your-behalf decisions.
 - **Proportion.** Code blocks are tests and data; bodies are left to the implementer except the crop arithmetic and the exact copy, which the spec and rulings fix.
