@@ -28,25 +28,23 @@ export const FEED = {
    * alert-tinted sheet laid over it, which keeps its job as the alert cue.
    * The base is always underneath, at every alert level.
    *
-   * Feel-pass completion: the alert sheet's alphas were lowered when the base
-   * arrived so the two together read about as dark as the single sheet did
-   * (calm about 0.2, cautious about 0.22, lockdown about 0.28 at the corners;
-   * see stackedAlpha in systems/vignetteStack.ts).
+   * Feel-pass completion: the alert sheet keeps its Phase 22 alphas, so the
+   * amber and red hue at the corners is as strong as it was. The base adds a
+   * little darkness on top (calm about 0.28 at the corners together, cautious
+   * about 0.3, lockdown about 0.35; see stackedAlpha in
+   * systems/vignetteStack.ts). Slightly darker corners, same alert cue.
    */
   vignette: {
     /** Opacity of the neutral base sheet at the corners, at every alert level. */
     baseAlpha: 0.1,
     /** Colour of the base sheet: the identity near-black, no alert hue. */
     baseTint: 0x0e1116,
-    /**
-     * Alert-sheet opacity at the corners while the site is calm. Phase 22
-     * evening value 0.2 as a single sheet; 0.11 over the base.
-     */
-    calmAlpha: 0.11,
-    /** Alert-sheet opacity at cautious (0.22 single sheet; 0.13 over the base). */
-    cautiousAlpha: 0.13,
-    /** Alert-sheet opacity at lockdown (0.28 single sheet; 0.2 over the base). */
-    lockdownAlpha: 0.2,
+    /** Alert-sheet opacity at the corners while the site is calm (Phase 22 value). */
+    calmAlpha: 0.2,
+    /** Alert-sheet opacity at cautious (Phase 22 value). */
+    cautiousAlpha: 0.22,
+    /** Alert-sheet opacity at lockdown (Phase 22 value). */
+    lockdownAlpha: 0.28,
     /**
      * Vignette colour per alert level. Calm is the near-black base. Cautious is
      * that base nudged towards clearance amber, so the edges warm without ever
