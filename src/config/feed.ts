@@ -22,24 +22,31 @@ export const FEED = {
    */
   depth: 900,
 
-  /** The soft corner vignette, like a lens that has seen a few years of service. */
+  /**
+   * The soft corner vignette, like a lens that has seen a few years of
+   * service. Two sheets: a soft neutral base that never changes, and the
+   * alert-tinted sheet laid over it, which keeps its job as the alert cue.
+   * The base is always underneath, at every alert level.
+   *
+   * Feel-pass completion: the alert sheet's alphas were lowered when the base
+   * arrived so the two together read about as dark as the single sheet did
+   * (calm about 0.2, cautious about 0.22, lockdown about 0.28 at the corners;
+   * see stackedAlpha in systems/vignetteStack.ts).
+   */
   vignette: {
+    /** Opacity of the neutral base sheet at the corners, at every alert level. */
+    baseAlpha: 0.1,
+    /** Colour of the base sheet: the identity near-black, no alert hue. */
+    baseTint: 0x0e1116,
     /**
-     * Peak opacity at the corners while the site is calm. Phase 22 evening
-     * value (was 0.14): the engagement now runs after hours, so the corners
-     * close in a little more for a darker picture.
+     * Alert-sheet opacity at the corners while the site is calm. Phase 22
+     * evening value 0.2 as a single sheet; 0.11 over the base.
      */
-    calmAlpha: 0.2,
-    /**
-     * Peak opacity at cautious. Phase 22 evening value (was 0.16). Still
-     * barely deeper than calm, and warmer (see the tints).
-     */
-    cautiousAlpha: 0.22,
-    /**
-     * Peak opacity at lockdown. Phase 22 evening value (was 0.22). The edges
-     * close in a little.
-     */
-    lockdownAlpha: 0.28,
+    calmAlpha: 0.11,
+    /** Alert-sheet opacity at cautious (0.22 single sheet; 0.13 over the base). */
+    cautiousAlpha: 0.13,
+    /** Alert-sheet opacity at lockdown (0.28 single sheet; 0.2 over the base). */
+    lockdownAlpha: 0.2,
     /**
      * Vignette colour per alert level. Calm is the near-black base. Cautious is
      * that base nudged towards clearance amber, so the edges warm without ever
