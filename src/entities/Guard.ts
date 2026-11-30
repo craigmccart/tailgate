@@ -9,6 +9,11 @@ import type { SpeedState } from '../input/InputState';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
 import type { NavGrid, NavPoint } from '../systems/NavGrid';
 import {
+  createStepVelocity,
+  sampleStepVelocity,
+  type StepVelocity,
+} from '../systems/physicsVelocity';
+import {
   createProgressWindow,
   frameTravelPx,
   sampleProgress,
@@ -117,6 +122,8 @@ export class Guard {
   /** Speed the guard is trying to make, which is what the stuck check expects. */
   private intendedSpeed = 0;
   private readonly progress: ProgressWindow = createProgressWindow();
+  /** How fast the body really moved, for audio (ruling W-2). */
+  private readonly actualVelocity: StepVelocity = createStepVelocity();
   private stuckStrikes = 0;
   private forceReplan = false;
 
@@ -193,11 +200,12 @@ export class Guard {
   get velocityY(): number {
     return this.body.velocity.y;
   }
-  get displacementX(): number {
-    return this.body.deltaX();
+  /** Real speed this frame, px/s, steady at any frame rate. Read after update. */
+  get actualVelocityX(): number {
+    return this.actualVelocity.x;
   }
-  get displacementY(): number {
-    return this.body.deltaY();
+  get actualVelocityY(): number {
+    return this.actualVelocity.y;
   }
 
   /**
@@ -213,6 +221,8 @@ export class Guard {
     // nav grid gets the same set before anything plans a route through one.
     this.cone.setDynamicOccluders(perception.closedDoors);
     this.nav?.setDynamicBlockers(perception.closedDoors);
+    const world = this.body.world;
+    sampleStepVelocity(this.actualVelocity, this.body, world.stepsLastFrame, 1 / world.fps);
     this.trackProgress(now, dtSec);
     this.perceive(perception, dtSec);
     const spottedNow = this.updateState(now);
