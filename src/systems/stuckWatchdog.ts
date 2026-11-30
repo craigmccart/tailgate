@@ -18,8 +18,13 @@ export interface TravelBody {
  * to catch up, and deltaX()/deltaY() report only the last of them. At 20 fps
  * that is a third of the real travel, which sits under progressFraction and
  * made the watchdog strike a guard that was walking normally. Measuring from
- * the start of the frame counts every step, whatever the frame rate. At a
- * steady 60 fps there is one step per frame and the two readings are the same.
+ * the start of the frame counts every step, whatever the frame rate.
+ *
+ * It also counts collision separation, which deltaX()/deltaY() never see. A
+ * guard pinned head-on against a wall at 60 fps used to report its full
+ * intended step and was never judged stuck; now its real travel is zero, so it
+ * is struck and gives up after strikesBeforeGiveUp windows (ruling W-1). On
+ * open floor at a steady 60 fps the two readings are the same.
  */
 export function frameTravelPx(body: TravelBody): number {
   return Math.hypot(body.position.x - body.prevFrame.x, body.position.y - body.prevFrame.y);
