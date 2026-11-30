@@ -498,6 +498,8 @@ export class BuildingScene extends Phaser.Scene {
     }
     // Rain is motion, so it follows SCREEN EFFECTS, even on frozen frames.
     this.ambient.setRainEnabled(getSettings().screenEffects);
+    // So do the dust motes, kettle steam and rack haze.
+    this.ambient.setAtmosphereEnabled(getSettings().screenEffects);
     if (this.gridKey && Phaser.Input.Keyboard.JustDown(this.gridKey)) {
       this.world.toggleGrid();
     }

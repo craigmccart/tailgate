@@ -21,8 +21,9 @@ interface Settings {
   /**
    * The security-feed atmosphere: the vignette, faint static and cool cast over
    * the picture, its alert tinting, the slow breathe on the building's lights,
-   * the CCTV multiplexer's grain and scanlines,
-   * and every looping dressing tween on the meta screens (the kiosk's sheen,
+   * the CCTV multiplexer's grain and scanlines, the rain, the ambient dust,
+   * steam and haze particles, and every looping dressing tween on the meta
+   * screens (the kiosk's sheen,
    * caret blink and card glow, and the pause badge's sway). Pure presentation,
    * so turning it off changes nothing a guard can see. Default on. The
    * DETAINED flash and the alarm shake are sudden-motion effects and stay
