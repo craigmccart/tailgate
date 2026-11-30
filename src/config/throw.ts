@@ -40,4 +40,37 @@ export const THROW = {
 
   /** Time mouse aim remains readable after the pointer stops moving, in milliseconds. */
   mouseAimHoldMs: 650,
+
+  /**
+   * The aim line: a short dotted arc from the player to the aim point, lifting
+   * a little up the screen in the middle like a lob seen from above, with a
+   * reticle on the aim point. Presentation only: the bolt still flies straight
+   * and ignores walls, exactly as before. Colours are palette names, so the
+   * line can never drift off the identity palette.
+   */
+  aimLine: {
+    /** Gap between dots, measured along the arc, px. Was 18 as a straight line. */
+    dotSpacingPx: 18,
+    /** Dot radius, px. */
+    dotRadiusPx: 1.6,
+    /** Dot opacity at full aim visibility. */
+    dotAlpha: 0.48,
+    /** Dot colour, by palette name. */
+    dotColour: 'text',
+    /** How high the arc's middle lifts, as a fraction of the throw distance. */
+    bulgeRatio: 0.08,
+    /** The arc's middle never lifts more than this, px. */
+    maxBulgePx: 22,
+    /** Reticle radius when the aim point is inside throw range, px. */
+    reticleRadiusPx: 3,
+    /**
+     * Reticle radius while the aim is pinned at maxRangePx, px: the pointer is
+     * past where a bolt can reach, so the landing point is only a suggestion.
+     */
+    reticleClampedRadiusPx: 1.6,
+    /** Reticle opacity at full aim visibility. */
+    reticleAlpha: 0.85,
+    /** Reticle colour, by palette name. */
+    reticleColour: 'amber',
+  },
 } as const;
