@@ -26,8 +26,10 @@ describe('the vignette base layer', () => {
     const b = v.baseTint & 0xff;
     expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(12);
   });
-  it('keeps the calm corners about as dark as before the base existed', () => {
-    expect(stackedAlpha(v.baseAlpha, v.calmAlpha)).toBeCloseTo(0.2, 1);
+  it('leaves the alert sheet at its full Phase 22 strength, so the hue cue is not weakened', () => {
+    expect(v.calmAlpha).toBeGreaterThanOrEqual(0.2);
+    expect(v.cautiousAlpha).toBeGreaterThanOrEqual(0.22);
+    expect(v.lockdownAlpha).toBeGreaterThanOrEqual(0.28);
   });
   it('leaves each alert level darker than the one below it', () => {
     const calm = stackedAlpha(v.baseAlpha, v.calmAlpha);
