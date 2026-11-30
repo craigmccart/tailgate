@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ART } from '../config/art';
+import { FEED } from '../config/feed';
 import { grainStep } from './grainStep';
 
 describe('grainStep', () => {
@@ -18,5 +20,14 @@ describe('grainStep', () => {
   });
   it('waits while the step is not yet due', () => {
     expect(grainStep(100, 150, 150)).toEqual({ reroll: false, nextAtMs: 150 });
+  });
+});
+
+describe('grain defaults (ruling F-2)', () => {
+  it('keeps the feed grain fixed by default', () => {
+    expect(FEED.grain.stepMs).toBe(0);
+  });
+  it('keeps the multiplexer grain fixed by default', () => {
+    expect(ART.cctv.grainStepMs).toBe(0);
   });
 });
