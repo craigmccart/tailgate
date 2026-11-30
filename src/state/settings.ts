@@ -6,8 +6,9 @@
  */
 interface Settings {
   /**
-   * Screen shake on alarm AND the DETAINED camera flash. One toggle covers both
-   * sudden-motion effects, for photosensitivity and nystagmus comfort. Default on.
+   * Screen shake on alarm AND the DETAINED camera flash and red wash. One
+   * toggle covers these sudden-motion effects, for photosensitivity and
+   * nystagmus comfort. Default on.
    */
   screenShake: boolean;
   /** Master audio volume, 0 to 1. */
