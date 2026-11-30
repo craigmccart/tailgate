@@ -8,6 +8,12 @@ import { getSettings } from '../state/settings';
 import type { SpeedState } from '../input/InputState';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
 import type { NavGrid, NavPoint } from '../systems/NavGrid';
+import {
+  createProgressWindow,
+  frameTravelPx,
+  sampleProgress,
+  type ProgressWindow,
+} from '../systems/stuckWatchdog';
 import { VisionCone, type ConeEdge } from '../systems/VisionCone';
 import type { WallRect } from '../world/BuildingMap';
 
@@ -110,9 +116,7 @@ export class Guard {
   private navVersion = -1;
   /** Speed the guard is trying to make, which is what the stuck check expects. */
   private intendedSpeed = 0;
-  private progressWindowFrom = 0;
-  private progressMovedPx = 0;
-  private progressExpectedPx = 0;
+  private readonly progress: ProgressWindow = createProgressWindow();
   private stuckStrikes = 0;
   private forceReplan = false;
 
@@ -565,32 +569,19 @@ export class Guard {
    * fixes almost everything; a run of them makes the guard give up.
    */
   private trackProgress(now: number, dtSec: number): void {
-    if (this.progressWindowFrom === 0) {
-      this.progressWindowFrom = now;
-    }
-    // deltaX/deltaY are the completed physics step, so this is real travel, not
-    // the velocity we asked for and may not have got.
-    this.progressMovedPx += Math.hypot(this.body.deltaX(), this.body.deltaY());
-    this.progressExpectedPx += this.intendedSpeed * dtSec;
-    if (now - this.progressWindowFrom < NAVIGATION.stuck.windowMs) {
-      return;
-    }
-
-    const expected = this.progressExpectedPx;
-    const moved = this.progressMovedPx;
-    this.progressWindowFrom = now;
-    this.progressMovedPx = 0;
-    this.progressExpectedPx = 0;
-    if (expected < NAVIGATION.stuck.minExpectedPx) {
-      this.stuckStrikes = 0; // standing still on purpose is not being stuck
-      return;
-    }
-    if (moved >= expected * NAVIGATION.stuck.progressFraction) {
+    const verdict = sampleProgress(
+      this.progress,
+      now,
+      frameTravelPx(this.body),
+      this.intendedSpeed * dtSec,
+      NAVIGATION.stuck
+    );
+    if (verdict === 'idle' || verdict === 'progress') {
       this.stuckStrikes = 0;
-      return;
+    } else if (verdict === 'stuck') {
+      this.stuckStrikes += 1;
+      this.forceReplan = true;
     }
-    this.stuckStrikes += 1;
-    this.forceReplan = true;
   }
 
   private clearPlan(): void {
