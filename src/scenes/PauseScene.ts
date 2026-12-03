@@ -7,7 +7,7 @@ import { resetMission } from '../state/mission';
 import { resetRunStats } from '../state/runStats';
 import { getSettings } from '../state/settings';
 import { MenuController } from '../ui/MenuController';
-import { drawOperativePhoto } from '../ui/operativePhoto';
+import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
 import { fitUiCamera } from '../ui/uiCamera';
 
 /** The badge card geometry, drawn portrait like a real access lanyard. */
@@ -42,6 +42,11 @@ export class PauseScene extends Phaser.Scene {
 
   constructor() {
     super('pause');
+  }
+
+  /** The portrait, for a cold start that skipped the menu. Cached after that. */
+  preload(): void {
+    loadOperativePortrait(this);
   }
 
   create(): void {

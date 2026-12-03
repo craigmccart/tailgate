@@ -896,7 +896,7 @@ The PR description lists every one of these under "Decisions I made on your beha
 - **Pause photo is 84 by 105, not 84 by 104 (Task 4).** Why: P25-3 asks for exactly 4:5 in all three placements. Same centre, 1 px taller.
 - **Adding the portrait later needs a dev-server restart or a rebuild (Task 4).** Why: whether the file exists is baked in at start, so an absent file is never requested.
 - **The assessment line is sentence case under the upper-case SCOPE heading (Task 6).** Why: it matches the briefing's intel lines.
-- **The page-turn hint names L1/R1 (Task 5).** Why: the kiosk legend already uses that family (`R2 / R-stick`).
+- **The page-turn hint names LB/RB (Task 5).** The shipped hint reads `LEFT/RIGHT  LB/RB  TURN PAGE`, Xbox names.
 
 ---
 
