@@ -6,7 +6,7 @@ import {
   setAudioMuted,
 } from '../audio/AudioManager';
 import { zoneAt } from '../audio/zoneAt';
-import { velocityFromDisplacement } from '../audio/audioPolicy';
+import { createStepVelocity, sampleStepVelocity } from '../systems/physicsVelocity';
 import { BadgeAttemptEdges } from '../audio/foleyPolicy';
 import { ART } from '../config/art';
 import { AUDIO } from '../config/audio';
@@ -210,6 +210,8 @@ export class BuildingScene extends Phaser.Scene {
   private playerRing!: Phaser.GameObjects.Graphics;
   /** Footstep cadence for the player's noise ripples, ms accumulated. */
   private playerStepMs = 0;
+  /** How fast the player really moved, for audio and the noise ring (ruling W-2). */
+  private playerActualVelocity = createStepVelocity();
   /** First-run consultant notes at points of interest, once per profile. */
   private hintSystem!: HintSystem;
   /** The secondary camera rendering the live feed inside the multiplexer. */
@@ -284,6 +286,7 @@ export class BuildingScene extends Phaser.Scene {
     this.lastCameraCue = null;
     this.lastDoorId = null;
     this.playerStepMs = 0;
+    this.playerActualVelocity = createStepVelocity();
     // The HUD belongs to the overlay scene launched at the end of create;
     // update holds off until the overlay has handed its objects over.
     this.overlayReady = false;
@@ -554,12 +557,16 @@ export class BuildingScene extends Phaser.Scene {
     const intent = this.consoleOpen
       ? this.controller.update(undefined, undefined)
       : this.controller.update(pad, this.keys);
-    // Arcade Physics has already completed this frame's movement. Capture its
-    // displacement before applyMotion writes the next requested velocity.
-    const playerActualVelocity = velocityFromDisplacement(
-      this.player.body.deltaX(),
-      this.player.body.deltaY(),
-      delta
+    // Arcade Physics has already completed this frame's movement. Read how
+    // fast the player really moved (every step and wall push included, held
+    // over frames with no physics step) before applyMotion writes the next
+    // requested velocity. Audio and the noise ring only (ruling W-2).
+    const world = this.physics.world;
+    const playerActualVelocity = sampleStepVelocity(
+      this.playerActualVelocity,
+      this.player.body,
+      world.stepsLastFrame,
+      1 / world.fps
     );
     this.player.applyMotion(intent, delta);
     this.updateLookAhead(intent.direction, pad);
@@ -581,12 +588,9 @@ export class BuildingScene extends Phaser.Scene {
 
     // Every guard's sightline lights where it looks; darkness elsewhere is
     // cover, so sample the light at the player and feed it into perception.
-    // The nearest guard's displacement is captured before Guard.update writes
-    // the next requested velocity, matching the player footstep rule.
+    // Each guard reads its own real velocity at the start of Guard.update,
+    // before it writes the next requested velocity.
     const nearest = this.guards.nearestTo(this.player.x, this.player.y);
-    const nearestActualVelocity = nearest
-      ? velocityFromDisplacement(nearest.displacementX, nearest.displacementY, delta)
-      : { x: 0, y: 0 };
     this.lightModel.setGuardTorches(this.guards.torches());
     const lightAtPlayer = this.lightModel.computeLightAt(this.player.x, this.player.y);
     const disguised = this.isDisguisePlausible();
@@ -704,8 +708,8 @@ export class BuildingScene extends Phaser.Scene {
             id: nearest.id,
             x: nearest.x,
             y: nearest.y,
-            velocityX: nearestActualVelocity.x,
-            velocityY: nearestActualVelocity.y,
+            velocityX: nearest.actualVelocityX,
+            velocityY: nearest.actualVelocityY,
             state: nearest.state,
           }
         : null,
