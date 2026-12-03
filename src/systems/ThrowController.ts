@@ -1,9 +1,12 @@
 import Phaser from 'phaser';
 import { INPUT } from '../config/input';
+import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
 import { Bolt } from '../entities/Bolt';
 import { recordBoltThrown } from '../state/runStats';
 import { AimDisplayState } from './AimDisplayState';
+import { aimArcDots, reticleRadius } from './aimArc';
+import { pointerAimPoint, stickAimPoint, type AimPoint } from './aimPoint';
 
 /**
  * Handles the distraction throw: aiming, the throw trigger, the live bolts and
@@ -102,12 +105,14 @@ export class ThrowController {
       mouseY: pointer.y,
       aimX: aim.x,
       aimY: aim.y,
+      aimClamped: aim.clamped,
     });
     this.drawTrajectory(
       playerX,
       playerY,
       { x: display.aimX, y: display.aimY },
-      display.alpha
+      display.alpha,
+      display.clamped
     );
 
     const padThrow = pad !== undefined && pad.R2 > 0.5;
@@ -132,18 +137,19 @@ export class ThrowController {
     }
   }
 
-  /** The aim point, clamped to throw range. Right stick wins over the mouse. */
+  /**
+   * The aim point, clamped to throw range, and whether it was clamped. Right
+   * stick wins over the mouse; stick aim always sits at full range and is
+   * never marked clamped (see systems/aimPoint.ts).
+   */
   private computeAim(
     scene: Phaser.Scene,
     px: number,
     py: number,
     pad: Phaser.Input.Gamepad.Gamepad | undefined
-  ): Phaser.Math.Vector2 {
-    const player = new Phaser.Math.Vector2(px, py);
-
+  ): AimPoint {
     if (pad && pad.rightStick.length() >= THROW.aimDeadzone) {
-      const dir = pad.rightStick.clone().normalize();
-      return player.add(dir.scale(THROW.maxRangePx));
+      return stickAimPoint(px, py, pad.rightStick.x, pad.rightStick.y, THROW.maxRangePx);
     }
 
     const pointer = scene.input.activePointer;
@@ -151,35 +157,27 @@ export class ThrowController {
     // keeps easing after that (travel and pointer look-ahead), so work the
     // world point out afresh through the camera, or the aim would trail the cursor.
     pointer.updateWorldPoint(scene.cameras.main);
-    const aim = new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
-    const to = aim.clone().subtract(player);
-    if (to.length() > THROW.maxRangePx) {
-      return player.add(to.normalize().scale(THROW.maxRangePx));
-    }
-    return aim;
+    return pointerAimPoint(px, py, pointer.worldX, pointer.worldY, THROW.maxRangePx);
   }
 
   private drawTrajectory(
     px: number,
     py: number,
     aim: { x: number; y: number },
-    alpha: number
+    alpha: number,
+    clamped: boolean
   ): void {
     this.reticle.clear();
     if (this.boltsLeft <= 0 || alpha <= 0) {
       return;
     }
 
-    const dx = aim.x - px;
-    const dy = aim.y - py;
-    const distance = Math.hypot(dx, dy);
-    const spacing = 18;
-    this.reticle.fillStyle(0xc7cdd4, 0.48 * alpha);
-    for (let along = spacing; along < distance; along += spacing) {
-      const t = along / distance;
-      this.reticle.fillCircle(px + dx * t, py + dy * t, 1.6);
+    const cfg = THROW.aimLine;
+    this.reticle.fillStyle(PALETTE_HEX[cfg.dotColour], cfg.dotAlpha * alpha);
+    for (const dot of aimArcDots({ x: px, y: py }, aim, cfg)) {
+      this.reticle.fillCircle(dot.x, dot.y, cfg.dotRadiusPx);
     }
-    this.reticle.fillStyle(0xffb000, 0.85 * alpha);
-    this.reticle.fillCircle(aim.x, aim.y, 3);
+    this.reticle.fillStyle(PALETTE_HEX[cfg.reticleColour], cfg.reticleAlpha * alpha);
+    this.reticle.fillCircle(aim.x, aim.y, reticleRadius(clamped, cfg));
   }
 }
