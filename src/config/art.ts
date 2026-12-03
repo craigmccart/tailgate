@@ -91,8 +91,14 @@ export const ART = {
   cctv: {
     /** Static grain over the picture. */
     grainAlpha: 0.06,
-    /** How often the grain pattern jumps, ms. Deliberately not every frame. */
-    grainStepMs: 120,
+    /**
+     * How often the grain pattern jumps, ms. 0 means a fixed grain, generated
+     * once and never re-rolled: no temporal flicker. That is the default (it
+     * was 120 before the feel-pass completion). Never set it below 120 if it
+     * is turned back on. The grain and the scanlines both follow SCREEN
+     * EFFECTS: off means off.
+     */
+    grainStepMs: 0,
     /** Horizontal scanlines, one every few pixels. */
     scanlineGapPx: 3,
     scanlineAlpha: 0.12,
