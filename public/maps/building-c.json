@@ -10,8 +10,8 @@
   "tileheight": 32,
   "width": 75,
   "height": 50,
-  "nextlayerid": 11,
-  "nextobjectid": 662,
+  "nextlayerid": 12,
+  "nextobjectid": 696,
   "tilesets": [],
   "layers": [
     {
@@ -78,7 +78,7 @@
         { "id": 36, "name": "receptionRight", "type": "", "x": 1560, "y": 1000, "width": 24, "height": 224, "rotation": 0, "visible": true },
         { "id": 643, "name": "receptionNorthLeft", "type": "", "x": 976, "y": 976, "width": 144, "height": 24, "rotation": 0, "visible": true },
         { "id": 644, "name": "receptionNorthRight", "type": "", "x": 1380, "y": 976, "width": 204, "height": 24, "rotation": 0, "visible": true },
-        { "id": 37, "name": "van", "type": "", "x": 180, "y": 1360, "width": 170, "height": 104, "rotation": 0, "visible": true }
+        { "id": 37, "name": "van", "type": "", "x": 180, "y": 1360, "width": 170, "height": 104, "rotation": 0, "visible": true, "properties": [{ "name": "material", "type": "string", "value": "none" }] }
       ]
     },
     {
@@ -165,7 +165,26 @@
         { "id": 645, "name": "env_sign_panel", "type": "", "x": 1065, "y": 988, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "RECEPTION" }] },
         { "id": 646, "name": "env_sign_panel", "type": "", "x": 1745, "y": 650, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "SECURITY" }] },
         { "id": 647, "name": "env_sign_panel", "type": "", "x": 2125, "y": 650, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "SERVER ROOM" }] },
-        { "id": 648, "name": "env_sign_panel", "type": "", "x": 2175, "y": 520, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "RACK 4" }] }
+        { "id": 648, "name": "env_sign_panel", "type": "", "x": 2175, "y": 520, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "RACK 4" }] },
+        { "id": 662, "name": "env_van", "type": "", "x": 265, "y": 1412, "width": 0, "height": 0, "point": true, "rotation": -90, "visible": true },
+        { "id": 663, "name": "env_sofa", "type": "", "x": 1075, "y": 1197, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 664, "name": "env_plant", "type": "", "x": 1526, "y": 1034, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 665, "name": "env_desk_lamp", "type": "", "x": 879, "y": 586, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 666, "name": "env_desk_lamp", "type": "", "x": 1238, "y": 586, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 667, "name": "env_desk_lamp", "type": "", "x": 861, "y": 784, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 668, "name": "env_desk_lamp", "type": "", "x": 1219, "y": 784, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 669, "name": "prop_shelf_office", "type": "", "x": 1552, "y": 542, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 670, "name": "env_plant_small", "type": "", "x": 800, "y": 883, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 671, "name": "env_fridge", "type": "", "x": 349, "y": 781, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 672, "name": "env_coffee_machine", "type": "", "x": 470, "y": 595, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 673, "name": "env_table_round", "type": "", "x": 550, "y": 755, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 674, "name": "env_plant_machine", "type": "", "x": 166, "y": 957, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 675, "name": "prop_crate_long", "type": "", "x": 1750, "y": 1178, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 676, "name": "env_box", "type": "", "x": 1760, "y": 1011, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 677, "name": "env_monitor", "type": "", "x": 1779, "y": 461, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 678, "name": "env_keyboard", "type": "", "x": 1802, "y": 478, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 679, "name": "env_chair", "type": "", "x": 1802, "y": 506, "width": 0, "height": 0, "point": true, "rotation": 180, "visible": true },
+        { "id": 680, "name": "env_coat_rack", "type": "", "x": 2022, "y": 410, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
       ]
     },
     {
@@ -276,7 +295,34 @@
         { "id": 639, "name": "env_drain", "type": "", "x": 1650, "y": 1265, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.38 }, { "name": "alpha", "type": "float", "value": 0.55 }] },
         { "id": 640, "name": "env_cable_channel", "type": "", "x": 740, "y": 960, "width": 0, "height": 0, "point": true, "rotation": 90, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.72 }, { "name": "alpha", "type": "float", "value": 0.34 }] },
         { "id": 641, "name": "env_cable_channel", "type": "", "x": 1690, "y": 790, "width": 0, "height": 0, "point": true, "rotation": 90, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.72 }, { "name": "alpha", "type": "float", "value": 0.34 }] },
-        { "id": 642, "name": "env_cable_channel", "type": "", "x": 2045, "y": 790, "width": 0, "height": 0, "point": true, "rotation": 90, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.72 }, { "name": "alpha", "type": "float", "value": 0.34 }] }
+        { "id": 642, "name": "env_cable_channel", "type": "", "x": 2045, "y": 790, "width": 0, "height": 0, "point": true, "rotation": 90, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.72 }, { "name": "alpha", "type": "float", "value": 0.34 }] },
+        { "id": 681, "name": "env_dock_leveller", "type": "", "x": 2024, "y": 1181, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "markings",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0,
+      "objects": [
+        { "id": 682, "name": "", "type": "parking_bay", "x": 480, "y": 1306, "width": 576, "height": 121, "rotation": 0, "visible": true, "properties": [{ "name": "bays", "type": "int", "value": 6 }, { "name": "open", "type": "string", "value": "south" }] },
+        { "id": 683, "name": "", "type": "bay_number", "x": 604, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-04" }] },
+        { "id": 684, "name": "", "type": "bay_number", "x": 796, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-05" }] },
+        { "id": 685, "name": "", "type": "bay_number", "x": 988, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-06" }] },
+        { "id": 686, "name": "", "type": "hatching", "x": 1949, "y": 1261, "width": 150, "height": 102, "rotation": 0, "visible": true },
+        { "id": 687, "name": "", "type": "double_yellow", "x": 0, "y": 1555, "width": 2400, "height": 10, "rotation": 0, "visible": true },
+        { "id": 688, "name": "", "type": "security_line", "x": 1136, "y": 1171, "width": 224, "height": 5, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "wait here" }] },
+        { "id": 689, "name": "", "type": "cable_run", "x": 768, "y": 526, "width": 864, "height": 5, "rotation": 0, "visible": true },
+        { "id": 690, "name": "", "type": "hazard_stripe", "x": 266, "y": 1146, "width": 70, "height": 19, "rotation": 0, "visible": true },
+        { "id": 691, "name": "", "type": "wall_sign", "x": 264, "y": 886, "width": 74, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "SWITCH ROOM" }, { "name": "tone", "type": "string", "value": "blue" }] },
+        { "id": 692, "name": "", "type": "hazard_stripe", "x": 1856, "y": 1203, "width": 320, "height": 6, "rotation": 0, "visible": true },
+        { "id": 693, "name": "", "type": "cable_run", "x": 2086, "y": 394, "width": 244, "height": 4, "rotation": 0, "visible": true },
+        { "id": 694, "name": "", "type": "vent", "x": 2112, "y": 499, "width": 202, "height": 19, "rotation": 0, "visible": true },
+        { "id": 695, "name": "", "type": "wall_sign", "x": 2159, "y": 358, "width": 98, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "GAS SUPPRESSION" }, { "name": "tone", "type": "string", "value": "blue" }] }
       ]
     }
   ]
