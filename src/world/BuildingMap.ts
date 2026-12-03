@@ -4,6 +4,7 @@ import {
   type DecorationLayer,
   type DecorationPoint,
 } from './mapPresentation';
+import { readWallMaterial, type WallMaterialSetting } from './wallFaces';
 
 /** A named floor area read from the Tiled `zones` object layer. */
 export interface ZoneRect {
@@ -32,6 +33,11 @@ export interface WallRect {
   y: number;
   width: number;
   height: number;
+  /**
+   * Optional art override from the wall's `material` property (Phase 24).
+   * Presentation only, never read for gameplay; "none" draws no wall face.
+   */
+  material?: WallMaterialSetting;
 }
 
 /** A furniture prop read from the Tiled `props` object layer. */
@@ -201,12 +207,17 @@ export class BuildingMap {
     if (!layer) {
       return [];
     }
-    return layer.objects.map((obj) => ({
-      x: obj.x ?? 0,
-      y: obj.y ?? 0,
-      width: obj.width ?? 0,
-      height: obj.height ?? 0,
-    }));
+    return layer.objects.map((obj) => {
+      const props = obj.properties as { name: string; value: unknown }[] | undefined;
+      const material = readWallMaterial(props?.find((p) => p.name === 'material')?.value);
+      return {
+        x: obj.x ?? 0,
+        y: obj.y ?? 0,
+        width: obj.width ?? 0,
+        height: obj.height ?? 0,
+        ...(material ? { material } : {}),
+      };
+    });
   }
 
   private static readProps(map: Phaser.Tilemaps.Tilemap): PropPoint[] {

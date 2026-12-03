@@ -19,12 +19,20 @@ import { FALLBACK_TINT, GRID_TINT, ZONE_TINT_ALPHA, ZONE_TINTS } from '../config
 import {
   RENDERED_FLOOR_FALLBACK,
   RENDERED_ROUTE_FLOORS,
+  RENDERED_WALLS,
   type RenderedFloorId,
 } from '../config/renderedWorld';
+import type { Rect } from '../systems/occlusion';
 import type { BuildingMap, WallRect } from './BuildingMap';
-import { renderedAssetById, renderedTextureKey } from './renderedAssets';
+import { renderedAssetById, renderedTextureKey, type RenderedManifest } from './renderedAssets';
 import { getRenderedManifest } from './renderedLoader';
 import { renderedFloorFor, worldTilePosition } from './tiling';
+import {
+  wallFaceRects,
+  wallSideSegments,
+  wallTopMaterial,
+  type WallContext,
+} from './wallFaces';
 import { selectKnownDecorations, type DecorationPoint } from './mapPresentation';
 import {
   darkenColour,
@@ -50,6 +58,21 @@ interface WallShades {
   southFace: number;
 }
 
+/** One rendered wall face: its texture, frame size and world rectangle. */
+interface RenderedWallFace {
+  key: string;
+  rect: Rect;
+  frameWidth: number;
+  frameHeight: number;
+}
+
+/** A wall's rendered top face (null when the side strip takes it all) and side segments. */
+interface RenderedWallFaces {
+  top: RenderedWallFace | null;
+  sides: RenderedWallFace[];
+  scale: number;
+}
+
 /**
  * Draws each venue from credited tiles: circulation routes and zones use tiled
  * materials, walls use the venue profile, and furniture comes from map data.
@@ -65,12 +88,14 @@ interface WallShades {
  * Depth order: route -5, route grain -4.5, floor 0, floor grain 0.5, wash 1,
  * light pools 2, route cues 3, decals 4, wall drop shadow 9, wall contact
  * shadow 9.5, wall surface 10, wall extrusion 11, prop contact shadow 13.5,
- * prop silhouette 14, props 15, grid 20. The player (depth 40) stays above the
+ * prop silhouette 14, props 15, grid 20. Phase 24 rendered walls: plinth under
+ * a "none" wall 10, top face 10, south side strip 10.1, doors stay at 11. The player (depth 40) stays above the
  * world.
  */
 export class WorldRenderer {
   private readonly grid: Phaser.GameObjects.Graphics;
   private readonly surfaceList: Phaser.GameObjects.GameObject[] = [];
+  private readonly litList: Phaser.GameObjects.GameObject[] = [];
 
   constructor(scene: Phaser.Scene, map: BuildingMap, levelId: string) {
     const profile = getVenueVisualProfile(levelId);
@@ -91,6 +116,14 @@ export class WorldRenderer {
    */
   get surfaceObjects(): readonly Phaser.GameObjects.GameObject[] {
     return this.surfaceList;
+  }
+
+  /**
+   * Phase 24: the rendered objects Light2D may light (P24-14): wall faces for
+   * now, props later. Never floors or markings.
+   */
+  get litObjects(): readonly Phaser.GameObjects.GameObject[] {
+    return this.litList;
   }
 
   /** Show or hide the reference grid. Returns the new visibility. */
@@ -380,9 +413,30 @@ export class WorldRenderer {
       southFace: darkenColour(profile.wall.edge.colour, WALL_EXTRUSION.southBandDarken),
     };
 
+    const manifest = getRenderedManifest(scene);
+    const ctx: WallContext = {
+      levelId: profile.id,
+      zones: map.zones,
+      mapWidthPx: map.widthInPixels,
+      mapHeightPx: map.heightInPixels,
+      glassUsable:
+        manifest !== undefined &&
+        renderedAssetById(manifest, 'wall_glass_partition_top')?.frosted_opaque === true,
+    };
+    const plinth = scene.add.graphics().setDepth(RENDERED_WALLS.plinth.depth);
+    plinth.fillStyle(RENDERED_WALLS.plinth.colour, RENDERED_WALLS.plinth.alpha);
+
     for (const wall of map.walls) {
       const cx = wall.x + wall.width / 2;
       const cy = wall.y + wall.height / 2;
+      if (manifest && wall.material === 'none') {
+        // Phase 24: racking or shelf rows already have props along them, so the
+        // wall draws no face, only a dark plinth under the props (15) that
+        // fills the gaps between racks so no floor shows through a row.
+        plinth.fillRect(wall.x, wall.y, wall.width, wall.height);
+        continue;
+      }
+      const rendered = manifest ? WorldRenderer.renderedWallFaces(scene, wall, ctx, manifest) : undefined;
       shadows.fillRect(
         wall.x + profile.wall.shadow.offsetX,
         wall.y + profile.wall.shadow.offsetY,
@@ -390,6 +444,10 @@ export class WorldRenderer {
         wall.height
       );
       this.addWallContactShadow(scene, wall, profile);
+      if (rendered) {
+        this.drawRenderedWall(scene, rendered);
+        continue;
+      }
       const wallSurface = scene.add.tileSprite(
         cx,
         cy,
@@ -401,6 +459,89 @@ export class WorldRenderer {
       wallSurface.setDepth(10);
       this.surfaceList.push(wallSurface);
       WorldRenderer.extrudeWall(extrusion, wall, shades);
+    }
+  }
+
+  /**
+   * Phase 24: the rendered faces for one wall, or undefined when any texture it
+   * needs is not loaded (the caller then draws the legacy wall unchanged).
+   */
+  private static renderedWallFaces(
+    scene: Phaser.Scene,
+    wall: WallRect,
+    ctx: WallContext,
+    manifest: RenderedManifest
+  ): RenderedWallFaces | undefined {
+    const topMaterial = wallTopMaterial(wall, ctx);
+    if (!topMaterial) {
+      return undefined;
+    }
+    const faces = wallFaceRects(wall, RENDERED_WALLS.sideHeightPx, RENDERED_WALLS.maxSideFraction);
+    const top = faces.top
+      ? WorldRenderer.renderedWallTexture(scene, `wall_${topMaterial}_top`, faces.top)
+      : null;
+    if (top === undefined) {
+      return undefined;
+    }
+    const sides: RenderedWallFace[] = [];
+    for (const segment of wallSideSegments(wall, ctx)) {
+      const side = WorldRenderer.renderedWallTexture(scene, `wall_${segment.material}_side`, {
+        x: segment.x,
+        y: faces.side.y,
+        width: segment.width,
+        height: faces.side.height,
+      });
+      if (!side) {
+        return undefined;
+      }
+      sides.push(side);
+    }
+    return { top, sides, scale: 1 / manifest.renderPxPerGamePx };
+  }
+
+  private static renderedWallTexture(
+    scene: Phaser.Scene,
+    id: string,
+    rect: Rect
+  ): RenderedWallFace | undefined {
+    const key = renderedTextureKey(id);
+    if (!scene.textures.exists(key)) {
+      return undefined;
+    }
+    const frame = scene.textures.getFrame(key);
+    return { key, rect, frameWidth: frame.width, frameHeight: frame.height };
+  }
+
+  /**
+   * Draws a rendered wall: the top face tiled in world space, and each south
+   * side segment with its tiles world-anchored along x and starting at the top
+   * of the strip. No extrusion: the render already has its depth. The faces go
+   * on the lit list for Light2D (P24-14).
+   */
+  private drawRenderedWall(scene: Phaser.Scene, faces: RenderedWallFaces): void {
+    const { scale } = faces;
+    const add = (face: RenderedWallFace, depth: number, anchorY: boolean): void => {
+      const { rect } = face;
+      const sprite = scene.add.tileSprite(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+        rect.width,
+        rect.height,
+        face.key
+      );
+      sprite.setTileScale(scale, scale);
+      const position = worldTilePosition(rect.x, rect.y, scale, face.frameWidth, face.frameHeight);
+      sprite.setTilePosition(position.x, anchorY ? position.y : 0);
+      sprite.setDepth(depth);
+      this.litList.push(sprite);
+      // Still offered to the developer-only surface light spike (key K).
+      this.surfaceList.push(sprite);
+    };
+    if (faces.top) {
+      add(faces.top, RENDERED_WALLS.depthTop, true);
+    }
+    for (const side of faces.sides) {
+      add(side, RENDERED_WALLS.depthSide, false);
     }
   }
 
