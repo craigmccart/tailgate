@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { RENDER } from '../config/tiles';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
+import { bodyCircle, characterBodyFor, staffBodyRadiusPx } from '../systems/characterBody';
 
 /** Staff walking pace, pixels per second. Unhurried, they are just working. */
 const STAFF_SPEED = 85;
@@ -54,12 +55,15 @@ export class Staff {
     // Staff are physical people, but the player must not shove their authored
     // patrol route out of alignment when they meet in a doorway or corridor.
     this.sprite.setPushable(false);
-    const fw = this.sprite.width;
-    const fh = this.sprite.height;
-    const radius = Math.min(fw, fh) * 0.34;
-    this.sprite.setCircle(radius, fw / 2 - radius, fh / 2 - radius);
+    const body = bodyCircle(staffBodyRadiusPx(def), RENDER.playerScale, this.sprite.width, this.sprite.height);
+    this.sprite.setCircle(body.radius, body.offsetX, body.offsetY);
 
-    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale);
+    this.animator = new CharacterAnimator(
+      scene,
+      this.sprite,
+      RENDER.playerScale,
+      characterBodyFor(def.sprite).shadow
+    );
   }
 
   get x(): number {
