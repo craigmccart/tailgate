@@ -407,7 +407,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 33,
@@ -418,7 +425,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 34,
@@ -429,7 +443,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 35,
@@ -440,7 +461,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 36,
@@ -451,7 +479,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 37,
@@ -462,7 +497,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     }
    ]
   },

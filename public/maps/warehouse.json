@@ -330,7 +330,14 @@
      "width": 24,
      "height": 200,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "glass_partition"
+      }
+     ]
     },
     {
      "id": 26,
@@ -341,7 +348,14 @@
      "width": 24,
      "height": 196,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "glass_partition"
+      }
+     ]
     },
     {
      "id": 27,
@@ -352,7 +366,14 @@
      "width": 436,
      "height": 24,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "glass_partition"
+      }
+     ]
     },
     {
      "id": 28,
@@ -363,7 +384,14 @@
      "width": 500,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 29,
@@ -374,7 +402,14 @@
      "width": 500,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 30,
@@ -385,7 +420,14 @@
      "width": 500,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 31,
@@ -396,7 +438,14 @@
      "width": 500,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 32,
@@ -407,7 +456,14 @@
      "width": 400,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     }
    ]
   },
