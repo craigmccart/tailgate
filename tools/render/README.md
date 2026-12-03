@@ -80,7 +80,7 @@ add the models you want to `assets.json`.
 | `props/` | One PNG per prop (`desk.png`) and its normal map (`desk_n.png`). Kit models and the props modelled from primitives. |
 | `floors/` | Seamless floor tiles per material: carpet, hard tile, concrete, tarmac, raised floor. |
 | `walls/` | Per wall material, a seamless top face (`_top`) and a side face strip (`_side`) for the wall's visible south face. |
-| `characters/` | Sprite sheets: `<name>_walk.png` (16 frames) and `<name>_idle.png` (8 frames), each with a normal sheet. Guard, two staff, hi-vis worker. |
+| `characters/` | Sprite sheets in one 192 px cell: `<name>_walk.png` (16 frames), `<name>_idle.png` (8 frames) and, for the guard, `guard_run.png` (16 frames), each with a normal sheet. Guard, two staff, hi-vis worker. |
 | `manifest.json` | Every file above with pixel size, metres, the game prop name it replaces or adds, and its source pack, model, author and licence. |
 
 Normal maps are in the sprite's own tangent space, OpenGL convention: red is
@@ -128,9 +128,43 @@ Checked on 1 November 2026. Kenney's Animated Characters Protagonists,
 Survivors and Retro packs all ship the same `characterMedium.fbx` rig and
 the same three animations: idle, jump and run. None of them has a walk.
 
-The walk sheets therefore use the run cycle (16 frames). Played at a walking
-step rate from above it reads as a brisk walk. If a true walk is wanted
-later it has to come from another CC0 source or be keyed by hand.
+So the walk is synthesised from the run, using only Kenney's rig and
+animation data (Phase 24 ruling P24-1). For each of 16 frames sampled over
+one run loop, every bone's rotation is eased back (a slerp) toward the
+standing pose:
+
+- legs and arms (`UpLeg`, `Leg`, `Foot`, `Toes`, `Shoulder`, `Arm`,
+  `ForeArm`, `Hand`) keep `WALK_LIMB_AMPLITUDE` of the run's rotation, so the
+  stride shortens and the arms still swing against the legs;
+- `Spine`, `Chest`, `UpperChest` and `Neck` keep `WALK_SPINE_AMPLITUDE`, which
+  takes out the run's forward lean;
+- the root (`HipsCtrl`) keeps `WALK_ROOT_BOUNCE` of its up and down bounce
+  around the loop's average height.
+
+The standing pose is the first frame of the pack's idle, not the rig's bind
+pose. The mesh is bound in a T-pose, so easing toward the bind pose lifts the
+arms half way to horizontal; that was tried and rejected on 3 December 2026.
+
+Final dials, judged by eye from the top-down render on 3 December 2026 (in
+`tailgate_render/config.py`): `WALK_LIMB_AMPLITUDE = 0.5`,
+`WALK_SPINE_AMPLITUDE = 0.15`, `WALK_ROOT_BOUNCE = 0.0`. With those, the
+guard's widest walk frame is 118 px across against 158 px for the run, and the
+head sits about 4 degrees ahead of the idle's posture against about 7 for the
+run.
+
+The run itself is kept as its own sheet (`<name>_run.png`, 16 frames) for
+chase and run speeds. Which sheets each character gets is its `animations`
+list in `assets.json`: the guard has idle, walk and run; the staff and the
+hi-vis worker have idle and walk.
+
+Every sheet, idle, walk or run, uses one square cell of `CHARACTER_CELL_PX`
+(192 render px, 64 game px), so swapping sheets in the game never moves the
+physics body. If any frame would need a bigger cell the render stops with an
+error naming the character and animation; the cell never grows by itself.
+
+`python tools/render/check_manifest.py` checks the result: every character
+has idle and walk at the shared cell, the walk is not labelled as a run, and
+the guard's walk is at most 80 percent as wide as its run.
 
 One rig, four skins. The Retro pack's `humanMaleA` and `humanFemaleA` skins
 are recoloured in `characters.py` (a dark uniform for the guard, a pale shirt

@@ -116,6 +116,7 @@ Source packs:
 Rendered files:
 
 - public/assets/rendered/characters/guard_idle.png (+ normal map) | Animated Characters Retro, Model/characterMedium.fbx + Animations/idle.fbx + Skins/humanMaleA.png | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 1.0
+- public/assets/rendered/characters/guard_run.png (+ normal map) | Animated Characters Retro, Model/characterMedium.fbx + Animations/run.fbx + Skins/humanMaleA.png | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 1.0
 - public/assets/rendered/characters/guard_walk.png (+ normal map) | Animated Characters Retro, Model/characterMedium.fbx + Animations/run.fbx + Skins/humanMaleA.png | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 1.0
 - public/assets/rendered/characters/staff_a_idle.png (+ normal map) | Animated Characters Retro, Model/characterMedium.fbx + Animations/idle.fbx + Skins/humanFemaleA.png | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 1.0
 - public/assets/rendered/characters/staff_a_walk.png (+ normal map) | Animated Characters Retro, Model/characterMedium.fbx + Animations/run.fbx + Skins/humanFemaleA.png | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 1.0
