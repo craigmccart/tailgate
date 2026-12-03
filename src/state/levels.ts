@@ -15,6 +15,8 @@ export interface LevelBriefing {
   roe: string[];
   /** Site intel lines teaching the venue's signature mechanic in fiction. */
   intel: string[];
+  /** The assessment question, printed as the SCOPE block's second line. */
+  assessment?: string;
 }
 
 /** One first-run hint: a circle in the world and a line of consultant copy. */
