@@ -1010,7 +1010,7 @@ export class BuildingScene extends Phaser.Scene {
       manifest,
       hasTexture: (key) => this.textures.exists(key),
     });
-    if (desk.kind !== 'missing') {
+    if (desk.kind === 'rendered' || desk.kind === 'legacy') {
       this.add
         .image(deskPoint.x, deskPoint.y, desk.key)
         .setScale(decorationScale(desk, deskPoint, manifest?.renderPxPerGamePx ?? 1))

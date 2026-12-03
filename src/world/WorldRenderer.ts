@@ -34,6 +34,8 @@ import {
   type WallContext,
 } from './wallFaces';
 import type { DecorationPoint } from './mapPresentation';
+import { legacyFlatMarking, type Marking } from './markings';
+import { MarkingsRenderer } from './MarkingsRenderer';
 import {
   decorationAngle,
   decorationScale,
@@ -92,10 +94,11 @@ interface RenderedWallFaces {
  * 25 so darkness still swallows it exactly as before.
  *
  * Depth order: route -5, route grain -4.5, floor 0, floor grain 0.5, wash 1,
- * light pools 2, route cues 3, decals 4, wall drop shadow 9, wall contact
+ * light pools 2, route cues 3, floor markings 3.5, decals 4, wall drop shadow 9, wall contact
  * shadow 9.5, wall surface 10, wall extrusion 11, prop contact shadow 13.5,
  * prop silhouette 14, props 15, grid 20. Phase 24 rendered walls: plinth under
- * a "none" wall 10, top face 10, south side strip 10.1, doors stay at 11. The player (depth 40) stays above the
+ * a "none" wall 10, top face 10, south side strip 10.1, doors stay at 11,
+ * trim markings (door frames, wall signs) 11.5. The player (depth 40) stays above the
  * world.
  */
 export class WorldRenderer {
@@ -110,6 +113,7 @@ export class WorldRenderer {
     this.drawFloors(scene, map);
     this.drawLightPools(scene, map, profile);
     this.drawCirculationCues(scene, map, profile);
+    new MarkingsRenderer(scene, WorldRenderer.collectMarkings(map));
     this.drawDecals(scene, map);
     this.drawWalls(scene, map, profile);
     this.drawProps(scene, map, profile);
@@ -130,6 +134,18 @@ export class WorldRenderer {
    */
   get litObjects(): readonly Phaser.GameObjects.GameObject[] {
     return this.litList;
+  }
+
+  /**
+   * Phase 24: the map's own markings plus the legacy flat sprites (signs, kerbs,
+   * drains, vents, cable channels) converted to code-drawn markings (P24-7).
+   */
+  private static collectMarkings(map: BuildingMap): Marking[] {
+    const converted = [
+      ...map.props.map((prop) => legacyFlatMarking(prop, 'props')),
+      ...map.decals.map((decal) => legacyFlatMarking(decal, 'decals')),
+    ].filter((marking): marking is Marking => marking !== null);
+    return [...map.markings, ...converted];
   }
 
   /** Show or hide the reference grid. Returns the new visibility. */
@@ -398,7 +414,8 @@ export class WorldRenderer {
     const manifest = getRenderedManifest(scene);
     for (const decal of map.decals) {
       const draw = this.resolveOrWarn(scene, manifest, decal, 'decal');
-      if (draw.kind === 'missing') continue;
+      // Markings are drawn by MarkingsRenderer, with their text, so no sprite or label here.
+      if (draw.kind === 'missing' || draw.kind === 'marking') continue;
       this.addDecorationSprite(scene, decal, draw, manifest, 4);
     }
   }
@@ -622,7 +639,7 @@ export class WorldRenderer {
     const manifest = getRenderedManifest(scene);
     for (const prop of map.props) {
       const draw = this.resolveOrWarn(scene, manifest, prop, 'prop');
-      if (draw.kind === 'missing') continue;
+      if (draw.kind === 'missing' || draw.kind === 'marking') continue;
       // The silhouette drop shadow follows whichever sprite draws (P24-16):
       // same texture, scale and angle, offset by the venue profile.
       scene.add
@@ -681,7 +698,7 @@ export class WorldRenderer {
   private addDecorationSprite(
     scene: Phaser.Scene,
     decoration: DecorationPoint,
-    draw: Exclude<DecorationDraw, { kind: 'missing' }>,
+    draw: Extract<DecorationDraw, { kind: 'rendered' | 'legacy' }>,
     manifest: RenderedManifest | undefined,
     depth: number
   ): Phaser.GameObjects.Sprite {
