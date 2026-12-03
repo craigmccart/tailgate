@@ -115,7 +115,9 @@ inside Blender:
 - `primitives.py` models what the kits lack from boxes and cylinders in the
   same studio: two server racks with amber and white status LEDs along the
   top front edge, a roller shutter, a dock leveller with hazard stripes, a
-  reception desk, a bollard, a skip, a palisade fence bay, a copier.
+  reception desk, a bollard, a skip, a palisade fence bay, a copier, a worn
+  timber EUR pallet, a rubber dock buffer on a steel plate and a server rack
+  end panel with a blank label plate.
 - `surfaces.py` renders the floor tiles and wall faces.
 - `characters.py` loads Kenney's character rig, applies a skin texture,
   retargets an animation onto it and renders each frame into a sheet.
@@ -188,6 +190,31 @@ Why the retarget: the animation files carry their own copy of the skeleton in
 a different rest pose from the mesh file, so the keys cannot be assigned to
 the rig directly (the arms end up half way to a T-pose). The pipeline copies
 each bone's animated transform across instead.
+
+## Site lists and the red audit
+
+Each prop's `sites` in `assets.json` says which sites load it (the game loads
+only the current site's rendered files). The manifest carries the same lists.
+If you add a site to a prop that is already rendered, edit both `assets.json`
+and the entry in `manifest.json` by hand rather than re-rendering it.
+`check_manifest.py` fails if the two disagree for any prop or primitive, and
+checks that the pallet, dock buffer and rack endcap replace the game's
+`env_pallet_alt`, `env_dock_buffer` and `env_rack_endcap`.
+
+Alarm red is only for detection and alarm states, so no prop may read as red.
+The render step already fails on pixels close to #FF3B30; the red audit is
+wider and catches any strong red (tail lights, red stripes, dark reds):
+
+```bash
+python tools/render/audit_red.py van barrier desk
+```
+
+For each prop id it counts the opaque pixels (alpha above 128) whose hue is
+within 15 degrees of red with saturation above 0.45 and value above 0.35,
+prints the share, and exits 1 if any prop is above 0.5 percent. Fix an
+offender through `KIT_RECOLOUR` in `config.py` (or the item's own `recolour`
+in `assets.json`) and re-render only that id. On 3 December 2026 every prop
+the game uses came out at 0 percent, so nothing needed recolouring.
 
 ## Rendering just one thing
 

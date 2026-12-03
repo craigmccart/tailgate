@@ -44,6 +44,14 @@ def check():
         assert set(anims) == {"idle", "walk", "run"}, sprite
         assert {tuple(a["frame_px"]) for a in anims.values()} == {(192, 192)}, sprite
         assert anims["walk"]["source"]["licence"] == "CC0 1.0"
+    props = {a["id"]: a for a in m["assets"] if a["kind"] == "prop"}
+    catalogue = json.loads((ROOT / "tools/render/assets.json").read_text(encoding="utf-8"))
+    for group in ("props", "primitives"):
+        for item in catalogue[group]:
+            assert sorted(item.get("sites", [])) == sorted(props[item["id"]].get("sites", [])), item["id"]
+    for pid, gp in (("pallet", "env_pallet_alt"), ("dock_buffer", "env_dock_buffer"), ("rack_endcap", "env_rack_endcap")):
+        assert props[pid]["game_prop"] == gp and props[pid]["replaces_existing"] is True
+    assert "data-centre" in props["shelf"]["sites"] and "building-c" in props["machine"]["sites"]
 
 
 if __name__ == "__main__":
