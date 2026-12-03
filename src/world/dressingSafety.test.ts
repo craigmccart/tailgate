@@ -72,7 +72,7 @@ const SITES: Record<SiteId, { map: string; guards: string; staff: string; camera
   warehouse: { map: warehouse, guards: warehouseGuards, staff: warehouseStaff, cameras: warehouseCameras },
 };
 const SITES_ALL: SiteId[] = ['building-c', 'data-centre', 'warehouse'];
-const DRESSED_SITES: SiteId[] = ['building-c'];
+const DRESSED_SITES: SiteId[] = ['building-c', 'warehouse'];
 
 /** The only names a site's new dressing may use: in the manifest with that site in `sites`. */
 const ALLOWED: Partial<Record<SiteId, readonly string[]>> = {
@@ -80,6 +80,10 @@ const ALLOWED: Partial<Record<SiteId, readonly string[]>> = {
     'env_van', 'env_sofa', 'env_plant', 'env_plant_small', 'env_desk_lamp', 'prop_shelf_office', 'env_fridge',
     'env_coffee_machine', 'env_table_round', 'env_plant_machine', 'env_dock_leveller', 'prop_crate_long', 'env_box',
     'env_monitor', 'env_keyboard', 'env_chair', 'env_coat_rack',
+  ],
+  warehouse: [
+    'env_cone_road', 'env_conveyor', 'prop_crate_small', 'prop_crate_long', 'env_monitor', 'env_chair', 'env_plant',
+    'prop_shelf_office', 'env_table_round', 'env_vending', 'env_coat_rack', 'env_chair_plain', 'env_dock_leveller',
   ],
 };
 /** Floor plates: these go in the decals layer, everything else in props. */
