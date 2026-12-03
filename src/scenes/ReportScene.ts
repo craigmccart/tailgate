@@ -28,7 +28,7 @@ import { getMission, resetMission } from '../state/mission';
 import { recordCompletion, unlockLevel } from '../state/progress';
 import { getRunStats, resetRunStats } from '../state/runStats';
 import { MenuController } from '../ui/MenuController';
-import { drawOperativePhoto } from '../ui/operativePhoto';
+import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
@@ -119,8 +119,12 @@ export class ReportScene extends Phaser.Scene {
     super('report');
   }
 
-  /** Queues the site's controls schedule for page two, once per session. */
+  /**
+   * Queues the site's controls schedule for page two, once per session, and
+   * the operative's portrait for a cold start that skipped the menu.
+   */
   preload(): void {
+    loadOperativePortrait(this);
     const level = getActiveLevel();
     const key = 'controls:' + level.id;
     if (level.controls && !this.cache.json.exists(key)) {
