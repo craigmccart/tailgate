@@ -165,6 +165,7 @@ Rendered files:
 - public/assets/rendered/props/desk_corner.png (+ normal map) | Furniture Kit, Models/GLTF format/deskCorner.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
 - public/assets/rendered/props/desk_lamp.png (+ normal map) | Furniture Kit, Models/GLTF format/lampSquareTable.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
 - public/assets/rendered/props/desk_small.png (+ normal map) | Furniture Kit, Models/GLTF format/table.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
+- public/assets/rendered/props/dock_buffer.png (+ normal map) | Tailgate (original, built from primitives by tools/render), dock_buffer modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/dock_leveller.png (+ normal map) | Tailgate (original, built from primitives by tools/render), dock_leveller modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/dumpster.png (+ normal map) | City Kit (Roads), Models/GLB format/dumpster.glb | https://kenney.nl/assets/city-kit-roads | Kenney | CC0 1.0
 - public/assets/rendered/props/freezer.png (+ normal map) | Mini Market, Models/GLB format/freezer.glb | https://kenney.nl/assets/mini-market | Kenney | CC0 1.0
@@ -176,8 +177,10 @@ Rendered files:
 - public/assets/rendered/props/machine.png (+ normal map) | Factory Kit, Models/GLB format/machine.glb | https://kenney.nl/assets/factory-kit | Kenney | CC0 1.0
 - public/assets/rendered/props/monitor.png (+ normal map) | Furniture Kit, Models/GLTF format/computerScreen.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
 - public/assets/rendered/props/palisade_fence.png (+ normal map) | Tailgate (original, built from primitives by tools/render), palisade_fence modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
+- public/assets/rendered/props/pallet.png (+ normal map) | Tailgate (original, built from primitives by tools/render), pallet modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/plant.png (+ normal map) | Furniture Kit, Models/GLTF format/pottedPlant.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
 - public/assets/rendered/props/plant_small.png (+ normal map) | Furniture Kit, Models/GLTF format/plantSmall2.glb | https://kenney.nl/assets/furniture-kit | Kenney | CC0 1.0
+- public/assets/rendered/props/rack_endcap.png (+ normal map) | Tailgate (original, built from primitives by tools/render), rack_endcap modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/reception_desk.png (+ normal map) | Tailgate (original, built from primitives by tools/render), reception_desk modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/roller_shutter.png (+ normal map) | Tailgate (original, built from primitives by tools/render), roller_shutter modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0
 - public/assets/rendered/props/server_rack.png (+ normal map) | Tailgate (original, built from primitives by tools/render), server_rack modelled from primitives in tools/render/tailgate_render/primitives.py | https://github.com/craigmccart/tailgate | CJM Labs | CC0 1.0

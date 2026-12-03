@@ -240,6 +240,93 @@ def build_copier() -> list:
     return objects
 
 
+def build_pallet() -> list:
+    """EUR pallet, 1.2 by 0.8 m and 144 mm tall: bottom boards, nine blocks,
+    three cross boards, then five top deck boards running east to west.
+    Worn, greyed timber; each board gets its own tone so the deck reads."""
+    tones = ["#9C8A6C", "#A69373", "#8F7E63", "#A08B69", "#958467"]
+    boards = [flat_material(f"PalletBoard{index}", config.hex_rgb(tone), roughness=0.85) for index, tone in enumerate(tones)]
+    block = flat_material("PalletBlock", config.hex_rgb("#7A6B56"), roughness=0.9)
+    objects = []
+    length, depth = 1.2, 0.8
+    board_t, block_h = 0.022, 0.078
+    xs = (-length / 2 + 0.0725, 0.0, length / 2 - 0.0725)
+    ys = (-depth / 2 + 0.05, 0.0, depth / 2 - 0.05)
+    # Bottom boards run east to west under each row of blocks.
+    for row, y in enumerate(ys):
+        width = 0.145 if row == 1 else 0.1
+        objects.append(_box(f"pallet_bottom{row}", (length, width, board_t), (0, y, board_t / 2), boards[(row + 2) % len(boards)]))
+    # Nine blocks.
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            objects.append(_box(f"pallet_block{i}{j}", (0.145, 0.1, block_h), (x + _rng.uniform(-0.004, 0.004), y, board_t + block_h / 2), block))
+    # Three cross boards run north to south over the blocks.
+    z_cross = board_t + block_h + board_t / 2
+    for i, x in enumerate(xs):
+        objects.append(_box(f"pallet_cross{i}", (0.145, depth, board_t), (x, 0, z_cross), boards[(i + 1) % len(boards)]))
+    # Five top deck boards, 145/100/145/100/145 mm with even gaps.
+    widths = (0.145, 0.1, 0.145, 0.1, 0.145)
+    gap = (depth - sum(widths)) / (len(widths) - 1)
+    y = -depth / 2
+    z_top = board_t + block_h + board_t + board_t / 2
+    for index, width in enumerate(widths):
+        centre = y + width / 2
+        objects.append(_box(f"pallet_deck{index}", (length, width, board_t), (0, centre, z_top), boards[index], rotation=(0, 0, _rng.uniform(-0.004, 0.004))))
+        y += width + gap
+    for obj in objects:
+        _bevel(obj, 0.004)
+    return objects
+
+
+def build_dock_buffer() -> list:
+    """Laminated rubber dock bumper bolted to a steel back plate. Seen from
+    above: the plate along the north edge, the black block in front of it."""
+    plate = _steel("BufferPlate", "#7A8288", repeat=0.4)
+    rubber = flat_material("BufferRubber", config.hex_rgb("#1D1F22"), roughness=0.92)
+    seam = flat_material("BufferSeam", config.hex_rgb("#111214"), roughness=0.95, grit=False)
+    bolt = flat_material("BufferBolt", config.hex_rgb("#9AA1A6"), roughness=0.4, metallic=0.8)
+    objects = []
+    w, d, h = 0.45, 0.25, 0.5
+    plate_t = 0.02
+    objects.append(_box("buffer_plate", (w, plate_t, h), (0, d / 2 - plate_t / 2, h / 2), plate))
+    _bevel(objects[-1], 0.004)
+    block_w, block_d, block_h = 0.36, d - plate_t, 0.46
+    block_y = -d / 2 + block_d / 2
+    objects.append(_box("buffer_rubber", (block_w, block_d, block_h), (0, block_y, block_h / 2 + 0.01), rubber))
+    _bevel(objects[-1], 0.012)
+    # Laminations: thin dark grooves across the top so it reads as stacked rubber.
+    for index in range(5):
+        x = (index - 2) * (block_w / 5)
+        objects.append(_box(f"buffer_seam{index}", (0.006, block_d - 0.02, 0.004), (x + block_w / 10, block_y, block_h + 0.01 + 0.001), seam))
+    # Bolt heads on the plate wings either side of the block.
+    for side in (-1, 1):
+        for z in (0.1, 0.4):
+            objects.append(_cylinder(f"buffer_bolt{side}_{z}", 0.012, 0.012, (side * (w / 2 - 0.022), d / 2 - plate_t - 0.006, z), bolt, 16, rotation=(math.pi / 2, 0, 0)))
+    return objects
+
+
+def build_rack_endcap() -> list:
+    """The steel end panel closing a row of server racks: same body, trim and
+    top lip as server_rack, with a pale blank label plate near the front."""
+    body = flat_material("EndcapBody", config.hex_rgb("#2A2F36"), roughness=0.55)
+    trim = flat_material("EndcapTrim", config.hex_rgb("#4A5058"), roughness=0.5, metallic=0.4)
+    label = flat_material("EndcapLabel", config.hex_rgb("#C9CDD1"), roughness=0.6)
+    screw = flat_material("EndcapScrew", config.hex_rgb("#8A9096"), roughness=0.4, metallic=0.7)
+    objects = []
+    w, d, h = 0.1, 1.0, 2.0
+    objects.append(_box("endcap_body", (w, d, h), (0, 0, h / 2), body))
+    _bevel(objects[-1], 0.01)
+    objects.append(_box("endcap_lip", (w + 0.02, d + 0.02, 0.03), (0, 0, h + 0.015), trim))
+    # Label holder and plate on the top, towards the front (south) end.
+    holder_y = -d / 2 + 0.2
+    objects.append(_box("endcap_label_holder", (0.08, 0.22, 0.02), (0, holder_y, h + 0.04), trim))
+    objects.append(_box("endcap_label", (0.066, 0.2, 0.01), (0, holder_y, h + 0.055), label))
+    # Fixing screws along the top lip.
+    for y in (-0.42, 0.1, 0.42):
+        objects.append(_cylinder(f"endcap_screw{y}", 0.01, 0.006, (0, y, h + 0.033), screw, 12))
+    return objects
+
+
 BUILDERS = {
     "server_rack": lambda: build_server_rack("a"),
     "server_rack_alt": lambda: build_server_rack("b"),
@@ -250,6 +337,9 @@ BUILDERS = {
     "skip": build_skip,
     "palisade_fence": build_palisade_fence,
     "copier": build_copier,
+    "pallet": build_pallet,
+    "dock_buffer": build_dock_buffer,
+    "rack_endcap": build_rack_endcap,
 }
 
 

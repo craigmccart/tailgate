@@ -802,7 +802,8 @@
       "game_prop": "prop_shelf_office",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -870,7 +871,8 @@
       "replaces_existing": false,
       "sites": [
         "building-c",
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1077,7 +1079,8 @@
       "game_prop": "env_chair_plain",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1145,7 +1148,8 @@
       "game_prop": "env_coat_rack",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1523,7 +1527,8 @@
       "game_prop": "prop_crate_long",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "building-c"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -1556,7 +1561,8 @@
       "game_prop": "prop_crate_small",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -1692,7 +1698,8 @@
       "replaces_existing": true,
       "sites": [
         "building-c",
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1702,6 +1709,41 @@
         "licence": "CC0 1.0"
       },
       "notes": "plain table, used as the small desk"
+    },
+    {
+      "id": "dock_buffer",
+      "kind": "prop",
+      "file": "props/dock_buffer.png",
+      "normal": "props/dock_buffer_n.png",
+      "px": [
+        55,
+        36
+      ],
+      "game_px": [
+        18.3,
+        12.0
+      ],
+      "metres": [
+        0.45,
+        0.25
+      ],
+      "height_m": 0.5,
+      "origin": "centre",
+      "game_prop": "env_dock_buffer",
+      "replaces_existing": true,
+      "sites": [
+        "building-c",
+        "warehouse"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "dock_buffer modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "black rubber block on a steel back plate, plate to the north; no stripes",
+      "original_work": true
     },
     {
       "id": "dock_leveller",
@@ -2000,7 +2042,8 @@
       "replaces_existing": false,
       "sites": [
         "data-centre",
-        "warehouse"
+        "warehouse",
+        "building-c"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -2083,6 +2126,42 @@
       "original_work": true
     },
     {
+      "id": "pallet",
+      "kind": "prop",
+      "file": "props/pallet.png",
+      "normal": "props/pallet_n.png",
+      "px": [
+        128,
+        89
+      ],
+      "game_px": [
+        42.7,
+        29.7
+      ],
+      "metres": [
+        1.205,
+        0.803
+      ],
+      "height_m": 0.144,
+      "origin": "centre",
+      "game_prop": "env_pallet_alt",
+      "replaces_existing": true,
+      "sites": [
+        "building-c",
+        "data-centre",
+        "warehouse"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "pallet modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "worn timber EUR pallet, 1.2 by 0.8 m, deck boards running east to west",
+      "original_work": true
+    },
+    {
       "id": "plant",
       "kind": "prop",
       "file": "props/plant.png",
@@ -2105,7 +2184,8 @@
       "replaces_existing": false,
       "sites": [
         "building-c",
-        "data-centre"
+        "data-centre",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -2149,6 +2229,40 @@
         "licence": "CC0 1.0"
       },
       "notes": ""
+    },
+    {
+      "id": "rack_endcap",
+      "kind": "prop",
+      "file": "props/rack_endcap.png",
+      "normal": "props/rack_endcap_n.png",
+      "px": [
+        24,
+        110
+      ],
+      "game_px": [
+        8.0,
+        36.7
+      ],
+      "metres": [
+        0.12,
+        1.02
+      ],
+      "height_m": 2.06,
+      "origin": "centre",
+      "game_prop": "env_rack_endcap",
+      "replaces_existing": true,
+      "sites": [
+        "data-centre"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "rack_endcap modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "steel end panel matching server_rack, pale blank label plate near the top front",
+      "original_work": true
     },
     {
       "id": "reception_desk",
@@ -2317,7 +2431,8 @@
       "replaces_existing": true,
       "sites": [
         "warehouse",
-        "building-c"
+        "building-c",
+        "data-centre"
       ],
       "source": {
         "pack": "Mini Market",
@@ -2658,7 +2773,8 @@
       "game_prop": "env_warning_sign",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Factory Kit",
