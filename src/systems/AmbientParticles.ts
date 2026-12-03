@@ -3,6 +3,7 @@ import { ART } from '../config/art';
 import { WEATHER } from '../config/weather';
 import type { EffectPoint, LightRect, ZoneRect } from '../world/BuildingMap';
 import { rainEmitterFor } from '../world/weatherGeometry';
+import { effectToggle } from './effectToggle';
 
 /** Texture key for the shared soft radial dot every particle uses. */
 const DOT_KEY = 'softDot';
@@ -19,8 +20,8 @@ const RAIN_TEXTURE_PAD_PX = 1;
  * Ambient atmosphere, all data-driven and all generated at runtime: dust motes
  * drift in every pool light the map authors, and the map's effects layer
  * places steam (kitchen kettle) and haze (server rack heat). Phase 22 adds rain
- * over every zone the map marks exterior, which the scene switches on and off
- * with SCREEN EFFECTS. Everything sits below the lighting veil, so darkness
+ * over every zone the map marks exterior. The scene switches all of it on and
+ * off with SCREEN EFFECTS, every frame, so a change made mid-run lands at once. Everything sits below the lighting veil, so darkness
  * dims the air exactly like it dims the floor. No texture files: the soft dot
  * and the rain streak are drawn onto canvases at boot, which keeps the asset
  * SBOM empty and the licence trivially CC0.
@@ -29,6 +30,9 @@ export class AmbientParticles {
   /** One rain emitter per exterior zone. They start stopped. */
   private readonly rainEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   private rainOn = false;
+  /** Every dust, steam and haze emitter. They start stopped. */
+  private readonly atmosphereEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
+  private atmosphereOn = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -80,6 +84,28 @@ export class AmbientParticles {
     }
   }
 
+  /**
+   * Starts or stops the dust, steam and haze. Safe to call every frame: it
+   * only acts when the state changes. Off means off: stopping also clears the
+   * motes already in the air (haze lives for seconds, so letting it drift out
+   * would leave atmosphere on screen after the player turned it off).
+   */
+  setAtmosphereEnabled(on: boolean): void {
+    const change = effectToggle(this.atmosphereOn, on);
+    if (change === null) {
+      return;
+    }
+    this.atmosphereOn = on;
+    for (const emitter of this.atmosphereEmitters) {
+      if (change === 'start') {
+        emitter.start();
+      } else {
+        emitter.stop();
+        emitter.killAll();
+      }
+    }
+  }
+
   /** Rain streaks scattered over one outdoor zone, falling and fading. */
   private addRain(scene: Phaser.Scene, zone: ZoneRect): void {
     const cfg = WEATHER.rain;
@@ -112,7 +138,7 @@ export class AmbientParticles {
   /** Slow drifting motes inside a pool light's throw. */
   private addDust(scene: Phaser.Scene, x: number, y: number): void {
     const cfg = ART.particles.dust;
-    scene.add
+    const emitter = scene.add
       .particles(x, y, DOT_KEY, {
         x: { min: -cfg.spreadX, max: cfg.spreadX },
         y: { min: -cfg.spreadY, max: cfg.spreadY },
@@ -123,14 +149,16 @@ export class AmbientParticles {
         alpha: { start: cfg.alphaStart, end: 0 },
         scale: { start: cfg.scaleStart, end: cfg.scaleEnd },
         tint: ART.particles.tint,
+        emitting: false,
       })
       .setDepth(ART.particles.depth);
+    this.atmosphereEmitters.push(emitter);
   }
 
   /** Kettle steam: rises, fattens and fades. */
   private addSteam(scene: Phaser.Scene, x: number, y: number): void {
     const cfg = ART.particles.steam;
-    scene.add
+    const emitter = scene.add
       .particles(x, y, DOT_KEY, {
         x: { min: -cfg.spawnSpreadX, max: cfg.spawnSpreadX },
         frequency: cfg.frequencyMs,
@@ -140,14 +168,16 @@ export class AmbientParticles {
         alpha: { start: cfg.alphaStart, end: 0 },
         scale: { start: cfg.scaleStart, end: cfg.scaleEnd },
         tint: ART.particles.tint,
+        emitting: false,
       })
       .setDepth(ART.particles.depth);
+    this.atmosphereEmitters.push(emitter);
   }
 
   /** Server room heat haze: broad, slow, sideways wisps. */
   private addHaze(scene: Phaser.Scene, x: number, y: number): void {
     const cfg = ART.particles.haze;
-    scene.add
+    const emitter = scene.add
       .particles(x, y, DOT_KEY, {
         x: { min: -cfg.spawnSpreadX, max: cfg.spawnSpreadX },
         y: { min: -cfg.spawnSpreadY, max: cfg.spawnSpreadY },
@@ -158,8 +188,10 @@ export class AmbientParticles {
         alpha: { start: cfg.alphaStart, end: 0 },
         scale: { start: cfg.scaleStart, end: cfg.scaleEnd },
         tint: ART.particles.tint,
+        emitting: false,
       })
       .setDepth(ART.particles.depth);
+    this.atmosphereEmitters.push(emitter);
   }
 
   /** Builds the shared soft radial dot texture once (guarded for restarts). */

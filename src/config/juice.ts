@@ -45,9 +45,14 @@ export const JUICE = {
     intensity: 0.007,
   },
   detained: {
-    /** Peak opacity of the red detained vignette, and how fast it fades in. */
+    /**
+     * Peak opacity of the red DETAINED wash, and how long it takes to ease in,
+     * ms. Gated by the screen-shake setting, like the flash. The fade was 180
+     * while the wash never showed (its fill alpha was 0); now it is visible it
+     * eases in over 400 so it swells rather than snapping on.
+     */
     vignetteAlpha: 0.34,
-    vignetteFadeMs: 180,
+    vignetteFadeMs: 400,
     /** Alarm-red camera flash duration, ms. Gated by the screen-shake setting. */
     flashMs: 220,
   },
