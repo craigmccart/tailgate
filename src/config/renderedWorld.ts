@@ -119,3 +119,12 @@ export const RENDERED_WALLS = {
   plinth: { colour: number; alpha: number; depth: number };
   noneMaxGapPx: number;
 };
+
+/**
+ * Phase 24: extra rotation for a rendered prop, keyed by its legacy prop name,
+ * in Phaser's clockwise degrees (P24-15: never copy a PIL angle across
+ * unflipped). Added to the map's own rotation so a render faces the way the
+ * legacy art did. Absent means 0. Racks, shelves and crates must stay at 0 or
+ * 180: they cover `material: "none"` walls, measured unrotated.
+ */
+export const RENDERED_PROP_ROTATION_OFFSET_DEG: Readonly<Record<string, number>> = {};

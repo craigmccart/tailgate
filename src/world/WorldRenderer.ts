@@ -33,7 +33,13 @@ import {
   wallTopMaterial,
   type WallContext,
 } from './wallFaces';
-import { selectKnownDecorations, type DecorationPoint } from './mapPresentation';
+import type { DecorationPoint } from './mapPresentation';
+import {
+  decorationAngle,
+  decorationScale,
+  resolveDecoration,
+  type DecorationDraw,
+} from './decorationSource';
 import {
   darkenColour,
   floorMaterialKey,
@@ -119,8 +125,8 @@ export class WorldRenderer {
   }
 
   /**
-   * Phase 24: the rendered objects Light2D may light (P24-14): wall faces for
-   * now, props later. Never floors or markings.
+   * Phase 24: the rendered objects Light2D may light (P24-14): wall faces and
+   * rendered props (not decals, not shadows). Never floors or markings.
    */
   get litObjects(): readonly Phaser.GameObjects.GameObject[] {
     return this.litList;
@@ -389,14 +395,33 @@ export class WorldRenderer {
   }
 
   private drawDecals(scene: Phaser.Scene, map: BuildingMap): void {
-    const decals = selectKnownDecorations(
-      map.decals,
-      (key) => scene.textures.exists(key),
-      'decal'
-    );
-    for (const decal of decals) {
-      this.addDecorationSprite(scene, decal, 4);
+    const manifest = getRenderedManifest(scene);
+    for (const decal of map.decals) {
+      const draw = this.resolveOrWarn(scene, manifest, decal, 'decal');
+      if (draw.kind === 'missing') continue;
+      this.addDecorationSprite(scene, decal, draw, manifest, 4);
     }
+  }
+
+  /**
+   * Phase 24: the rendered texture for a map prop or decal, else its legacy
+   * texture, else nothing with the same warning as before, so Phaser never
+   * draws its missing-texture box.
+   */
+  private resolveOrWarn(
+    scene: Phaser.Scene,
+    manifest: RenderedManifest | undefined,
+    decoration: DecorationPoint,
+    label: string
+  ): DecorationDraw {
+    const draw = resolveDecoration(decoration.key, {
+      manifest,
+      hasTexture: (key) => scene.textures.exists(key),
+    });
+    if (draw.kind === 'missing') {
+      console.warn(`Unknown ${label} texture "${decoration.key}" at ${decoration.x},${decoration.y}`);
+    }
+    return draw;
   }
 
   private drawWalls(scene: Phaser.Scene, map: BuildingMap, profile: VenueVisualProfile): void {
@@ -594,24 +619,27 @@ export class WorldRenderer {
   }
 
   private drawProps(scene: Phaser.Scene, map: BuildingMap, profile: VenueVisualProfile): void {
-    const props = selectKnownDecorations(
-      map.props,
-      (key) => scene.textures.exists(key),
-      'prop'
-    );
-    for (const prop of props) {
+    const manifest = getRenderedManifest(scene);
+    for (const prop of map.props) {
+      const draw = this.resolveOrWarn(scene, manifest, prop, 'prop');
+      if (draw.kind === 'missing') continue;
+      // The silhouette drop shadow follows whichever sprite draws (P24-16):
+      // same texture, scale and angle, offset by the venue profile.
       scene.add
         .sprite(
           prop.x + profile.propShadow.offsetX,
           prop.y + profile.propShadow.offsetY,
-          prop.key
+          draw.key
         )
-        .setScale(RENDER.propScale * prop.scale)
-        .setAngle(prop.rotation)
+        .setScale(decorationScale(draw, prop, manifest?.renderPxPerGamePx ?? 1))
+        .setAngle(decorationAngle(draw, prop))
         .setTint(profile.propShadow.colour)
         .setAlpha(profile.propShadow.alpha * prop.alpha)
         .setDepth(14);
-      const sprite = this.addDecorationSprite(scene, prop, 15);
+      const sprite = this.addDecorationSprite(scene, prop, draw, manifest, 15);
+      if (draw.kind === 'rendered') {
+        this.litList.push(sprite);
+      }
       this.addPropContactShadow(scene, prop, sprite, profile);
     }
   }
@@ -644,7 +672,7 @@ export class WorldRenderer {
         PROP_CONTACT_TEXTURE_KEY
       )
       .setDisplaySize(width, height)
-      .setAngle(prop.rotation)
+      .setAngle(sprite.angle)
       .setTint(profile.propShadow.colour)
       .setAlpha(CONTACT_SHADOW.prop.alpha * prop.alpha)
       .setDepth(CONTACT_SHADOW.prop.depth);
@@ -653,13 +681,20 @@ export class WorldRenderer {
   private addDecorationSprite(
     scene: Phaser.Scene,
     decoration: DecorationPoint,
+    draw: Exclude<DecorationDraw, { kind: 'missing' }>,
+    manifest: RenderedManifest | undefined,
     depth: number
   ): Phaser.GameObjects.Sprite {
-    const treatment = DECORATION_TREATMENTS[decoration.key];
+    // Treatments were tuned for the legacy 16 px art, so they apply to it only.
+    // Legacy art keeps hard pixel edges; rendered art filters linearly.
+    const treatment = draw.kind === 'legacy' ? DECORATION_TREATMENTS[draw.key] : undefined;
+    if (draw.kind === 'legacy') {
+      scene.textures.get(draw.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
     const sprite = scene.add
-      .sprite(decoration.x, decoration.y, decoration.key)
-      .setScale(RENDER.propScale * decoration.scale)
-      .setAngle(decoration.rotation)
+      .sprite(decoration.x, decoration.y, draw.key)
+      .setScale(decorationScale(draw, decoration, manifest?.renderPxPerGamePx ?? 1))
+      .setAngle(decorationAngle(draw, decoration))
       .setAlpha(decoration.alpha * (treatment?.alpha ?? 1))
       .setDepth(depth);
     if (treatment?.tintMode === 'fill') {
