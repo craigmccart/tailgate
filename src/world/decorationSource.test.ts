@@ -30,6 +30,10 @@ describe('decoration source', () => {
     expect(draw).toEqual({ kind: 'legacy', key: 'env_chair' });
     expect(decorationScale(draw, point('env_chair', 0.22), 3)).toBeCloseTo(0.44);
   });
+  it('hands the legacy flat sprites to the markings layer', () => {
+    expect(resolveDecoration('env_kerb', { manifest, hasTexture: all })).toEqual({ kind: 'marking' });
+    expect(resolveDecoration('env_sign_panel', { manifest: undefined, hasTexture: () => false })).toEqual({ kind: 'marking' });
+  });
   it('never asks Phaser for a texture it does not have', () => {
     expect(resolveDecoration('env_sofa', { manifest, hasTexture: () => false })).toEqual({ kind: 'missing' });
     expect(resolveDecoration('prop_desk', { manifest: undefined, hasTexture: (k) => k === 'prop_desk' }).kind).toBe('legacy');

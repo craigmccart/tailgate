@@ -4,6 +4,7 @@ import {
   type DecorationLayer,
   type DecorationPoint,
 } from './mapPresentation';
+import { readMarkingLayer, type Marking, type TiledMarkingObject } from './markings';
 import { readWallMaterial, type WallMaterialSetting } from './wallFaces';
 
 /** A named floor area read from the Tiled `zones` object layer. */
@@ -101,6 +102,8 @@ export class BuildingMap {
   readonly walls: WallRect[];
   readonly props: PropPoint[];
   readonly decals: DecalPoint[];
+  /** Code-drawn floor and trim markings from the optional `markings` layer (Phase 24). */
+  readonly markings: Marking[];
   readonly doors: DoorRect[];
   readonly objectives: ObjectivePoint[];
   readonly lights: LightRect[];
@@ -119,12 +122,20 @@ export class BuildingMap {
     this.walls = BuildingMap.readWalls(map);
     this.props = BuildingMap.readProps(map);
     this.decals = BuildingMap.readDecals(map);
+    this.markings = BuildingMap.readMarkings(map);
     this.doors = BuildingMap.readDoors(map);
     this.objectives = BuildingMap.readObjectives(map);
     this.lights = BuildingMap.readLights(map);
     this.pickups = BuildingMap.readPickups(map);
     this.effects = BuildingMap.readEffects(map);
     this.spawn = BuildingMap.readSpawn(map);
+  }
+
+  private static readMarkings(map: Phaser.Tilemaps.Tilemap): Marking[] {
+    const layer = map.getObjectLayer('markings') as unknown as
+      | { objects: readonly TiledMarkingObject[] }
+      | null;
+    return readMarkingLayer(layer ?? undefined);
   }
 
   private static readEffects(map: Phaser.Tilemaps.Tilemap): EffectPoint[] {
