@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { ART } from '../config/art';
 import { PALETTE_HEX } from '../config/palette';
+import type { CharacterBodySpec } from './characterBody';
 
 /**
  * The shared character animation: a walking sway and bob (extracted from the
@@ -16,20 +17,30 @@ export class CharacterAnimator {
   private readonly sprite: Phaser.Physics.Arcade.Sprite;
   private readonly baseScale: number;
   private readonly shadow: Phaser.GameObjects.Ellipse;
+  private readonly shadowOffsetYPx: number;
   private walkPhase = 0;
   private breathePhase = 0;
 
-  constructor(scene: Phaser.Scene, sprite: Phaser.Physics.Arcade.Sprite, baseScale: number) {
+  /**
+   * `shadow` is in world pixels from `src/config/characters.ts`, so the
+   * shadow no longer depends on the sprite's frame size.
+   */
+  constructor(
+    scene: Phaser.Scene,
+    sprite: Phaser.Physics.Arcade.Sprite,
+    baseScale: number,
+    shadow: CharacterBodySpec['shadow']
+  ) {
     this.sprite = sprite;
     this.baseScale = baseScale;
+    this.shadowOffsetYPx = shadow.offsetYPx;
 
-    const displayW = sprite.width * baseScale;
     this.shadow = scene.add
       .ellipse(
         sprite.x,
         sprite.y,
-        displayW * ART.shadow.widthFactor,
-        displayW * ART.shadow.heightFactor,
+        shadow.widthPx,
+        shadow.heightPx,
         PALETTE_HEX.base,
         ART.shadow.alpha
       )
@@ -71,8 +82,7 @@ export class CharacterAnimator {
 
     // The shadow stays on the floor: it counter-scales against the bob so the
     // sprite appears to lift off it slightly on each step.
-    const w = this.sprite.width * this.baseScale;
-    this.shadow.setPosition(this.sprite.x, this.sprite.y + w * ART.shadow.offsetFactor);
+    this.shadow.setPosition(this.sprite.x, this.sprite.y + this.shadowOffsetYPx);
     this.shadow.setScale(2 - bob);
   }
 
