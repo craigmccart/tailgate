@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { FEED } from '../config/feed';
 import { getSettings } from '../state/settings';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
+import { grainStep } from './grainStep';
 
 /** Texture keys for the two generated sheets, built once and reused. */
 const VIGNETTE_KEY = 'feedVignette';
@@ -12,15 +13,17 @@ const TAU = Math.PI * 2;
 
 /**
  * The security-feed treatment: the quiet suggestion that the player is watching
- * this job on the building's own cameras rather than through a window. Three
+ * this job on the building's own cameras rather than through a window. Four
  * screen-fixed sheets sit above the world and the lighting veil and below every
- * HUD readout: a barely-there cool cast, faint stepped static, and a soft
- * corner vignette that carries the building's alert level as colour.
+ * HUD readout: a barely-there cool cast, faint static, a soft neutral corner
+ * vignette, and over it a second vignette that carries the building's alert
+ * level as colour.
  *
  * It is the multiplexer's visual language turned right down. No scanlines and
  * no roll bar: those stay exclusive to the hijack feed, where the player is
  * genuinely looking at a monitor. Everything here is slow, small and generated
- * at runtime, so no asset ships with it.
+ * at runtime, so no asset ships with it. The static is a fixed grain by
+ * default (FEED.grain.stepMs 0), so nothing in it moves.
  *
  * Alert language, all on the vignette: calm is a near-black edge, cautious
  * warms it towards clearance amber, lockdown deepens it and takes a slow red
@@ -34,8 +37,9 @@ const TAU = Math.PI * 2;
 export class FeedTreatment {
   private readonly cast: Phaser.GameObjects.Rectangle;
   private readonly grain: Phaser.GameObjects.TileSprite;
+  private readonly vignetteBase: Phaser.GameObjects.Image;
   private readonly vignette: Phaser.GameObjects.Image;
-  /** The three sheets as one list, so they are shown, hidden and destroyed together. */
+  /** The four sheets as one list, so they are shown, hidden and destroyed together. */
   private readonly sheets: (
     | Phaser.GameObjects.Rectangle
     | Phaser.GameObjects.TileSprite
@@ -64,7 +68,8 @@ export class FeedTreatment {
     const h = UI_HEIGHT;
 
     // Explicit fractional depths keep the stack honest regardless of the order
-    // the scene happens to build things in: cast, then static, then vignette.
+    // the scene happens to build things in: cast, then static, then the
+    // neutral vignette base, then the alert vignette.
     this.cast = scene.add
       .rectangle(w / 2, h / 2, w, h, FEED.cast.colour, FEED.cast.alpha)
       .setDepth(FEED.depth);
@@ -72,6 +77,14 @@ export class FeedTreatment {
       .tileSprite(w / 2, h / 2, w, h, NOISE_KEY)
       .setDepth(FEED.depth + 0.1)
       .setAlpha(FEED.grain.alpha);
+    // The neutral base vignette sits just under the alert-tinted one, so the
+    // alert colour always lands on top of it and never replaces it.
+    this.vignetteBase = scene.add
+      .image(w / 2, h / 2, VIGNETTE_KEY)
+      .setDisplaySize(w, h)
+      .setDepth(FEED.depth + 0.15)
+      .setAlpha(FEED.vignette.baseAlpha)
+      .setTint(FEED.vignette.baseTint);
     this.vignette = scene.add
       .image(w / 2, h / 2, VIGNETTE_KEY)
       .setDisplaySize(w, h)
@@ -84,7 +97,7 @@ export class FeedTreatment {
     this.tintB = calm & 0xff;
     this.applyTint();
 
-    this.sheets = [this.cast, this.grain, this.vignette];
+    this.sheets = [this.cast, this.grain, this.vignetteBase, this.vignette];
   }
 
   /**
@@ -100,11 +113,11 @@ export class FeedTreatment {
     }
     this.setShown(true);
 
-    // The static pattern jumps a few times a second, deliberately not every
-    // frame: analogue shimmer without a strobing flicker. Same rule as the
-    // multiplexer feed, just fainter.
-    if (nowMs >= this.nextGrainStepAt) {
-      this.nextGrainStepAt = nowMs + FEED.grain.stepMs;
+    // By default the static is a fixed grain that never moves (step 0). If a
+    // step is configured, the pattern jumps that often, never every frame.
+    const step = grainStep(nowMs, this.nextGrainStepAt, FEED.grain.stepMs);
+    this.nextGrainStepAt = step.nextAtMs;
+    if (step.reroll) {
       this.grain.setTilePosition(
         Math.random() * FEED.grain.tilePx,
         Math.random() * FEED.grain.tilePx
@@ -167,6 +180,8 @@ export class FeedTreatment {
    * Builds the two generated sheets once (guarded, because a detain restarts
    * the scene). The vignette is a white radial falloff so a single tint can
    * recolour it; the static is the same random-grey tile the multiplexer uses.
+   * With a grain step of 0 that tile is the whole grain: generated once here,
+   * never re-rolled.
    */
   private static ensureTextures(scene: Phaser.Scene): void {
     FeedTreatment.ensureVignette(scene);
