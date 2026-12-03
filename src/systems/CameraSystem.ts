@@ -67,6 +67,8 @@ export interface CameraTick {
   raisedAlert: boolean;
   /** Camera positions that freshly raised an alarm this frame. */
   alarmPoints: { x: number; y: number; id: string }[];
+  /** Ids of cameras whose live, unlooped view held the player this frame. Recording only. */
+  playerInViewIds: string[];
   /** The HUD prompt line for the breaker, or null for none. */
   prompt: string | null;
   breakerTrippedNow: boolean;
@@ -140,6 +142,7 @@ export class CameraSystem {
     const investigatePoints: CameraCueEvent[] = [];
     let raisedAlert = false;
     const alarmPoints: { x: number; y: number; id: string }[] = [];
+    const playerInViewIds: string[] = [];
 
     for (const camera of this.cameras) {
       const result = camera.update(now, dtMs, playerX, playerY, closedDoors);
@@ -152,6 +155,9 @@ export class CameraSystem {
         raisedAlert = true;
         alarmPoints.push({ x: camera.x, y: camera.y, id: camera.id });
       }
+      if (result.playerInView) {
+        playerInViewIds.push(camera.id);
+      }
     }
 
     const wasKilled = this.breakerWasKilled;
@@ -160,7 +166,7 @@ export class CameraSystem {
     this.breakerWasKilled = isKilled;
 
     return {
-      investigatePoints, raisedAlert, alarmPoints, prompt,
+      investigatePoints, raisedAlert, alarmPoints, playerInViewIds, prompt,
       breakerTrippedNow: !wasKilled && isKilled,
       cameraPowerReturnedNow: wasKilled && !isKilled,
       breakerPoint: this.breaker ? { x: this.breaker.def.x, y: this.breaker.def.y } : null,

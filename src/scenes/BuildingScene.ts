@@ -65,6 +65,8 @@ import {
 import {
   getRunStats,
   recordAlertLevel,
+  recordBreakerThrown,
+  recordCameraCover,
   recordDetain,
   recordDisguiseBlown,
   recordDisguiseWorn,
@@ -616,6 +618,9 @@ export class BuildingScene extends Phaser.Scene {
       closedDoors,
       this.consoleOpen ? false : interactPressed
     );
+    for (const id of camTick.playerInViewIds) recordCameraCover(id, 'crossed');
+    for (const p of camTick.investigatePoints) recordCameraCover(p.id, 'noticed');
+    for (const p of camTick.alarmPoints) recordCameraCover(p.id, 'noticed');
     for (const p of camTick.investigatePoints) {
       // The nearest unit answers the camera's call; the rest keep their rounds.
       this.guards.dispatchNearest(p.investigateX, p.investigateY);
@@ -631,6 +636,7 @@ export class BuildingScene extends Phaser.Scene {
     }
 
     if (camTick.breakerPoint && camTick.breakerTrippedNow) {
+      recordBreakerThrown();
       this.playWorldFoley('breaker-trip', camTick.breakerPoint.x, camTick.breakerPoint.y, 600);
     }
     if (camTick.breakerPoint && camTick.cameraPowerReturnedNow) {
