@@ -216,6 +216,27 @@ offender through `KIT_RECOLOUR` in `config.py` (or the item's own `recolour`
 in `assets.json`) and re-render only that id. On 3 December 2026 every prop
 the game uses came out at 0 percent, so nothing needed recolouring.
 
+## The frosted glass partition
+
+Every wall in the game blocks sight, so a glass wall must not look like you
+can see through it. The glass partition (`wall_glass_partition` in
+`assets.json`) is rendered fully opaque: a pale, cool, milky face with a
+little subsurface scatter and a satin coat, so it reads paler and smoother
+than plaster, with an aluminium mullion every metre on the top tile and a
+rail top and bottom on the side strip. The glass planes overhang the camera
+frame by `GLASS_BLEED_M` (5 cm) so the pixel filter never softens the edge
+pixels against the transparent background; every pixel has alpha 255.
+
+Whether it worked is a judgement made by eye, recorded as `frosted_opaque`
+on the catalogue entry and carried onto both manifest records
+(`wall_glass_partition_top` and `wall_glass_partition_side`). The game uses
+glass only when the top entry says `true`. On 3 December 2026 it was judged
+against `wall_office_plaster_top.png` and set to `true`: it reads as glass and
+as solid. If a later change makes it read as clear, or as plaster, set it to
+`false` and the game leaves glass unused. `check_manifest.py` requires the
+field on both entries and, when it is `true`, that both images are fully
+opaque.
+
 ## Rendering just one thing
 
 ```bash

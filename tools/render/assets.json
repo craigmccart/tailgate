@@ -78,7 +78,7 @@
   ],
   "walls": [
     { "id": "wall_office_plaster", "material": "office_plaster", "texture": "PaintedPlaster017", "repeat_m": 1.0, "tint": "#B9BCC2", "tint_amount": 0.25, "side_height_m": 0.34, "game_wall_material": "office_plaster" },
-    { "id": "wall_glass_partition", "material": "glass_partition", "texture": null, "repeat_m": 1.0, "side_height_m": 0.34, "game_wall_material": "glass_partition" },
+    { "id": "wall_glass_partition", "material": "glass_partition", "texture": null, "repeat_m": 1.0, "side_height_m": 0.34, "game_wall_material": "glass_partition", "frosted_opaque": true, "notes": "frosted and fully opaque because every wall blocks sight; frosted_opaque is the by-eye verdict, and the game uses glass only when it is true" },
     { "id": "wall_warehouse_block", "material": "warehouse_block", "texture": "Bricks088", "repeat_m": 1.2, "tint": "#8C8E8C", "tint_amount": 0.72, "side_height_m": 0.34, "game_wall_material": "warehouse_block", "notes": "Bricks088 is orange cinder block; tinted hard towards grey so it reads as painted blockwork" },
     { "id": "wall_data_hall_panel", "material": "data_hall_panel", "texture": "Metal032", "repeat_m": 1.0, "tint": "#CFD3D8", "tint_amount": 0.5, "seams": { "pitch_m": 1.0, "width_m": 0.012, "depth": 0.5 }, "side_height_m": 0.34, "game_wall_material": "data_hall_panel" }
   ],
