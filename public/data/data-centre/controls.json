@@ -1,0 +1,16 @@
+{
+  "controls": [
+    { "id": "lobby-gate", "name": "Lobby speed gate", "bypassedIf": ["ingress:reception"] },
+    { "id": "fire-door", "name": "Plant room fire door", "bypassedIf": ["ingress:smokers"] },
+    { "id": "bay-shutter", "name": "Loading bay roller shutter", "bypassedIf": ["ingress:shutter"] },
+    { "id": "noc-door", "name": "NOC badge reader", "bypassedIf": ["anyFeedLooped", "secondary:workstation"] },
+    { "id": "cage-door", "name": "Hosting cage badge reader", "bypassedIf": ["planted"] },
+    { "id": "cctv-lobby", "name": "Lobby CCTV", "cameras": ["lobby-gate"] },
+    { "id": "cctv-hall-a", "name": "Hall A CCTV", "cameras": ["corridor-west", "hall-a-north", "hall-a-south"] },
+    { "id": "cctv-hall-b", "name": "Hall B and cage CCTV", "cameras": ["corridor-east", "hall-b-north", "cage-approach"] },
+    { "id": "console", "name": "NOC multiplexer console", "bypassedIf": ["anyFeedLooped"] },
+    { "id": "breaker", "name": "Camera power breaker", "bypassedIf": ["breaker"] },
+    { "id": "screen-lock", "name": "Workstation screen lock", "bypassedIf": ["secondary:workstation"] },
+    { "id": "password-hygiene", "name": "Password handling", "bypassedIf": ["secondary:stickynote"] }
+  ]
+}

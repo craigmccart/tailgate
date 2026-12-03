@@ -1,9 +1,13 @@
 import Phaser from 'phaser';
-import { KIOSK } from '../config/kiosk';
+import { ENGAGEMENT } from '../config/engagement';
+import { KIOSK, OPERATIVE } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
-import { initLevelRegistry } from '../state/levels';
+import { getActiveLevelId, initLevelRegistry } from '../state/levels';
+import { hasSavedProgress } from '../state/progress';
 import { getSettings } from '../state/settings';
 import { MenuController } from '../ui/MenuController';
+import { badgeIssued } from '../ui/operative';
+import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
 
@@ -59,6 +63,7 @@ export class MenuScene extends Phaser.Scene {
     // The contract schedule. Loaded here so the registry is ready before any
     // scene needs it; the loader skips it on later visits.
     this.load.json('levels', 'data/levels.json');
+    loadOperativePortrait(this);
   }
 
   create(): void {
@@ -87,12 +92,13 @@ export class MenuScene extends Phaser.Scene {
 
     const fieldX = CARD.x - CARD.w / 2 + 34;
     let y = CARD.y - CARD.h / 2 + 26;
+    const issued = badgeIssued(getActiveLevelId(), hasSavedProgress());
     const fields: [string, string][] = [
-      ['VISITOR', 'C. MCCART'],
+      ['VISITOR', OPERATIVE.badgeName],
       ['COMPANY', 'SONOFG0THAM SECURITY'],
       ['HOST', 'MERIDIAN GROUP FACILITIES'],
       ['PURPOSE', 'AUTHORISED PENETRATION TEST'],
-      ['BADGE', 'NONE ISSUED'],
+      ['BADGE', issued ? `ISSUED, ${OPERATIVE.badgeId}` : 'NONE ISSUED'],
     ];
     for (const [key, value] of fields) {
       this.add.text(fieldX, y, `${key.padEnd(9)}${value}`, {
@@ -102,6 +108,7 @@ export class MenuScene extends Phaser.Scene {
       });
       y += 19;
     }
+    if (issued) this.drawVisitorBadge();
 
     // Divider between the sign-in details and the actions.
     this.add
@@ -138,6 +145,34 @@ export class MenuScene extends Phaser.Scene {
     const pad = this.activePad();
     this.menu.update(pad);
     this.syncCaret();
+  }
+
+  /**
+   * The printed visitor badge, right of the sign-in fields, once an engagement
+   * has been picked this session or a returning visitor has saved progress.
+   * Static: the badge does not animate.
+   */
+  private drawVisitorBadge(): void {
+    this.add.rectangle(628, 214, 224, 128, PALETTE_HEX.sheet).setStrokeStyle(1, PALETTE_HEX.amber, 0.9);
+    this.add.rectangle(628, 159, 224, 18, PALETTE_HEX.amber);
+    this.add
+      .text(628, 159, 'VISITOR', { fontFamily: FONTS.mono, fontSize: '10px', color: PALETTE.base })
+      .setOrigin(0.5);
+    drawOperativePhoto(this, OPERATIVE.photo.kiosk);
+    this.add.text(612, 174, OPERATIVE.badgeName, {
+      fontFamily: FONTS.display,
+      fontSize: '20px',
+      color: PALETTE.amber,
+    });
+    const lines = [
+      'AUTHORISED VISITOR',
+      'SONOFG0THAM SECURITY',
+      `ID   ${OPERATIVE.badgeId}`,
+      `VALID ${ENGAGEMENT.date}`,
+    ];
+    lines.forEach((line, i) => {
+      this.add.text(612, 202 + i * 14, line, { fontFamily: FONTS.mono, fontSize: '10px', color: PALETTE.text });
+    });
   }
 
   /** Opens the contract schedule; picking a contract starts that engagement. */

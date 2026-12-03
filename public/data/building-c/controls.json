@@ -1,0 +1,14 @@
+{
+  "controls": [
+    { "id": "reception-gate", "name": "Reception badge gate", "bypassedIf": ["ingress:reception"] },
+    { "id": "fire-door", "name": "South elevation fire door", "bypassedIf": ["ingress:smokers"] },
+    { "id": "dock-shutter", "name": "Loading dock roller shutter", "bypassedIf": ["ingress:shutter"] },
+    { "id": "cctv-server", "name": "Server room CCTV", "cameras": ["server-approach", "server-rack"] },
+    { "id": "cctv-office", "name": "Open-plan office CCTV", "cameras": ["office"] },
+    { "id": "cctv-dock", "name": "Loading dock CCTV", "cameras": ["dock"] },
+    { "id": "console", "name": "Security office CCTV console", "bypassedIf": ["anyFeedLooped"] },
+    { "id": "breaker", "name": "Camera power breaker", "bypassedIf": ["breaker"] },
+    { "id": "screen-lock", "name": "Workstation screen lock", "bypassedIf": ["secondary:workstation"] },
+    { "id": "password-hygiene", "name": "Password handling", "bypassedIf": ["secondary:stickynote"] }
+  ]
+}

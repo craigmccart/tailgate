@@ -91,6 +91,15 @@ export function unlockLevel(levelId: string): void {
   }
 }
 
+/**
+ * Whether this profile has any saved progress: a completed contract or a
+ * briefing read. A returning visitor keeps their kiosk badge on this.
+ */
+export function hasSavedProgress(): boolean {
+  if (Object.values(state.levels).some((level) => level.completions > 0)) return true;
+  return Object.values(state.briefingsSeen ?? {}).some((seen) => seen === true);
+}
+
 /** Whether the player has read this contract's briefing sheet before. */
 export function hasSeenBriefing(levelId: string): boolean {
   return state.briefingsSeen?.[levelId] === true;

@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { setAudioGameplayPaused } from '../audio/AudioManager';
-import { KIOSK } from '../config/kiosk';
+import { KIOSK, OPERATIVE } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getActiveLevelId } from '../state/levels';
 import { resetMission } from '../state/mission';
 import { resetRunStats } from '../state/runStats';
 import { getSettings } from '../state/settings';
 import { MenuController } from '../ui/MenuController';
+import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
 import { fitUiCamera } from '../ui/uiCamera';
 
 /** The badge card geometry, drawn portrait like a real access lanyard. */
@@ -16,6 +17,7 @@ const PAD_START = 9;
 
 /** Anything printed on the badge card, gathered so the card can hang as one. */
 type BadgePart =
+  | Phaser.GameObjects.Image
   | Phaser.GameObjects.Rectangle
   | Phaser.GameObjects.Text
   | Phaser.GameObjects.Graphics;
@@ -40,6 +42,11 @@ export class PauseScene extends Phaser.Scene {
 
   constructor() {
     super('pause');
+  }
+
+  /** The portrait, for a cold start that skipped the menu. Cached after that. */
+  preload(): void {
+    loadOperativePortrait(this);
   }
 
   create(): void {
@@ -70,31 +77,20 @@ export class PauseScene extends Phaser.Scene {
         .setOrigin(0.5)
     );
 
-    // Photo placeholder and identity block.
+    // The operative's photo (or the NO PHOTO box) and identity block. The
+    // photo joins the card's parts so it sways with the card.
     const photoX = CARD.x - CARD.w / 2 + 60;
-    parts.push(
-      this.add.rectangle(photoX, top + 118, 84, 104, 0x0e1116).setStrokeStyle(1, PALETTE_HEX.text, 0.5)
-    );
-    parts.push(
-      this.add
-        .text(photoX, top + 118, 'NO\nPHOTO', {
-          fontFamily: FONTS.mono,
-          fontSize: '11px',
-          color: PALETTE.text,
-          align: 'center',
-        })
-        .setOrigin(0.5)
-    );
+    parts.push(...drawOperativePhoto(this, OPERATIVE.photo.pause));
 
     const infoX = photoX + 62;
     parts.push(
-      this.add.text(infoX, top + 78, 'C. MCCART', {
+      this.add.text(infoX, top + 78, OPERATIVE.badgeName, {
         fontFamily: FONTS.display,
         fontSize: '26px',
         color: PALETTE.amber,
       })
     );
-    const lines = ['RED TEAM CONSULTANT', 'SONOFG0THAM SECURITY', 'CLEARANCE   AMBER', 'ID   TG-0007'];
+    const lines = ['RED TEAM CONSULTANT', 'SONOFG0THAM SECURITY', 'CLEARANCE   AMBER', `ID   ${OPERATIVE.badgeId}`];
     let ly = top + 116;
     for (const line of lines) {
       parts.push(

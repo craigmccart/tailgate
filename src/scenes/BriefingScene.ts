@@ -86,7 +86,12 @@ export class BriefingScene extends Phaser.Scene {
     this.mono(left + 440, y, `ATTEND: ${ENGAGEMENT.attendance}`, 11, PALETTE.text);
     y += 24;
 
-    y = this.section(left, y, 'SCOPE', [this.level.scope]);
+    y = this.section(
+      left,
+      y,
+      'SCOPE',
+      [this.level.scope, this.level.briefing?.assessment].filter((line): line is string => Boolean(line)),
+    );
     y = this.section(left, y, 'RULES OF ENGAGEMENT', this.level.briefing?.roe ?? []);
     this.section(left, y, 'INTEL', this.level.briefing?.intel ?? []);
 

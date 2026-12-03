@@ -15,6 +15,8 @@ export interface LevelBriefing {
   roe: string[];
   /** Site intel lines teaching the venue's signature mechanic in fiction. */
   intel: string[];
+  /** The assessment question, printed as the SCOPE block's second line. */
+  assessment?: string;
 }
 
 /** One first-run hint: a circle in the world and a line of consultant copy. */
@@ -42,6 +44,8 @@ export interface LevelDef {
   guards: string;
   staff: string;
   cameras: string;
+  /** The site's controls schedule for the report's second page; the page says none is on file without it. */
+  controls?: string;
   /** Procedural venue sound identity. Building C is used when absent. */
   audio?: LevelAudioProfile;
   /** Venue nouns for the report's finding copy; Building C wording if absent. */
