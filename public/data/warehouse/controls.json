@@ -1,0 +1,15 @@
+{
+  "controls": [
+    { "id": "clock-in-gate", "name": "Clock-in gate", "bypassedIf": ["ingress:reception"] },
+    { "id": "fire-door", "name": "Break room fire door", "bypassedIf": ["ingress:smokers"] },
+    { "id": "dispatch-shutter", "name": "Dispatch roller shutter", "bypassedIf": ["ingress:shutter"] },
+    { "id": "cage-door", "name": "Secure cage badge reader", "bypassedIf": ["planted"] },
+    { "id": "office-door", "name": "Office badge reader", "bypassedIf": ["secondary:workstation"] },
+    { "id": "hivis", "name": "Contractor identification", "bypassedIf": ["disguiseWorn"] },
+    { "id": "cctv-front", "name": "Gatehouse CCTV", "cameras": ["gatehouse"] },
+    { "id": "cctv-floor", "name": "Warehouse floor CCTV", "cameras": ["cage-watch", "office-watch"] },
+    { "id": "breaker", "name": "Camera power breaker", "bypassedIf": ["breaker"] },
+    { "id": "screen-lock", "name": "Workstation screen lock", "bypassedIf": ["secondary:workstation"] },
+    { "id": "password-hygiene", "name": "Password handling", "bypassedIf": ["secondary:stickynote"] }
+  ]
+}

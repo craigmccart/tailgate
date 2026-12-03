@@ -10,6 +10,9 @@
 /** The ways into the building the player actually used this run. */
 export type IngressRoute = 'smokers' | 'reception' | 'shutter';
 
+/** How a camera's live view met the player: crossed it, or crossed and noticed. */
+export type CameraCover = 'crossed' | 'noticed';
+
 export interface RunStats {
   /** Wall-clock ms when the run began (Date.now()), for time on site. */
   startedAt: number;
@@ -41,6 +44,10 @@ export interface RunStats {
   disguiseBlownAtMs: number | null;
   /** Elapsed ms at exfil (mission end), or null while still on site. */
   exfilAtMs: number | null;
+  /** Times the player tripped the breaker this run. Recording only. */
+  breakerThrown: number;
+  /** Per camera id, whether its live view held the player and whether it noticed them. Recording only. */
+  cameraCover: Record<string, CameraCover>;
 }
 
 function freshStats(): RunStats {
@@ -60,6 +67,8 @@ function freshStats(): RunStats {
     disguiseWornAtMs: null,
     disguiseBlownAtMs: null,
     exfilAtMs: null,
+    breakerThrown: 0,
+    cameraCover: {},
   };
 }
 
@@ -118,6 +127,18 @@ export function recordFeedFrozen(cameraId: string): void {
   stats.feedsFrozen.push(cameraId);
   if (stats.firstHijackAtMs === null) {
     stats.firstHijackAtMs = elapsedMs();
+  }
+}
+
+/** Counts a breaker throw for the report. */
+export function recordBreakerThrown(): void {
+  stats.breakerThrown += 1;
+}
+
+/** Records a camera's cover; noticed is sticky and never downgrades to crossed. */
+export function recordCameraCover(cameraId: string, cover: CameraCover): void {
+  if (stats.cameraCover[cameraId] !== 'noticed') {
+    stats.cameraCover[cameraId] = cover;
   }
 }
 

@@ -12,6 +12,7 @@
       "guards": "data/building-c/guards.json",
       "staff": "data/building-c/staff.json",
       "cameras": "data/building-c/cameras.json",
+      "controls": "data/building-c/controls.json",
       "audio": { "profile": "building-c", "detailCue": "printer-kitchen", "detailEveryMinMs": 9000, "detailEveryMaxMs": 18000 },
       "venue": {
         "plantTarget": "rack 4 in the server room",
@@ -31,7 +32,8 @@
           "Reception staff badge colleagues through without a second look. Stay within two seconds of a badge-holder.",
           "The last deliveries of the evening leave the dock shutter unattended in repeating windows.",
           "Site CCTV reports to a security office console that is rarely watched after hours."
-        ]
+        ],
+        "assessment": "Confirm whether site access controls hold against an unbadged visitor. Report every control that did not."
       },
       "hints": [
         { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. THE LAMP SHOWS WHEN." },
@@ -53,6 +55,7 @@
       "guards": "data/data-centre/guards.json",
       "staff": "data/data-centre/staff.json",
       "cameras": "data/data-centre/cameras.json",
+      "controls": "data/data-centre/controls.json",
       "audio": { "profile": "data-centre", "detailCue": "relay-tick", "detailEveryMinMs": 5000, "detailEveryMaxMs": 11000 },
       "venue": {
         "plantTarget": "the customer rack in the hosting cage",
@@ -72,7 +75,8 @@
           "The NOC console loops a feed so its camera swears old footage is live. Charges are few, spend them where a camera guards the only way through.",
           "The breaker kills one camera circuit, briefly. The others keep watching.",
           "The hosting cage is restricted at all hours. No cover story survives inside it."
-        ]
+        ],
+        "assessment": "Confirm whether CCTV and the badge readers keep an unbadged visitor out of the cage. Report every control that did not."
       },
       "hints": [
         { "id": "lobby", "x": 1200, "y": 1120, "radiusPx": 160, "text": "CAMERAS OWN THESE CORRIDORS. DARKNESS IS COVER, USE IT." },
@@ -93,6 +97,7 @@
       "guards": "data/warehouse/guards.json",
       "staff": "data/warehouse/staff.json",
       "cameras": "data/warehouse/cameras.json",
+      "controls": "data/warehouse/controls.json",
       "audio": { "profile": "warehouse", "detailCue": "settling-metal", "detailEveryMinMs": 7000, "detailEveryMaxMs": 15000 },
       "venue": {
         "plantTarget": "the comms rack in the secure cage",
@@ -112,7 +117,8 @@
           "The vest means nothing up close, inside the cage or the office, or once security is alarmed.",
           "Racking blocks sightlines both ways. The floor is a maze that works for whoever moves quietly.",
           "Spare vests hang in the break room and on the dispatch dock."
-        ]
+        ],
+        "assessment": "Confirm whether contractor checks and the cage reader stop an unbadged visitor. Report every control that did not."
       },
       "hints": [
         { "id": "locker", "x": 300, "y": 1100, "radiusPx": 150, "text": "CONTRACTOR HI-VIS. AT A DISTANCE, A VEST IS A REASON TO BE HERE." },

@@ -14,6 +14,8 @@ export interface CameraTickResult {
   curiousPing: { x: number; y: number } | null;
   /** True if this camera raised the building alert this frame. */
   raiseAlertNow: boolean;
+  /** True when the live, unlooped view held the player this frame. Recording only. */
+  playerInView: boolean;
 }
 
 /** Cone colour per state, same convention as Guard's STATE_COLOUR. */
@@ -231,7 +233,7 @@ export class Camera {
     playerY: number,
     closedDoors: WallRect[]
   ): CameraTickResult {
-    const result: CameraTickResult = { curiousPing: null, raiseAlertNow: false };
+    const result: CameraTickResult = { curiousPing: null, raiseAlertNow: false, playerInView: false };
 
     if (!this.alive) {
       if (now >= this.deadUntilMs) {
@@ -259,6 +261,7 @@ export class Camera {
     const facing = this.currentFacing(now);
     this.cone.setDynamicOccluders(closedDoors);
     const sees = this.cone.canSee(this.baseX, this.baseY, facing, playerX, playerY);
+    result.playerInView = sees;
 
     if (sees) {
       this.dwellMsValue += dtMs;
