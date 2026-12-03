@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { ART } from '../config/art';
 import { HIJACK } from '../config/hijack';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
+import { getSettings } from '../state/settings';
 import type { FeedInfo } from '../systems/CameraSystem';
+import { grainStep } from '../systems/grainStep';
 import { MenuController } from '../ui/MenuController';
 import { fitUiCamera } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
@@ -33,6 +35,7 @@ export class HijackScene extends Phaser.Scene {
   private chargesText!: Phaser.GameObjects.Text;
   private statusLine!: Phaser.GameObjects.Text;
   private grain!: Phaser.GameObjects.TileSprite;
+  private scanlines!: Phaser.GameObjects.Graphics;
   /** Scene-clock ts of the next grain pattern jump. */
   private nextGrainStepAt = 0;
 
@@ -98,10 +101,15 @@ export class HijackScene extends Phaser.Scene {
     const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
     this.menu.update(pad);
 
-    // The grain pattern jumps a few times a second, deliberately not every
-    // frame: analogue shimmer without a strobing flicker.
-    if (time >= this.nextGrainStepAt) {
-      this.nextGrainStepAt = time + ART.cctv.grainStepMs;
+    // Grain and scanlines are atmosphere, so they follow SCREEN EFFECTS: off
+    // means off. By default the grain is fixed (step 0) and never re-rolls;
+    // a configured step makes it jump that often, never every frame.
+    const effectsOn = getSettings().screenEffects;
+    this.grain.setVisible(effectsOn);
+    this.scanlines.setVisible(effectsOn);
+    const step = grainStep(time, this.nextGrainStepAt, ART.cctv.grainStepMs);
+    this.nextGrainStepAt = step.nextAtMs;
+    if (step.reroll) {
       this.grain.setTilePosition(Math.random() * NOISE_SIZE, Math.random() * NOISE_SIZE);
     }
 
@@ -217,6 +225,10 @@ export class HijackScene extends Phaser.Scene {
     for (let y = FEED.y; y < FEED.y + FEED.height; y += cctv.scanlineGapPx) {
       lines.fillRect(FEED.x, y, FEED.width, 1);
     }
+    this.scanlines = lines;
+    const effectsOn = getSettings().screenEffects;
+    this.grain.setVisible(effectsOn);
+    this.scanlines.setVisible(effectsOn);
 
     // Darkened edges, like a worn tube.
     const v = cctv.vignetteAlpha;

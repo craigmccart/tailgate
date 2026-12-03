@@ -7,12 +7,16 @@ export interface AimDisplayInput {
   mouseY: number;
   aimX: number;
   aimY: number;
+  /** True when the aim point is pinned at THROW.maxRangePx. */
+  aimClamped: boolean;
 }
 
 export interface AimDisplayFrame {
   alpha: number;
   aimX: number;
   aimY: number;
+  /** Whether the shown aim point sits clamped at maximum range. */
+  clamped: boolean;
 }
 
 /**
@@ -25,7 +29,7 @@ export class AimDisplayState {
   private mouseInitialised = false;
   private mouseX = 0;
   private mouseY = 0;
-  private retainedControllerAim: { x: number; y: number } | null = null;
+  private retainedControllerAim: { x: number; y: number; clamped: boolean } | null = null;
 
   update(input: AimDisplayInput): AimDisplayFrame {
     const mouseMoved =
@@ -38,7 +42,7 @@ export class AimDisplayState {
     if (input.controllerEngaged) {
       this.controllerReleaseAgeMs = 0;
       this.mouseIdleAgeMs = Number.POSITIVE_INFINITY;
-      this.retainedControllerAim = { x: input.aimX, y: input.aimY };
+      this.retainedControllerAim = { x: input.aimX, y: input.aimY, clamped: input.aimClamped };
     } else if (mouseMoved) {
       this.controllerReleaseAgeMs = Number.POSITIVE_INFINITY;
     } else {
@@ -58,8 +62,9 @@ export class AimDisplayState {
         alpha: controllerAlpha,
         aimX: this.retainedControllerAim.x,
         aimY: this.retainedControllerAim.y,
+        clamped: this.retainedControllerAim.clamped,
       };
     }
-    return { alpha: mouseAlpha, aimX: input.aimX, aimY: input.aimY };
+    return { alpha: mouseAlpha, aimX: input.aimX, aimY: input.aimY, clamped: input.aimClamped };
   }
 }
