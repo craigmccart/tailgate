@@ -32,7 +32,8 @@
           "Reception staff badge colleagues through without a second look. Stay within two seconds of a badge-holder.",
           "The last deliveries of the evening leave the dock shutter unattended in repeating windows.",
           "Site CCTV reports to a security office console that is rarely watched after hours."
-        ]
+        ],
+        "assessment": "Confirm whether site access controls hold against an unbadged visitor. Report every control that did not."
       },
       "hints": [
         { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. THE LAMP SHOWS WHEN." },
@@ -74,7 +75,8 @@
           "The NOC console loops a feed so its camera swears old footage is live. Charges are few, spend them where a camera guards the only way through.",
           "The breaker kills one camera circuit, briefly. The others keep watching.",
           "The hosting cage is restricted at all hours. No cover story survives inside it."
-        ]
+        ],
+        "assessment": "Confirm whether CCTV and the badge readers keep an unbadged visitor out of the cage. Report every control that did not."
       },
       "hints": [
         { "id": "lobby", "x": 1200, "y": 1120, "radiusPx": 160, "text": "CAMERAS OWN THESE CORRIDORS. DARKNESS IS COVER, USE IT." },
@@ -115,7 +117,8 @@
           "The vest means nothing up close, inside the cage or the office, or once security is alarmed.",
           "Racking blocks sightlines both ways. The floor is a maze that works for whoever moves quietly.",
           "Spare vests hang in the break room and on the dispatch dock."
-        ]
+        ],
+        "assessment": "Confirm whether contractor checks and the cage reader stop an unbadged visitor. Report every control that did not."
       },
       "hints": [
         { "id": "locker", "x": 300, "y": 1100, "radiusPx": 150, "text": "CONTRACTOR HI-VIS. AT A DISTANCE, A VEST IS A REASON TO BE HERE." },
