@@ -52,6 +52,12 @@ def check():
     for pid, gp in (("pallet", "env_pallet_alt"), ("dock_buffer", "env_dock_buffer"), ("rack_endcap", "env_rack_endcap")):
         assert props[pid]["game_prop"] == gp and props[pid]["replaces_existing"] is True
     assert "data-centre" in props["shelf"]["sites"] and "building-c" in props["machine"]["sites"]
+    walls = {a["id"]: a for a in m["assets"] if a["kind"] in ("wall_top", "wall_side")}
+    for wid in ("wall_glass_partition_top", "wall_glass_partition_side"):
+        assert isinstance(walls[wid].get("frosted_opaque"), bool), wid
+        if walls[wid]["frosted_opaque"]:
+            alpha = Image.open(ROOT / "public/assets/rendered" / walls[wid]["file"]).getchannel("A")
+            assert alpha.getextrema()[0] == 255, wid
 
 
 if __name__ == "__main__":

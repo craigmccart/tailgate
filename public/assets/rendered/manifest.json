@@ -2834,6 +2834,7 @@
       "seamless": "x",
       "material": "glass_partition",
       "game_wall_material": "glass_partition",
+      "frosted_opaque": true,
       "source": {
         "pack": "Tailgate (original, built from primitives by tools/render)",
         "pack_url": "https://github.com/craigmccart/tailgate",
@@ -2950,6 +2951,7 @@
       "seamless": true,
       "material": "glass_partition",
       "game_wall_material": "glass_partition",
+      "frosted_opaque": true,
       "source": {
         "pack": "Tailgate (original, built from primitives by tools/render)",
         "pack_url": "https://github.com/craigmccart/tailgate",
@@ -2957,7 +2959,7 @@
         "author": "CJM Labs",
         "licence": "CC0 1.0"
       },
-      "notes": ""
+      "notes": "frosted and fully opaque because every wall blocks sight; frosted_opaque is the by-eye verdict, and the game uses glass only when it is true"
     },
     {
       "id": "wall_office_plaster_top",
