@@ -109,6 +109,9 @@ export const LIGHTING = {
    * through walls. It exists now to measure its frame cost.
    *  - ambient: the base colour surfaces get where no light reaches.
    *  - intensityScale: multiplies each light's own strength. 1 matches the data.
+   *  - shipToPlayers: whether production builds load the normal maps Light2D
+   *    needs. False until Phase 24's Light2D gate (Task 17) decides it; the
+   *    development build always loads them.
    */
-  surfaceLight: { ambient: PALETTE_HEX.text, intensityScale: 1 },
+  surfaceLight: { ambient: PALETTE_HEX.text, intensityScale: 1, shipToPlayers: false },
 } as const;

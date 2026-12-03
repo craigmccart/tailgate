@@ -85,6 +85,7 @@ import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
+import { applyRenderedFilters, queueRenderedAssets } from '../world/renderedLoader';
 import { drawWetSheen } from '../world/wetSurface';
 import type { FieldOverlayScene } from './FieldOverlayScene';
 
@@ -255,12 +256,20 @@ export class BuildingScene extends Phaser.Scene {
     // tile manifest because Camera.ts owns it, not the map's props layer.
     this.load.image(CAMERAS.art.housingKey, CAMERAS.art.housingPath);
     this.load.image(CAMERAS.art.lensKey, CAMERAS.art.lensPath);
+    // Phase 24: this site's rendered art, queued from the render manifest. On a
+    // restart every key already exists, so nothing is fetched again.
+    queueRenderedAssets(this, {
+      levelId: this.level.id,
+      staffDataKey: this.staffDataKey,
+      withNormals: import.meta.env.DEV || LIGHTING.surfaceLight.shipToPlayers,
+    });
   }
 
   create(): void {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
+    applyRenderedFilters(this);
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
