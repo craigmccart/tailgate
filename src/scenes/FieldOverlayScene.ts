@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { JUICE } from '../config/juice';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import type { LevelHint } from '../state/levels';
+import { getSettings } from '../state/settings';
 import { FeedTreatment } from '../systems/FeedTreatment';
 import { HintSystem } from '../systems/HintSystem';
 import { AlertBanner } from '../ui/AlertBanner';
 import { FieldHud } from '../ui/FieldHud';
 import { ScreenEdgeMarkers } from '../ui/ScreenEdgeMarkers';
+import { detainedWashPlan } from '../ui/detainedWash';
 import { fadeIn } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
@@ -86,23 +88,30 @@ export class FieldOverlayScene extends Phaser.Scene {
   }
 
   /**
-   * The DETAINED card: a red wash, a dark card, the heading, and why and
-   * where the run picks up. Drawn once per detain; the building restarts soon
+   * The DETAINED card: a red wash (only with screen shake on), a dark card,
+   * the heading, and why and where the run picks up. Drawn once per detain; the building restarts soon
    * after, which stops this scene and takes the card with it.
    */
   showDetained(cause: string, resumeAt: string): void {
     const cx = UI_WIDTH / 2;
     const cy = UI_HEIGHT / 2;
 
-    const vignette = this.add
-      .rectangle(cx, cy, UI_WIDTH, UI_HEIGHT, PALETTE_HEX.alarm, 0)
-      .setDepth(1999);
-    this.tweens.add({
-      targets: vignette,
-      alpha: JUICE.detained.vignetteAlpha,
-      duration: JUICE.detained.vignetteFadeMs,
-      ease: 'Quad.easeOut',
-    });
+    // The red wash is a sudden colour change, so it follows the screen-shake
+    // setting like the DETAINED flash. Solid fill, object alpha eased up from
+    // nothing: it swells in rather than snapping on.
+    const wash = detainedWashPlan(getSettings().screenShake, JUICE.detained);
+    if (wash) {
+      const sheet = this.add
+        .rectangle(cx, cy, UI_WIDTH, UI_HEIGHT, PALETTE_HEX.alarm, wash.fillAlpha)
+        .setAlpha(wash.fromAlpha)
+        .setDepth(1999);
+      this.tweens.add({
+        targets: sheet,
+        alpha: wash.toAlpha,
+        duration: wash.durationMs,
+        ease: 'Quad.easeOut',
+      });
+    }
 
     this.add.rectangle(cx, cy + 10, 560, 168, PALETTE_HEX.base, 0.82).setDepth(2000);
     this.add
