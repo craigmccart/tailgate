@@ -100,6 +100,14 @@ def recolour_skin(source: Path, variant: str, target: Path) -> Path:
         # Epaulette-style pale band at the top of the shirt block (shoulders).
         rows, cols = _region(rgba, 0.0, 0.47, 0.59, 0.52)
         rgba[rows, cols, :3] = rgba[rows, cols, :3] * 0.4 + 0.6 * np.array([0.75, 0.78, 0.82], dtype=np.float32)
+    elif variant == "player":
+        # Survivors-pack skin (survivorMaleB) left as drawn, except its dark
+        # oxblood wristband, which shows on the lower arm from above. Red is
+        # reserved for detection, so any strongly red texel becomes charcoal.
+        # Skin tones (red about 1.6 times green) are left alone.
+        r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+        red = (r > 2.0 * g) & (r > 2.0 * b)
+        rgba[red, :3] = np.array([0.16, 0.16, 0.17], dtype=np.float32)
     elif variant == "staff_b":
         _tint_region(rgba, shirt, (0.68, 0.78, 0.9))  # pale blue shirt
         _tint_region(rgba, trousers, (0.3, 0.3, 0.33))

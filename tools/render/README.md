@@ -80,7 +80,7 @@ add the models you want to `assets.json`.
 | `props/` | One PNG per prop (`desk.png`) and its normal map (`desk_n.png`). Kit models and the props modelled from primitives. |
 | `floors/` | Seamless floor tiles per material: carpet, hard tile, concrete, tarmac, raised floor. |
 | `walls/` | Per wall material, a seamless top face (`_top`) and a side face strip (`_side`) for the wall's visible south face. |
-| `characters/` | Sprite sheets in one 192 px cell: `<name>_walk.png` (16 frames), `<name>_idle.png` (8 frames) and, for the guard, `guard_run.png` (16 frames), each with a normal sheet. Guard, two staff, hi-vis worker. |
+| `characters/` | Sprite sheets in one 192 px cell: `<name>_walk.png` (16 frames), `<name>_idle.png` (8 frames) and, for the guard and the player, `<name>_run.png` (16 frames), each with a normal sheet. Guard, two staff, hi-vis worker, player, player in hi-vis. |
 | `manifest.json` | Every file above with pixel size, metres, the game prop name it replaces or adds, and its source pack, model, author and licence. |
 
 Normal maps are in the sprite's own tangent space, OpenGL convention: red is
@@ -154,8 +154,8 @@ run.
 
 The run itself is kept as its own sheet (`<name>_run.png`, 16 frames) for
 chase and run speeds. Which sheets each character gets is its `animations`
-list in `assets.json`: the guard has idle, walk and run; the staff and the
-hi-vis worker have idle and walk.
+list in `assets.json`: the guard, `player` and `player_hivis` have idle, walk
+and run; the staff and the hi-vis worker have idle and walk.
 
 Every sheet, idle, walk or run, uses one square cell of `CHARACTER_CELL_PX`
 (192 render px, 64 game px), so swapping sheets in the game never moves the
@@ -166,10 +166,23 @@ error naming the character and animation; the cell never grows by itself.
 has idle and walk at the shared cell, the walk is not labelled as a run, and
 the guard's walk is at most 80 percent as wide as its run.
 
-One rig, four skins. The Retro pack's `humanMaleA` and `humanFemaleA` skins
-are recoloured in `characters.py` (a dark uniform for the guard, a pale shirt
-for the second staff member, a hi-vis vest for the worker) and written to
+One rig, six characters. The Retro pack's `humanMaleA` and `humanFemaleA`
+skins are recoloured in `characters.py` (a dark uniform for the guard, a pale
+shirt for the second staff member, a hi-vis vest for the worker) and written to
 `tools/render/work/skins/` before rendering.
+
+The player comes from a different pack on purpose, so it can never be mistaken
+for the guard or staff: `survivorMaleB` from the Survivors pack
+(`animated-characters-2`), ginger hair, pale grey shirt, bare arms. Its one
+change (`recolour: "player"`) turns the skin's dark oxblood wristband charcoal,
+because red is reserved for detection. `player_hivis` is the same body with
+the worker's `hivis` recolour (vest on the shirt block, yellow hard hat); the
+packs share one UV layout, so the regions written for `humanMaleA` land on the
+same parts. The game swaps to the `player_hivis` sheets when the vest is worn.
+The plan's fallback skin, `skaterMaleA`, was rejected: its shirt is bright red.
+
+`check_manifest.py` also checks that `player` and `player_hivis` each have
+exactly idle, walk and run at the shared cell, from CC0 sources.
 
 Why the retarget: the animation files carry their own copy of the skeleton in
 a different rest pose from the mesh file, so the keys cannot be assigned to

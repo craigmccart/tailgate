@@ -39,6 +39,11 @@ def check():
     walk = max(x_extent(by["guard"]["walk"], f) for f in range(16))
     run = max(x_extent(by["guard"]["run"], f) for f in range(16))
     assert walk <= 0.8 * run, (walk, run)  # shorter stride
+    for sprite in ("player", "player_hivis"):
+        anims = by[sprite]
+        assert set(anims) == {"idle", "walk", "run"}, sprite
+        assert {tuple(a["frame_px"]) for a in anims.values()} == {(192, 192)}, sprite
+        assert anims["walk"]["source"]["licence"] == "CC0 1.0"
 
 
 if __name__ == "__main__":

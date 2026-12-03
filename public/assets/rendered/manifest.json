@@ -123,6 +123,210 @@
       "notes": "humanMaleA with the shirt recoloured to a dark security uniform Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
+      "id": "player_hivis_idle",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_idle.png",
+      "normal": "characters/player_hivis_idle_n.png",
+      "px": [
+        1536,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 8,
+      "game_frame_px": 64.0,
+      "animation": "idle",
+      "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.001)",
+      "fps_suggested": 6,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/idle.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker"
+    },
+    {
+      "id": "player_hivis_run",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_run.png",
+      "normal": "characters/player_hivis_run_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003)",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "player_hivis_walk",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_walk.png",
+      "normal": "characters/player_hivis_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
+    },
+    {
+      "id": "player_idle",
+      "kind": "character_sheet",
+      "file": "characters/player_idle.png",
+      "normal": "characters/player_idle_n.png",
+      "px": [
+        1536,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 8,
+      "game_frame_px": 64.0,
+      "animation": "idle",
+      "source_animation": "Animations/idle.fbx (Root.001|Root|Idle)",
+      "fps_suggested": 6,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/idle.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal"
+    },
+    {
+      "id": "player_run",
+      "kind": "character_sheet",
+      "file": "characters/player_run.png",
+      "normal": "characters/player_run_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "player_walk",
+      "kind": "character_sheet",
+      "file": "characters/player_walk.png",
+      "normal": "characters/player_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
+    },
+    {
       "id": "staff_a_idle",
       "kind": "character_sheet",
       "file": "characters/staff_a_idle.png",
