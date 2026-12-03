@@ -80,14 +80,15 @@
     { "id": "wall_data_hall_panel", "material": "data_hall_panel", "texture": "Metal032", "repeat_m": 1.0, "tint": "#CFD3D8", "tint_amount": 0.5, "seams": { "pitch_m": 1.0, "width_m": 0.012, "depth": 0.5 }, "side_height_m": 0.34, "game_wall_material": "data_hall_panel" }
   ],
   "characters": [
-    { "id": "guard", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "guard", "game_sprite": "guard", "replaces": true, "notes": "humanMaleA with the shirt recoloured to a dark security uniform" },
-    { "id": "staff_a", "kit": "animated-characters-3", "skin": "humanFemaleA", "game_sprite": "staff_a", "replaces": true },
-    { "id": "staff_b", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "staff_b", "game_sprite": "staff_b", "replaces": true, "notes": "humanMaleA with a pale blue shirt so the two staff read differently" },
-    { "id": "worker_hivis", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "hivis", "game_sprite": "staff_hivis", "notes": "humanMaleA with a hi-vis vest painted onto the skin" }
+    { "id": "guard", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "guard", "game_sprite": "guard", "replaces": true, "animations": ["idle", "walk", "run"], "notes": "humanMaleA with the shirt recoloured to a dark security uniform" },
+    { "id": "staff_a", "kit": "animated-characters-3", "skin": "humanFemaleA", "game_sprite": "staff_a", "replaces": true, "animations": ["idle", "walk"] },
+    { "id": "staff_b", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "staff_b", "game_sprite": "staff_b", "replaces": true, "animations": ["idle", "walk"], "notes": "humanMaleA with a pale blue shirt so the two staff read differently" },
+    { "id": "worker_hivis", "kit": "animated-characters-3", "skin": "humanMaleA", "recolour": "hivis", "game_sprite": "staff_hivis", "animations": ["idle", "walk"], "notes": "humanMaleA with a hi-vis vest painted onto the skin" }
   ],
   "character_animations": {
-    "_comment": "What the downloaded packs actually contain, checked on 1 November 2026: every Animated Characters pack (Protagonists, Survivors, Retro) ships the same characterMedium.fbx rig with idle, jump and run. None has a walk. The walk sheet below therefore uses the run cycle; at a walking step rate it reads as a brisk walk from above.",
-    "walk": { "file": "Animations/run.fbx", "action_contains": "Run", "frames": 16 },
+    "_comment": "What the downloaded packs actually contain, checked on 1 November 2026: every Animated Characters pack (Protagonists, Survivors, Retro) ships the same characterMedium.fbx rig with idle, jump and run. None has a walk. The walk below is synthesised from the run (synth: walk): each bone eases back toward the standing pose by the WALK_* dials in config.py, for a shorter stride, an upright body and arms that still swing. The run sheet is kept for chase and run speeds. Each character lists the animations it gets in its own animations key.",
+    "walk": { "file": "Animations/run.fbx", "action_contains": "Run", "frames": 16, "synth": "walk" },
+    "run": { "file": "Animations/run.fbx", "action_contains": "Run", "frames": 16 },
     "idle": { "file": "Animations/idle.fbx", "action_contains": "Idle", "frames": 8 }
   }
 }

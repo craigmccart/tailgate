@@ -26,15 +26,15 @@
       "file": "characters/guard_idle.png",
       "normal": "characters/guard_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle)",
       "fps_suggested": 6,
@@ -55,10 +55,10 @@
       "notes": "humanMaleA with the shirt recoloured to a dark security uniform"
     },
     {
-      "id": "guard_walk",
+      "id": "guard_run",
       "kind": "character_sheet",
-      "file": "characters/guard_walk.png",
-      "normal": "characters/guard_walk_n.png",
+      "file": "characters/guard_run.png",
+      "normal": "characters/guard_run_n.png",
       "px": [
         3072,
         192
@@ -69,8 +69,8 @@
       ],
       "frames": 16,
       "game_frame_px": 64.0,
-      "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run)",
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -86,7 +86,41 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with the shirt recoloured to a dark security uniform Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with the shirt recoloured to a dark security uniform The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "guard_walk",
+      "kind": "character_sheet",
+      "file": "characters/guard_walk.png",
+      "normal": "characters/guard_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "guard",
+      "replaces_existing": true,
+      "skin": "humanMaleA recoloured (guard)",
+      "source": {
+        "pack": "Animated Characters Retro",
+        "pack_url": "https://kenney.nl/assets/animated-characters-3",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/humanMaleA.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "humanMaleA with the shirt recoloured to a dark security uniform Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "staff_a_idle",
@@ -94,15 +128,15 @@
       "file": "characters/staff_a_idle.png",
       "normal": "characters/staff_a_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.001)",
       "fps_suggested": 6,
@@ -138,7 +172,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -154,7 +188,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "staff_b_idle",
@@ -162,15 +196,15 @@
       "file": "characters/staff_b_idle.png",
       "normal": "characters/staff_b_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.002)",
       "fps_suggested": 6,
@@ -206,7 +240,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -222,7 +256,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with a pale blue shirt so the two staff read differently Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with a pale blue shirt so the two staff read differently Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "worker_hivis_idle",
@@ -230,15 +264,15 @@
       "file": "characters/worker_hivis_idle.png",
       "normal": "characters/worker_hivis_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.003)",
       "fps_suggested": 6,
@@ -274,7 +308,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.004), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -290,7 +324,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with a hi-vis vest painted onto the skin Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with a hi-vis vest painted onto the skin Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "floor_carpet",
