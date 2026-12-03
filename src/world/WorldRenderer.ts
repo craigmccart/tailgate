@@ -16,7 +16,15 @@ import {
 import { FONTS, PALETTE } from '../config/palette';
 import { getVenueVisualProfile, type VenueVisualProfile } from '../config/venueVisualProfiles';
 import { FALLBACK_TINT, GRID_TINT, ZONE_TINT_ALPHA, ZONE_TINTS } from '../config/zones';
+import {
+  RENDERED_FLOOR_FALLBACK,
+  RENDERED_ROUTE_FLOORS,
+  type RenderedFloorId,
+} from '../config/renderedWorld';
 import type { BuildingMap, WallRect } from './BuildingMap';
+import { renderedAssetById, renderedTextureKey } from './renderedAssets';
+import { getRenderedManifest } from './renderedLoader';
+import { renderedFloorFor, worldTilePosition } from './tiling';
 import { selectKnownDecorations, type DecorationPoint } from './mapPresentation';
 import {
   darkenColour,
@@ -176,18 +184,28 @@ export class WorldRenderer {
     map: BuildingMap,
     profile: VenueVisualProfile
   ): void {
+    const rendered = WorldRenderer.renderedFloorTexture(
+      scene,
+      RENDERED_ROUTE_FLOORS[profile.id] ?? RENDERED_FLOOR_FALLBACK
+    );
     const route = scene.add.tileSprite(
       map.widthInPixels / 2,
       map.heightInPixels / 2,
       map.widthInPixels,
       map.heightInPixels,
-      profile.routeSurface.textureKey
+      rendered?.key ?? profile.routeSurface.textureKey
     );
-    route.setTileScale(profile.routeSurface.textureScale, profile.routeSurface.textureScale);
+    if (rendered) {
+      // Phase 24: the rendered floor, tiled in world space. Not on the lit
+      // list: Light2D never lights floors (P24-14).
+      WorldRenderer.anchorRenderedTiles(route, rendered, 0, 0);
+    } else {
+      route.setTileScale(profile.routeSurface.textureScale, profile.routeSurface.textureScale);
+      this.surfaceList.push(route);
+    }
     route.setTint(profile.routeSurface.colour);
     route.setAlpha(profile.routeSurface.alpha);
     route.setDepth(-5);
-    this.surfaceList.push(route);
 
     // The circulation surface gets a material too, so the corridors between the
     // named zones are not the one flat area left in the building.
@@ -200,6 +218,50 @@ export class WorldRenderer {
       map.heightInPixels,
       MATERIAL_RENDER.routeDepth
     );
+  }
+
+  /**
+   * The loaded rendered floor texture for a floor id, with its frame size and
+   * tile scale, or undefined when the manifest or the texture is missing (the
+   * caller then draws the legacy floor unchanged).
+   */
+  private static renderedFloorTexture(
+    scene: Phaser.Scene,
+    floorId: RenderedFloorId
+  ): { key: string; scale: number; frameWidth: number; frameHeight: number } | undefined {
+    const manifest = getRenderedManifest(scene);
+    if (!manifest || !renderedAssetById(manifest, floorId)) {
+      return undefined;
+    }
+    const key = renderedTextureKey(floorId);
+    if (!scene.textures.exists(key)) {
+      return undefined;
+    }
+    const frame = scene.textures.getFrame(key);
+    return {
+      key,
+      scale: 1 / manifest.renderPxPerGamePx,
+      frameWidth: frame.width,
+      frameHeight: frame.height,
+    };
+  }
+
+  /** Scales a rendered floor to game size and anchors its tiles to world space. */
+  private static anchorRenderedTiles(
+    sprite: Phaser.GameObjects.TileSprite,
+    rendered: { scale: number; frameWidth: number; frameHeight: number },
+    left: number,
+    top: number
+  ): void {
+    sprite.setTileScale(rendered.scale, rendered.scale);
+    const position = worldTilePosition(
+      left,
+      top,
+      rendered.scale,
+      rendered.frameWidth,
+      rendered.frameHeight
+    );
+    sprite.setTilePosition(position.x, position.y);
   }
 
   private drawCirculationCues(
@@ -231,14 +293,24 @@ export class WorldRenderer {
 
   private drawFloors(scene: Phaser.Scene, map: BuildingMap): void {
     for (const zone of map.zones) {
-      const texture = FLOOR_TEXTURES[zone.name] ?? FLOOR_FALLBACK;
       const cx = zone.x + zone.width / 2;
       const cy = zone.y + zone.height / 2;
 
-      const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, texture);
-      floor.setTileScale(RENDER.tileScale, RENDER.tileScale);
-      floor.setDepth(0);
-      this.surfaceList.push(floor);
+      const rendered = WorldRenderer.renderedFloorTexture(scene, renderedFloorFor(zone.name));
+      if (rendered) {
+        // Phase 24: the rendered floor, untinted and tiled in world space so
+        // neighbouring zones meet without a seam. Not on the lit list: Light2D
+        // never lights floors (P24-14).
+        const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, rendered.key);
+        WorldRenderer.anchorRenderedTiles(floor, rendered, zone.x, zone.y);
+        floor.setDepth(0);
+      } else {
+        const texture = FLOOR_TEXTURES[zone.name] ?? FLOOR_FALLBACK;
+        const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, texture);
+        floor.setTileScale(RENDER.tileScale, RENDER.tileScale);
+        floor.setDepth(0);
+        this.surfaceList.push(floor);
+      }
 
       // The room's material, under the colour wash below so the venue grading
       // still does the room-telling and this only adds surface.
