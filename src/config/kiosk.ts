@@ -159,3 +159,26 @@ export const OPERATIVE = {
     report: { cx: 728, cy: 124, w: 96, h: 120 },
   },
 } as const;
+
+/**
+ * The Engagement Report's second page: Controls assessed on the left, the
+ * operative's signature block in the right column (x 680 to 892), and the
+ * footer's page marker and page-turn hint, which sit on both pages. All
+ * positions are UI pixels on the 960 by 540 canvas. The verdicts' basis
+ * strings live in src/report/controlsAssessed.ts, which tests them.
+ */
+export const REPORT_PAGE_TWO = {
+  caption: { x: 68, y: 40 },
+  title: { x: 68, y: 56, text: 'CONTROLS ASSESSED' },
+  columns: { control: 68, verdict: 372, basis: 470 },
+  headY: 108,
+  rowTopY: 126,
+  rowStep: 16,
+  note: { y: 380, text: 'Verdicts record what this engagement used. Attempts that failed leave no record.' },
+  emptyText: 'No controls schedule on file for this site.',
+  signature: { x: 680, nameY: 196, rule: { cx: 786, y: 230, w: 212 }, lineTopY: 238, lineStep: 14 },
+  footerY: 506,
+  marker: { x: 892 },
+  /** Xbox names: the pad is the game's primary input (ruling P25-10). */
+  hint: { x: 68, text: 'LEFT/RIGHT  LB/RB  TURN PAGE', alpha: 0.7 },
+} as const;
