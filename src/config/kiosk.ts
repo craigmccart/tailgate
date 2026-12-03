@@ -1,8 +1,11 @@
 /**
- * Meta UI motion tuning: the sign-in kiosk, the contract schedule's stamps, the
- * printed briefing sheet and Engagement Report, and the pause badge's hang on
- * its lanyard. Presentation only, no gameplay maths. This is the file Craig
- * edits to calm, slow or effectively switch off the meta screens' motion.
+ * Meta UI motion tuning and the operative's identity: the sign-in kiosk, the
+ * contract schedule's stamps, the printed briefing sheet and Engagement Report,
+ * the pause badge's hang on its lanyard, and the name, badge id and photo
+ * frames printed on the kiosk badge, the pause card and the report.
+ * Presentation only, no gameplay maths. This is the file Craig edits to calm,
+ * slow or effectively switch off the meta screens' motion, or to rename the
+ * operative.
  *
  * Comfort rules baked into these numbers (nystagmus and dyspraxia):
  * - Nothing flashes. Every fade is eased, and the blinking caret dims rather
@@ -134,5 +137,25 @@ export const KIOSK = {
      * not swinging on one.
      */
     amplitudeRad: 0.006,
+  },
+} as const;
+
+/**
+ * The game's red teamer, printed on the kiosk badge, the pause card and the
+ * report. The portrait is optional: it is drawn only when
+ * public/assets/portrait/operative.png exists when the build (or dev server)
+ * starts, and every frame falls back to the NO PHOTO box otherwise. Each photo
+ * rectangle is centre x and y plus width and height, all exactly 4:5, so any
+ * source image is centre-cropped to fit, never stretched.
+ */
+export const OPERATIVE = {
+  badgeName: 'A. REYES',
+  fullName: 'Alex Reyes',
+  badgeId: 'TG-0007',
+  portrait: { key: 'operative-portrait', path: 'assets/portrait/operative.png', aspect: 0.8 },
+  photo: {
+    kiosk: { cx: 564, cy: 221, w: 72, h: 90 },
+    pause: { cx: 348, cy: 190, w: 84, h: 105 },
+    report: { cx: 728, cy: 124, w: 96, h: 120 },
   },
 } as const;
