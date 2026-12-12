@@ -8,7 +8,10 @@ import { resetRunStats } from '../state/runStats';
 import { SURVEY_MS, surveyCamera } from '../systems/survey';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
-import { queueRenderedAssets } from '../world/renderedLoader';
+import { loadedSheetsFor } from '../entities/characterSprite';
+import type { StaffDef } from '../entities/Staff';
+import type { GuardDef } from '../systems/GuardRoster';
+import { getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
 import { uiZoomOf } from '../ui/uiCamera';
 import { fadeIn, fadeOutThen } from '../ui/transitions';
 
@@ -24,6 +27,7 @@ export class SiteViewScene extends Phaser.Scene {
   private leaving = false;
   private armed = false;
   private skipKeys: Phaser.Input.Keyboard.Key[] = [];
+  private labels: Phaser.GameObjects.Text[] = [];
   private title?: Phaser.GameObjects.Text;
 
   constructor() { super('site-view'); }
@@ -33,6 +37,7 @@ export class SiteViewScene extends Phaser.Scene {
     this.elapsed = 0;
     this.leaving = false;
     this.armed = false;
+    this.labels = [];
     this.title = undefined;
   }
 
@@ -52,10 +57,41 @@ export class SiteViewScene extends Phaser.Scene {
     this.add.rectangle(0, 0, this.map.widthInPixels, this.map.heightInPixels, 0x09182d, 0.32)
       .setOrigin(0).setDepth(21);
     this.skipKeys = ['ENTER', 'SPACE', 'ESC'].flatMap(key => this.input.keyboard?.addKey(key) ?? []);
+    this.populateSite();
     this.surveyOverlay();
     this.input.once('pointerdown', () => this.finish());
     this.frame();
     fadeIn(this);
+  }
+
+  /** Show the crew at their first stops without starting patrols or the clock. */
+  private populateSite(): void {
+    const manifest = getRenderedManifest(this);
+    if (manifest) {
+      const { guards } = this.cache.json.get('guards:' + this.level.id) as { guards: GuardDef[] };
+      const { staff } = this.cache.json.get('staff:' + this.level.id) as { staff: StaffDef[] };
+      for (const person of [...guards, ...staff]) {
+        const [at, next] = person.route;
+        const sheets = loadedSheetsFor(this, 'sprite' in person ? person.sprite : 'guard');
+        if (!at || !sheets) continue;
+        this.add.image(at.x, at.y, sheets.idle.key, 0).setDepth(22)
+          .setScale(1 / manifest.renderPxPerGamePx)
+          .setRotation(next ? Math.atan2(next.y - at.y, next.x - at.x) : 0);
+      }
+    }
+    const label = (x: number, y: number, text: string) => {
+      this.labels.push(this.add.text(x, y, text, {
+        fontFamily: FONTS.display, fontSize: '16px', color: '#eef3f8',
+        backgroundColor: '#101821e8', padding: { x: 8, y: 3 },
+      }).setOrigin(0.5, 1).setDepth(23).setResolution(2));
+    };
+    const target = this.map.objectives.find(point => point.kind === 'plant');
+    if (target) label(target.x, target.y - 60, 'Target rack');
+    for (const door of this.map.doors) {
+      if (door.kind === 'badge' && door.id !== 'reception') continue;
+      const name = door.kind === 'badge' ? 'Badge gate' : door.kind === 'shutter' ? 'Loading bay' : 'Fire door';
+      label(door.x + door.width / 2, door.y - 18, name);
+    }
   }
 
   private surveyOverlay(): void {
@@ -94,6 +130,8 @@ export class SiteViewScene extends Phaser.Scene {
     const motion = motionAllowed();
     const view = surveyCamera(this.map, progress, motion);
     camera.setZoom(zoom * view.zoom).centerOn(view.x, view.y);
+    const opacity = motion ? Phaser.Math.Clamp(Math.min(progress - 0.31, 0.7 - progress) * 10, 0, 1) : 1;
+    for (const label of this.labels) label.setScale(1 / view.zoom).setAlpha(opacity);
     this.title?.setText(!motion || (progress > 0.3 && progress < 0.66) ? 'SURVEY   /   CHOOSE YOUR ROUTE'
       : progress <= 0.3 ? 'TARGET   /   ' + (this.level.venue?.plantTarget ?? this.level.scope).toUpperCase() : 'ARRIVAL   /   RETURN HERE TO LEAVE');
   }
