@@ -1,3 +1,5 @@
+import { advanceDoor, easeDoor } from '../systems/doorMotion';
+import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { DOORS } from '../config/doors';
 import { FONTS, PALETTE } from '../config/palette';
@@ -25,9 +27,7 @@ function scheduleOpen(now: number, cfg: { openForMs: number; closedForMs: number
  * open for the tailgate window); smokers' and shutter doors open on their own
  * repeating schedules.
  *
- * Every door carries a wall-mounted state lamp, readable across the map: a
- * green circle glow when open, an amber square glow when shut (shape and
- * colour both change, never colour alone). The door's name fades in above the
+ * Each door has a backlit status sign. The door's name fades in above the
  * lamp as the player gets further away, so a trek across the car park is a
  * decision, not a gamble.
  */
@@ -35,13 +35,17 @@ export class Door {
   readonly rect: DoorRect;
 
   private isOpenNow = false;
+  private readonly panel: Phaser.GameObjects.Graphics;
+  private travel = 0;
   private tailgateCloseAt = 0; // badge doors only
   private readonly barrier: Phaser.GameObjects.Rectangle;
-  private readonly lamp: Phaser.GameObjects.Graphics;
+  private readonly lamp: Phaser.GameObjects.Text;
   private readonly label: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene, rect: DoorRect) {
     this.rect = rect;
+    this.panel = scene.add.graphics().setDepth(12);
+    this.drawPanel();
     const cx = rect.x + rect.width / 2;
     const cy = rect.y + rect.height / 2;
 
@@ -52,7 +56,16 @@ export class Door {
 
     // The lamp and label render above the lighting veil (depth 25): a lit
     // fixture is visible in the dark, that is its whole job.
-    this.lamp = scene.add.graphics().setDepth(26);
+    this.lamp = scene.add
+      .text(cx, rect.y - READABILITY.doorLamp.lampRisePx, '', {
+        fontFamily: FONTS.mono,
+        fontSize: '10px',
+        backgroundColor: '#151e25',
+        padding: { x: 5, y: 1 },
+      })
+      .setResolution(2)
+      .setOrigin(0.5)
+      .setDepth(26);
     this.label = scene.add
       .text(cx, rect.y - READABILITY.doorLamp.labelRisePx, rect.id.toUpperCase(), {
         fontFamily: FONTS.mono,
@@ -122,7 +135,7 @@ export class Door {
    * delivery schedule, so it is the one way out. The player's position drives
    * the label fade: the further away they are, the stronger the door's name.
    */
-  update(now: number, lockdown = false, playerX?: number, playerY?: number): void {
+  update(now: number, lockdown = false, playerX?: number, playerY?: number, delta = 0): void {
     let shouldOpen: boolean;
     switch (this.rect.kind) {
       case 'smokers':
@@ -140,6 +153,12 @@ export class Door {
       this.applyOpen(shouldOpen);
     }
 
+    const next = advanceDoor(this.kind, this.travel, shouldOpen, delta, getSettings().screenEffects);
+    if (next !== this.travel) {
+      this.travel = next;
+      this.drawPanel();
+    }
+
     if (playerX !== undefined && playerY !== undefined) {
       const { labelFadeStartPx, labelFadeFullPx, labelMaxAlpha } = READABILITY.doorLamp;
       const dist = Phaser.Math.Distance.Between(playerX, playerY, this.centreX, this.centreY);
@@ -152,28 +171,43 @@ export class Door {
     }
   }
 
+  /** Draw in local coordinates so the same hardware fits a vertical gate. */
+  private drawPanel(): void {
+    const g = this.panel.clear().setPosition(this.centreX, this.centreY);
+    const vertical = this.rect.height > this.rect.width;
+    g.setRotation(vertical ? Math.PI / 2 : 0);
+    const half = Math.max(this.rect.width, this.rect.height) / 2;
+    const depth = Math.min(this.rect.width, this.rect.height);
+    const t = easeDoor(this.travel);
+    g.fillStyle(0x0e1116, 0.45).fillRect(-half, -depth / 2, 5, depth).fillRect(half - 5, -depth / 2, 5, depth);
+    if (this.kind === 'shutter') {
+      const top = -depth / 2;
+      const h = (1 - t) * (depth - 4) + 4;
+      g.fillStyle(0x464e55).fillRect(-half, top, half * 2, h);
+      for (let y = top; y < top + h - 4; y += 5) {
+        g.fillStyle(0x889199).fillRect(-half, y, half * 2, 2);
+      }
+      g.fillStyle(0x232931).fillRect(-half, top + h - 3, half * 2, 3);
+      return;
+    }
+    for (const side of [-1, 1]) {
+      const x = half * side;
+      const reach = this.kind === 'badge' ? half * (1 - t) : half * Math.cos(t * Math.PI / 2);
+      const y = this.kind === 'badge' ? 0 : -half * Math.sin(t * Math.PI / 2);
+      const tip = x - side * reach;
+      g.lineStyle(12, 0x101924, 0.48).lineBetween(x, 3, tip, y + 3);
+      g.lineStyle(8, CLOSED_COLOUR[this.kind]).lineBetween(x, 0, tip, y);
+      g.lineStyle(1.5, 0xc7cdd4, 0.8).lineBetween(x, -3, tip, y - 3);
+      g.fillStyle(0x27333d).fillCircle(x, 0, 5);
+      g.fillStyle(0xc7cdd4).fillCircle(tip + side * reach * 0.13, y * 0.87, 2.4);
+    }
+  }
+
   private applyOpen(open: boolean): void {
     this.isOpenNow = open;
-    this.barrier.setVisible(!open);
+    this.barrier.setVisible(false);
     this.body.enable = !open;
 
-    // The state lamp: green circle when open, amber square when shut, each
-    // inside a soft glow of the same colour so it reads across the map.
-    const { glowRadiusPx, coreRadiusPx, glowAlphaOuter, glowAlphaInner, innerGlowScale, lampRisePx } =
-      READABILITY.doorLamp;
-    const cx = this.rect.x + this.rect.width / 2;
-    const py = this.rect.y - lampRisePx;
-    const tint = open ? 0x36f06a : 0xffb000;
-    this.lamp.clear();
-    this.lamp.fillStyle(tint, glowAlphaOuter);
-    this.lamp.fillCircle(cx, py, glowRadiusPx);
-    this.lamp.fillStyle(tint, glowAlphaInner);
-    this.lamp.fillCircle(cx, py, glowRadiusPx * innerGlowScale);
-    this.lamp.fillStyle(tint, 1);
-    if (open) {
-      this.lamp.fillCircle(cx, py, coreRadiusPx);
-    } else {
-      this.lamp.fillRect(cx - coreRadiusPx, py - coreRadiusPx, coreRadiusPx * 2, coreRadiusPx * 2);
-    }
+    this.lamp.setText(open ? 'OPEN' : 'CLOSED').setColor(open ? '#94efbb' : PALETTE.text);
   }
 }

@@ -220,6 +220,8 @@ Done when: direct contract starts and briefings lead through the survey, checkpo
 **Phase 26, after-hours sound.** Licensed recordings for rain, ventilation, equipment, footsteps, doors, radio static and loose change. Crossfade the room sound as Alex walks. Keep the synthetic fallback when a recording fails to load. A separate music channel rises with the site alert level. Master, effects, ambience, music and mute live in settings.
 Done when: a fresh session hears the rain after sign-in, the office sounds different, coins make one impact, footsteps follow movement, settings survive a reload, pause and mute silence the mix, and every new sound has a source and licence.
 
+**Phase 27, physical feedback.** Fire doors swing, gates slide and shutters roll. A backlit sign confirms passage. Office chairs shift slightly on contact, turns ease visually and a hand shows the device or phone during a hold. Preserve movement, collision and the original windows. Screen effects off disables decorative travel.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)
