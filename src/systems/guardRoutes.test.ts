@@ -34,7 +34,7 @@ interface TiledMap {
 }
 
 interface GuardsFile {
-  guards: { id: string; route: NavPoint[]; cautiousExtra?: NavPoint[] }[];
+  guards: { id: string; route: NavPoint[]; closingRoute?: NavPoint[]; cautiousExtra?: NavPoint[] }[];
 }
 
 const LEVELS = [
@@ -69,6 +69,11 @@ describe.each(LEVELS)('%s guard routes', (name, mapRaw, guardsRaw) => {
       ['base', guard.route],
       ['cautious', [...guard.route, ...(guard.cautiousExtra ?? [])]],
     ];
+
+    if (guard.closingRoute) {
+      rounds.push(['closing', guard.closingRoute],
+        ['closing with caution', [...guard.closingRoute, ...(guard.cautiousExtra ?? [])]]);
+    }
 
     for (const [label, route] of rounds) {
       it(`${guard.id}: every node on the ${label} round stands on walkable floor`, () => {

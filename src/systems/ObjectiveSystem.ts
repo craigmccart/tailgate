@@ -102,6 +102,8 @@ export class ObjectiveSystem {
       }
       if (interrupted) {
         this.cancelHold();
+        tick.prompt = frame.seenByGuard ? 'IN VIEW. WAIT FOR COVER.'
+          : frame.bumped ? 'TOO CLOSE TO STAFF. GIVE THEM ROOM.' : 'STAND STILL AND HOLD A / E.';
       } else {
         this.holdMs += frame.dtMs;
         const needed = nearest.kind === 'plant' ? OBJECTIVES.plantHoldMs : OBJECTIVES.photoHoldMs;
@@ -121,8 +123,6 @@ export class ObjectiveSystem {
         tick.prompt =
           nearest.kind === 'plant' ? '[A / E] HOLD TO PLANT DEVICE' :
             nearest.id === 'workstation' ? '[A / E] PHOTOGRAPH UNLOCKED SCREEN' : '[A / E] PHOTOGRAPH PASSWORD NOTE';
-      } else if (mission.planted && !this.exfilFired) {
-        tick.prompt = 'DEVICE PLANTED. RETURN TO THE VAN.';
       }
     }
 

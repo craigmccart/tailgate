@@ -224,6 +224,8 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 
 **Phase 28, the night shift.** The late shift takes a phone break and a courier collects parcels. Each site defines its own routes. Staff use the door clock, return before closing and wait outside if a lockdown cuts off their break. They can get in the way without raising an alarm.
 
+**Phase 29, closing rounds.** Once the device is in, one guard per site changes rounds. Reception, Hall B and dispatch each have their own closing route and notice. The second patrol carries on. Planting never raises the alarm. Interrupted holds explain why, evidence earns a short field note and the HUD guides the return without hiding interactions.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)

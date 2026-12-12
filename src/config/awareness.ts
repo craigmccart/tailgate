@@ -64,9 +64,8 @@ export const AWARENESS = {
     radiusPx: 14,
     thicknessPx: 2,
     alpha: 0.75,
-    /** Dash count around the ring and how long one slow turn takes, ms. */
+    /** Dash count around the ring. */
     dashCount: 8,
-    spinMs: 3000,
     /** Marker suppressed when the guard is this close to the spot, px. */
     hideWithinPx: 30,
   },

@@ -155,7 +155,7 @@ export class BuildingScene extends Phaser.Scene {
   private followOffset = new Phaser.Math.Vector2(0, 0);
   /** The eased lean toward the mouse or right stick, added to the travel look-ahead. */
   private pointerOffset = new Phaser.Math.Vector2(0, 0);
-  private distraction = { line: '', until: 0 };
+  private fieldNote = { line: '', until: 0 };
   private promptText!: Phaser.GameObjects.Text;
   private guardDebug!: Phaser.GameObjects.Graphics;
   private guardDebugOn = false;
@@ -163,6 +163,7 @@ export class BuildingScene extends Phaser.Scene {
   private detained = false;
   private missionOver = false;
   private appliedAlertLevel = -1;
+  private closingRounds = false;
   private playerWasOutside = true;
   private gridKey?: Phaser.Input.Keyboard.Key;
   private guardDebugKey?: Phaser.Input.Keyboard.Key;
@@ -278,10 +279,11 @@ export class BuildingScene extends Phaser.Scene {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
-    this.distraction = { line: '', until: 0 };
+    this.fieldNote = { line: '', until: 0 };
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
+    this.closingRounds = false;
     this.doors = [];
     this.staff = [];
     this.followOffset.set(0, 0);
@@ -678,6 +680,10 @@ export class BuildingScene extends Phaser.Scene {
     });
     if (objTick.plantedNow) {
       this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
+      this.fieldNote = {
+        line: 'DEVICE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
+        until: now + 5100,
+      };
       // Second checkpoint: immediately after planting the device.
       setCheckpoint({
         x: this.player.x,
@@ -688,6 +694,10 @@ export class BuildingScene extends Phaser.Scene {
     }
     if (objTick.photographedNow) {
       this.audio.playPhotographCue();
+      this.fieldNote = {
+        line: this.level.photoNotes?.[objTick.photographedNow] ?? 'PHOTO SAVED.',
+        until: now + 3200,
+      };
     }
     if (objTick.exfilNow) {
       this.missionOver = true;
@@ -700,7 +710,7 @@ export class BuildingScene extends Phaser.Scene {
     const consoleLine = this.updateConsole(interactPressed);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
-      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.distraction.until ? this.distraction.line : ''))
+      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale);
 
@@ -748,8 +758,9 @@ export class BuildingScene extends Phaser.Scene {
       this.guards.guards
     );
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
-    this.awareness.update(now, this.guards.guards, (guard) => this.radioProgress(guard, now));
-    this.hintSystem.update(now, this.player.x, this.player.y);
+    this.awareness.update(now, this.guards.guards, this.player, (guard) => this.radioProgress(guard, now));
+    this.hintSystem.update(now, this.player.x, this.player.y,
+      this.consoleOpen || getMission().planted || now < this.fieldNote.until);
 
     this.hud.update(this.buildHudFrame(now, intent.speed, lightAtPlayer, nearest));
     this.drawGuardDebug();
@@ -1188,13 +1199,15 @@ export class BuildingScene extends Phaser.Scene {
   private updateAlertLevel(now: number): void {
     decayAlert(now, DETECTION.alert.level1DecayMs, DETECTION.alert.level2DecayMs);
     const level = getMission().alertLevel;
-    if (level === this.appliedAlertLevel) {
+    const closing = getMission().planted;
+    if (level === this.appliedAlertLevel && closing === this.closingRounds) {
       return;
     }
     const previous = this.appliedAlertLevel;
     this.appliedAlertLevel = level;
-    this.guards.applyAlertLevel(level);
-    if (previous !== -1) {
+    this.closingRounds = closing;
+    this.guards.applyAlertLevel(level, closing);
+    if (previous !== -1 && previous !== level) {
       this.alertBanner.show(level, previous);
     }
   }
@@ -1347,7 +1360,7 @@ export class BuildingScene extends Phaser.Scene {
       lifeMs: THROW.noiseRingLifeMs,
     });
     const reactions = this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
-    this.distraction = { line: coinResponse(reactions), until: this.time.now + 2300 };
+    this.fieldNote = { line: coinResponse(reactions), until: this.time.now + 2300 };
   }
 
   /** If the player slips through an open badge door in a guard's sight, it reacts. */
