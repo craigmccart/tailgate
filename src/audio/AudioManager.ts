@@ -1,3 +1,6 @@
+import { getSettings } from '../state/settings';
+import { RoomTone } from './roomTone';
+import { CHARACTER_GAIT } from '../config/characters';
 import Phaser from 'phaser';
 import { AUDIO, type AmbienceBed, type Surface } from '../config/audio';
 import { makeNoiseBuffer, playClick, playToneBurst } from './synth';
@@ -83,9 +86,19 @@ interface AudioGraph extends MixCore {
   venueVoices: Record<VenueProfileId, AmbienceVoice>;
   activeVenue: VenueProfileId | null;
   samples: SampleBank;
+  rooms: RoomTone;
 }
 
 let graph: AudioGraph | null = null;
+
+export function applyMixVolumes(): void {
+  if (!graph) return;
+  const { musicVolume, effectsVolume, ambienceVolume } = getSettings();
+  for (const name of Object.keys(graph.buses) as Array<keyof MixCore['buses']>) {
+    const level = name === 'music' ? musicVolume : name === 'ambience' ? ambienceVolume : effectsVolume;
+    rampGain(graph.ctx, graph.buses[name].gain.gain, AUDIO.volumes[name] * level, 60);
+  }
+}
 const sampleOwnership = new SampleOwnership();
 let nextAudioOwnerId = 0;
 
@@ -228,7 +241,7 @@ function buildGraph(ctx: AudioContext, gameplayPaused: boolean): AudioGraph {
     async (path) => (await fetch(path)).arrayBuffer(),
     async (bytes) => ctx.decodeAudioData(bytes)
   );
-  void samples.preload();
+  const rooms = new RoomTone(mix, samples);
 
   return {
     ...mix,
@@ -238,7 +251,7 @@ function buildGraph(ctx: AudioContext, gameplayPaused: boolean): AudioGraph {
     activeBed: 'none',
     venueVoices,
     activeVenue: null,
-    samples,
+    samples, rooms,
   };
 }
 
@@ -259,8 +272,8 @@ export class AudioManager {
   private readonly unlockListeners = new AudioUnlockListeners(() => this.unlockAudio());
 
   private lastFrameMs: number | null = null;
-  private stepAccumulatorMs = 0;
-  private guardStepAccumulatorMs = 0;
+  private stepPhase = 0;
+  private guardStepPhase = 0;
   private radioNextBurstAt = 0;
   private tensionNextPulseAt = 0;
   private lastAlertLevel = 0;
@@ -291,7 +304,7 @@ export class AudioManager {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unlockListeners.dispose());
   }
 
-  private unlockAudio(): void {
+  unlockAudio(): void {
     const AudioCtor = window.AudioContext;
     if (!AudioCtor) {
       return;
@@ -300,6 +313,7 @@ export class AudioManager {
     if (!graph) {
       const ctx = new AudioCtor();
       graph = sharedMix.getOrCreate(ctx);
+      applyMixVolumes();
     }
 
     if (graph.ctx.state === 'suspended') {
@@ -345,12 +359,13 @@ export class AudioManager {
     this.updateGuardAudio(dtMs, frame);
     this.updateAmbience(dtMs, zoneName, frame.alertLevel);
     this.updateVenueProfile(frame.venueAudio);
+    graph.rooms.update(zoneName, graph.activeBed, frame.alertLevel);
     this.tensionNextPulseAt = nextTensionPulseAt(
       this.lastAlertLevel, frame.alertLevel, frame.nowMs, this.tensionNextPulseAt
     );
     this.lastAlertLevel = frame.alertLevel;
     this.tensionNextPulseAt = updateTensionBed(
-      graph.ctx, graph.buses.ambience.gain, graph.noiseBuffer, frame.alertLevel,
+      graph.ctx, graph.buses.music.gain, graph.noiseBuffer, frame.alertLevel,
       frame.nowMs, this.tensionNextPulseAt
     );
     this.venueNextDetailAt = updateVenueDetail(
@@ -367,7 +382,7 @@ export class AudioManager {
     if (graph.activeVenue) {
       rampGain(graph.ctx, graph.venueVoices[graph.activeVenue].gain.gain, 0, AUDIO.ambience.crossfadeMs);
     }
-    rampGain(graph.ctx, graph.venueVoices[target].gain.gain, 0.28, AUDIO.ambience.crossfadeMs);
+    rampGain(graph.ctx, graph.venueVoices[target].gain.gain, 0.05, AUDIO.ambience.crossfadeMs);
     graph.activeVenue = target;
   }
 
@@ -398,17 +413,18 @@ export class AudioManager {
       frame.playerSpeed === 'idle' ||
       !isActuallyMoving(frame.player.velocityX, frame.player.velocityY)
     ) {
-      this.stepAccumulatorMs = 0;
+      this.stepPhase = 0;
       return;
     }
 
-    this.stepAccumulatorMs += dtMs;
-    const intervalMs = AUDIO.stepIntervalMs[frame.playerSpeed];
-    if (this.stepAccumulatorMs >= intervalMs) {
-      this.stepAccumulatorMs -= intervalMs;
-      const surface: Surface = AUDIO.zoneSurface[zoneName ?? ''] ?? 'concrete';
-      this.playFootstep(surface);
-    }
+    const stride = frame.playerSpeed === 'run' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
+    this.stepPhase += Math.hypot(frame.player.velocityX, frame.player.velocityY) * dtMs / (500 * stride);
+    if (this.stepPhase < 1) return;
+    this.stepPhase %= 1;
+    if (frame.playerSpeed === 'creep') return;
+    if (zoneName === 'carPark' && this.playSample('wet-step', 'player-step',
+      { gain: 0.42, pan: 0, playbackRate: 0.94 + Math.random() * 0.1, cutoffHz: 4600 })) return;
+    this.playFootstep(AUDIO.zoneSurface[zoneName ?? ''] ?? 'concrete');
   }
 
   private updateGuardAudio(dtMs: number, frame: AudioFrame): void {
@@ -445,15 +461,14 @@ export class AudioManager {
       !frame.guard ||
       !isActuallyMoving(frame.guard.velocityX, frame.guard.velocityY)
     ) {
-      this.guardStepAccumulatorMs = 0;
+      this.guardStepPhase = 0;
       return;
     }
 
-    this.guardStepAccumulatorMs += dtMs;
-    if (this.guardStepAccumulatorMs < AUDIO.guardFootstep.stepIntervalMs) {
-      return;
-    }
-    this.guardStepAccumulatorMs -= AUDIO.guardFootstep.stepIntervalMs;
+    const stride = frame.guard.state === 'alert' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
+    this.guardStepPhase += Math.hypot(frame.guard.velocityX, frame.guard.velocityY) * dtMs / (500 * stride);
+    if (this.guardStepPhase < 1) return;
+    this.guardStepPhase %= 1;
 
     if (!graph) {
       return;
@@ -463,7 +478,9 @@ export class AudioManager {
       return;
     }
 
-    this.playSample('footstep:concrete', 'guard-step', {
+    const zone = zoneAt(frame.zones, frame.guard.x, frame.guard.y);
+    const surface = AUDIO.zoneSurface[zone ?? ''] ?? 'concrete';
+    this.playSample(`footstep:${surface}`, 'guard-step', {
       gain: AUDIO.guardFootstep.peakGain * gain,
       pan: panForPositions(frame.guard.x, frame.player.x, 0, hearingRange),
       cutoffHz: this.lastOcclusionCutoffHz,
@@ -493,7 +510,10 @@ export class AudioManager {
     }
 
     const proximityGain = distanceGain(distance, AUDIO.radio.proximityRangePx);
-    playClick(graph.ctx, graph.buses.radio.gain, graph.noiseBuffer, {
+    if (!this.playSample('handset', 'interaction', {
+      gain: 0.42 * proximityGain, cutoffHz: Math.min(3200, this.lastOcclusionCutoffHz),
+      pan: frame.guard ? panForPositions(frame.guard.x, frame.player.x, 0, AUDIO.radio.proximityRangePx) : 0,
+    })) playClick(graph.ctx, graph.buses.radio.gain, graph.noiseBuffer, {
       cutoffHz: AUDIO.radio.cutoffHz,
       peakGain: AUDIO.radio.peakGain * proximityGain,
       durationMs: AUDIO.radio.burstMs,
@@ -512,7 +532,7 @@ export class AudioManager {
     }
 
     const targetBed: AmbienceBed = AUDIO.zoneAmbience[zoneName ?? ''] ?? 'none';
-    const duck = alertLevel >= 2 ? 0.7 : 1;
+    const duck = graph.samples.available('vent') ? 0.08 : (alertLevel >= 2 ? 0.7 : 1);
 
     if (targetBed !== graph.activeBed) {
       const previousBed = graph.activeBed;
@@ -563,7 +583,7 @@ export class AudioManager {
     return false;
   }
 
-  /** Plays a single alert sting: two dissonant square tones plus a noise tick. */
+  /** Plays a single alert sting: two low tones plus a noise tick. */
   playAlertSting(): void {
     this.stingCount += 1;
     if (!graph || graph.ctx.state !== 'running') {
@@ -653,16 +673,23 @@ export class AudioManager {
   suspendForRestart(): void {
     this.unlockListeners.dispose();
     sampleOwnership.release(this.ownerId);
+    graph?.rooms.silence();
+    if (graph) {
+      for (const gain of Object.values(graph.ambienceGains)) rampGain(graph.ctx, gain.gain, 0, 160);
+      for (const voice of Object.values(graph.venueVoices)) rampGain(graph.ctx, voice.gain.gain, 0, 160);
+      graph.activeVenue = null;
+      graph.activeBed = 'none';
+    }
     this.lastFrameMs = null;
-    this.stepAccumulatorMs = 0;
-    this.guardStepAccumulatorMs = 0;
+    this.stepPhase = 0;
+    this.guardStepPhase = 0;
     this.radioNextBurstAt = 0;
     this.tensionNextPulseAt = 0;
     this.lastAlertLevel = 0;
     this.venueNextDetailAt = 0;
   }
 
-  /** Plays optional CC0 foley through the shared paused/headroom mix. */
+  /** Plays licensed foley through the shared paused/headroom mix. */
   playFoley(group: Exclude<SampleGroup, `footstep:${Surface}`>, gain = 1, pan = 0): void {
     this.playSample(group, 'interaction', { gain, pan, playbackRate: 0.97 + Math.random() * 0.06, cutoffHz: 12000 });
   }

@@ -347,3 +347,26 @@ Fonts are bundled as npm packages via Fontsource, both licensed under the SIL Op
 
 - Saira Condensed | https://fontsource.org/fonts/saira-condensed | Omnibus-Type | OFL-1.1
 - IBM Plex Mono | https://fontsource.org/fonts/ibm-plex-mono | IBM | OFL-1.1
+
+### After-hours sound recordings
+
+Recorded sources converted to mono Ogg Vorbis, trimmed, levelled and filtered. Ambient loops crossfade at the seam. The wet steps are from congusbongus’s collection, based on [Water Footsteps by EminYILDIRIM](https://freesound.org/people/EminYILDIRIM/sounds/608663/) and [footstep-concrete by swuing](https://freesound.org/people/swuing/sounds/38873/), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+- public/assets/audio/rain-yard.ogg | https://opengameart.org/content/amb-rain-loop-2 (amb_rain2.ogg) | Kresiek The Furry | CC0 1.0
+- public/assets/audio/rain-glass.ogg | https://opengameart.org/content/rain-on-window-loop (rain_on_window_loop.wav) | alxl | CC0 1.0
+- public/assets/audio/vent.ogg | https://opengameart.org/content/airvent-loop (airvent-large-loop.wav) | Longor | CC0 1.0
+- public/assets/audio/motor.ogg | https://opengameart.org/content/generator-loop (loop_generator_1.mp3) | YCbCr | CC0 1.0
+- public/assets/audio/machinery.ogg | https://opengameart.org/content/factory-ambiance (Factory.ogg) | yd | CC0 1.0
+- public/assets/audio/loose-change.ogg | https://opengameart.org/content/coin-drop (coin_drop.wav) | Vinrax | CC0 1.0
+- public/assets/audio/latch-03.ogg | https://opengameart.org/content/door-open-door-close (door.7z, door-03.flac) | Iwan Gabovitch | CC0 1.0
+- public/assets/audio/latch-05.ogg | https://opengameart.org/content/door-open-door-close (door.7z, door-05.flac) | Iwan Gabovitch | CC0 1.0
+- public/assets/audio/latch-09.ogg | https://opengameart.org/content/door-open-door-close (door.7z, door-09.flac) | Iwan Gabovitch | CC0 1.0
+- public/assets/audio/wet-step-0.ogg | https://opengameart.org/content/footsteps-on-different-surfaces (footsteps_0.zip, water/0.ogg) | congusbongus, EminYILDIRIM and swuing | CC-BY 3.0
+- public/assets/audio/soft-step-0.ogg | https://opengameart.org/content/footsteps-0 (03-footstep.ogg) | GboxMikeFozzy | CC0 1.0
+- public/assets/audio/wet-step-1.ogg | https://opengameart.org/content/footsteps-on-different-surfaces (footsteps_0.zip, water/1.ogg) | congusbongus, EminYILDIRIM and swuing | CC-BY 3.0
+- public/assets/audio/soft-step-1.ogg | https://opengameart.org/content/footsteps-0 (04-footstep.ogg) | GboxMikeFozzy | CC0 1.0
+- public/assets/audio/wet-step-2.ogg | https://opengameart.org/content/footsteps-on-different-surfaces (footsteps_0.zip, water/2.ogg) | congusbongus, EminYILDIRIM and swuing | CC-BY 3.0
+- public/assets/audio/soft-step-2.ogg | https://opengameart.org/content/footsteps-0 (05-footstep.ogg) | GboxMikeFozzy | CC0 1.0
+- public/assets/audio/wet-step-3.ogg | https://opengameart.org/content/footsteps-on-different-surfaces (footsteps_0.zip, water/3.ogg) | congusbongus, EminYILDIRIM and swuing | CC-BY 3.0
+- public/assets/audio/soft-step-3.ogg | https://opengameart.org/content/footsteps-0 (06-footstep.ogg) | GboxMikeFozzy | CC0 1.0
+- public/assets/audio/handset.ogg | https://opengameart.org/content/frequency-static-sound-effects (static1.wav) | bretbernhoft | CC0 1.0

@@ -11,7 +11,7 @@ import { zoneAt } from '../audio/zoneAt';
 import { createStepVelocity, sampleStepVelocity } from '../systems/physicsVelocity';
 import { BadgeAttemptEdges } from '../audio/foleyPolicy';
 import { ART } from '../config/art';
-import { AUDIO } from '../config/audio';
+import { CHARACTER_GAIT } from '../config/characters';
 import { CAMERAS } from '../config/cameras';
 import { DETECTION } from '../config/detection';
 import { HIJACK } from '../config/hijack';
@@ -215,7 +215,7 @@ export class BuildingScene extends Phaser.Scene {
   /** The player's own steady noise ring. */
   private playerRing!: Phaser.GameObjects.Graphics;
   /** Footstep cadence for the player's noise ripples, ms accumulated. */
-  private playerStepMs = 0;
+  private playerStepPhase = 0;
   /** How fast the player really moved, for audio and the noise ring (ruling W-2). */
   private playerActualVelocity = createStepVelocity();
   /** First-run consultant notes at points of interest, once per profile. */
@@ -299,7 +299,7 @@ export class BuildingScene extends Phaser.Scene {
     // on the next banner.
     this.lastCameraCue = null;
     this.lastDoorId = null;
-    this.playerStepMs = 0;
+    this.playerStepPhase = 0;
     this.playerActualVelocity = createStepVelocity();
     // The HUD belongs to the overlay scene launched at the end of create;
     // update holds off until the overlay has handed its objects over.
@@ -380,7 +380,7 @@ export class BuildingScene extends Phaser.Scene {
       this,
       (x, y) => this.onNoise(x, y),
       checkpoint?.bolts,
-      () => this.audio.playFoley('bolt-throw', 0.55),
+      () => this.audio.playFoley('bolt-throw', 0.13),
       (x, y) => this.playWorldFoley('metal-impact', x, y, 600)
     );
     this.refreshDisguiseCast();
@@ -391,6 +391,7 @@ export class BuildingScene extends Phaser.Scene {
     this.audio = new AudioManager();
     setAudioGameplayPaused(false);
     this.audio.init(this);
+    this.audio.unlockAudio();
     // Apply the saved audio preferences to the shared mix. Safe before unlock:
     // the values are stored and take effect when the graph is first built.
     setAudioMasterVolume(getSettings().masterVolume);
@@ -1439,10 +1440,10 @@ export class BuildingScene extends Phaser.Scene {
       this.playerRing.lineStyle(2, NOISE_RING_TINT, HUD.playerNoise.ringAlpha);
       this.playerRing.strokeCircle(this.player.x, this.player.y, radius);
       if (moving) {
-        this.playerStepMs += dtMs;
-        const interval = AUDIO.stepIntervalMs[pace];
-        if (this.playerStepMs >= interval) {
-          this.playerStepMs -= interval;
+        const stride = pace === 'run' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
+        this.playerStepPhase += Math.hypot(playerVelocity.x, playerVelocity.y) * dtMs / (500 * stride);
+        if (this.playerStepPhase >= 1) {
+          this.playerStepPhase %= 1;
           this.noiseRings.spawn(this.player.x, this.player.y, now, {
             endRadiusPx: radius,
             lifeMs: HUD.playerNoise.rippleLifeMs,
@@ -1450,7 +1451,7 @@ export class BuildingScene extends Phaser.Scene {
         }
       }
     } else {
-      this.playerStepMs = 0;
+      this.playerStepPhase = 0;
     }
     this.noiseRings.update(now);
   }
