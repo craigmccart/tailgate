@@ -90,7 +90,7 @@ export class MenuScene extends Phaser.Scene {
     const controls = [
       ['MOVE', 'Left stick  /  WASD'], ['CREEP', 'Light push  /  Shift'],
       ['RUN', 'Full push  /  C'], ['INTERACT', 'A  /  E'],
-      ['DISTRACT', 'R-stick + RT  /  Click'],
+      ['THROW COIN', 'R-stick + RT  /  Click'],
     ];
     controls.forEach(([action, input], i) => {
       const x = [52, 244, 442, 610, 738][i];
