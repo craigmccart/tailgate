@@ -222,6 +222,8 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 
 **Phase 27, physical feedback.** Fire doors swing, gates slide and shutters roll. A backlit sign confirms passage. Office chairs shift slightly on contact, turns ease visually and a hand shows the device or phone during a hold. Preserve movement, collision and the original windows. Screen effects off disables decorative travel.
 
+**Phase 28, the night shift.** The late shift takes a phone break and a courier collects parcels. Each site defines its own routes. Staff use the door clock, return before closing and wait outside if a lockdown cuts off their break. They can get in the way without raising an alarm.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)

@@ -23,6 +23,42 @@
         { "x": 1460, "y": 840, "pauseMs": 900 },
         { "x": 940, "y": 820, "pauseMs": 900 }
       ]
+    },
+    {
+      "id": "late-shift",
+      "sprite": "staff_b",
+      "badges": [],
+      "shift": "smokers",
+      "route": [
+        {
+          "x": 326,
+          "y": 1159,
+          "pauseMs": 0
+        },
+        {
+          "x": 326,
+          "y": 1313,
+          "pauseMs": 2900
+        }
+      ]
+    },
+    {
+      "id": "courier",
+      "sprite": "staff_a",
+      "badges": [],
+      "shift": "shutter",
+      "route": [
+        {
+          "x": 1976,
+          "y": 1144,
+          "pauseMs": 0
+        },
+        {
+          "x": 1976,
+          "y": 1328,
+          "pauseMs": 2900
+        }
+      ]
     }
   ]
 }

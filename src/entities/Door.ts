@@ -1,6 +1,7 @@
 import { advanceDoor, easeDoor } from '../systems/doorMotion';
 import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
+import { openTimeLeft } from '../systems/shift';
 import { DOORS } from '../config/doors';
 import { FONTS, PALETTE } from '../config/palette';
 import { READABILITY } from '../config/readability';
@@ -13,12 +14,6 @@ const CLOSED_COLOUR: Record<DoorKind, number> = {
   shutter: 0x6b7077, // metal roller shutter
 };
 
-/** Returns whether a scheduled door is in its open window at time `now`. */
-function scheduleOpen(now: number, cfg: { openForMs: number; closedForMs: number; phaseMs: number }): boolean {
-  const period = cfg.openForMs + cfg.closedForMs;
-  const t = (now + cfg.phaseMs) % period;
-  return t >= cfg.closedForMs; // closed first, then open
-}
 
 /**
  * One door filling a gap in the building's outer wall. Closed, it is a solid
@@ -139,10 +134,8 @@ export class Door {
     let shouldOpen: boolean;
     switch (this.rect.kind) {
       case 'smokers':
-        shouldOpen = !lockdown && scheduleOpen(now, DOORS.smokers);
-        break;
       case 'shutter':
-        shouldOpen = scheduleOpen(now, DOORS.shutter);
+        shouldOpen = openTimeLeft(this.rect.kind, now, lockdown) > 0;
         break;
       case 'badge':
       default:
