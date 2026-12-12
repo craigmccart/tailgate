@@ -12,6 +12,12 @@
  * radio ring, both of which mean the player is in trouble.
  */
 export const AWARENESS = {
+  /**
+   * Extra lift for the arc, glyphs, radio ring and barks, px, so they clear
+   * the larger rendered head (Phase 24, P24-4). Added to each risePx below.
+   */
+  iconLiftPx: 14,
+
   /** The thin arc over a guard's head that fills as suspicion rises. */
   arc: {
     /** How far above the sprite centre the arc sits, px. */

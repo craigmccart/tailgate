@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHARACTER_GAIT } from '../config/characters';
+import { ART } from '../config/art';
+import { CHARACTER_BODIES, CHARACTER_GAIT } from '../config/characters';
 import { DETECTION } from '../config/detection';
 import { MOVEMENT } from '../config/movement';
 import { initialWalkState, stepWalk, walkFrameIndex, type Gait } from './walkCycle';
@@ -50,6 +51,25 @@ describe('walk cycle', () => {
     for (let i = 0; i < 60; i++) s = stepWalk(s, 0, 1000 / 60, true, CHARACTER_GAIT);
     expect(s.gait).toBe('idle');
     expect(s.phase).toBe(phase);
+  });
+
+  it.each([60, 200])('does not moonwalk when the step bob rocks a body pinned on a wall at %i fps', (hz) => {
+    // Seen in Chrome (Task 15): the walk bob scales the circle body by 4
+    // percent, so a body pressed into a wall rocks about 0.3 px either side
+    // at twice the step rate. At the run step rate that must still read idle.
+    const amplitudePx = 0.04 * CHARACTER_BODIES.guard.bodyRadiusPx;
+    const bobRadPerSec = 2 * ART.walk.stepRate.run;
+    let s = run(130, hz, 1000).s;
+    const dt = 1000 / hz;
+    let x = 0;
+    const gaits: Gait[] = [];
+    for (let i = 1; i <= hz * 2; i++) {
+      const next = amplitudePx * Math.sin((bobRadPerSec * i * dt) / 1000);
+      s = stepWalk(s, Math.abs(next - x), dt, true, CHARACTER_GAIT);
+      x = next;
+      gaits.push(s.gait);
+    }
+    expect(gaits.slice(Math.ceil(hz * 0.5)).every((g) => g === 'idle')).toBe(true);
   });
 
   it('never flickers to idle on a 180 Hz display with a 60 Hz physics step', () => {

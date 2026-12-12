@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { RENDER } from '../config/tiles';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
-import { bodyCircle, characterBodyFor, staffBodyRadiusPx } from '../systems/characterBody';
+import { characterBodyFor, staffBodyRadiusPx } from '../systems/characterBody';
+import { createCharacterSprite } from './characterSprite';
 
 /** Staff walking pace, pixels per second. Unhurried, they are just working. */
 const STAFF_SPEED = 85;
@@ -19,7 +19,7 @@ export interface StaffNode {
 /** A staff member definition from public/data/staff.json. */
 export interface StaffDef {
   id: string;
-  /** Texture key (staff_a / staff_b). */
+  /** Game sprite name (staff_a / staff_b / staff_hivis): picks the rendered sheets or legacy texture. */
   sprite: string;
   /** Door ids this person can badge through. */
   badges: string[];
@@ -48,21 +48,20 @@ export class Staff {
     this.route = def.route;
 
     const start = def.route[0] ?? { x: 0, y: 0, pauseMs: 0 };
-    this.sprite = scene.physics.add.sprite(start.x, start.y, def.sprite);
-    this.sprite.setScale(RENDER.playerScale);
+    const made = createCharacterSprite(scene, start.x, start.y, def.sprite, staffBodyRadiusPx(def));
+    this.sprite = made.sprite;
     this.sprite.setDepth(39); // under the player and guard
     this.sprite.setCollideWorldBounds(true);
     // Staff are physical people, but the player must not shove their authored
     // patrol route out of alignment when they meet in a doorway or corridor.
     this.sprite.setPushable(false);
-    const body = bodyCircle(staffBodyRadiusPx(def), RENDER.playerScale, this.sprite.width, this.sprite.height);
-    this.sprite.setCircle(body.radius, body.offsetX, body.offsetY);
 
     this.animator = new CharacterAnimator(
       scene,
       this.sprite,
-      RENDER.playerScale,
-      characterBodyFor(def.sprite).shadow
+      made.baseScale,
+      characterBodyFor(def.sprite).shadow,
+      made.sheets
     );
   }
 
@@ -85,7 +84,8 @@ export class Staff {
       dtMs,
       velocity > 1,
       CharacterAnimator.stepRateForSpeed(velocity),
-      this.facing
+      this.facing,
+      false
     );
   }
 

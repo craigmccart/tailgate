@@ -115,9 +115,4 @@ export const ART = {
     pipBlinkMs: 900,
     screenGlowAlpha: 0.08,
   },
-
-  /** The hi-vis worn look: an amber cast over the player sprite. */
-  hivis: {
-    tint: 0xffd27a,
-  },
 } as const;

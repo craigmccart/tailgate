@@ -25,12 +25,48 @@ export const CHARACTER_BODIES: Readonly<Record<CharacterKey, CharacterBodySpec>>
   },
 };
 
-/** Per staff id body radius, world pixels, where a person differs from their sprite's. */
-export const STAFF_BODY_RADIUS_OVERRIDES: Readonly<Record<string, number>> = {};
+/**
+ * Per staff id body radius, world pixels, where a person differs from their
+ * sprite's. picker2 was staff_a before she put on hi-vis (P24-9): her
+ * collision stays exactly what it was.
+ */
+export const STAFF_BODY_RADIUS_OVERRIDES: Readonly<Record<string, number>> = {
+  picker2: 6.9564,
+};
+
+/**
+ * The legacy 16 px texture each character falls back to when its rendered
+ * sheets are not loaded. Entities on the legacy path create their sprite
+ * through this, never with a raw game-sprite name, so a sprite with no legacy
+ * art of its own (player_hivis, staff_hivis) never shows Phaser's
+ * missing-texture box.
+ */
+export const LEGACY_CHARACTER_TEXTURE: Readonly<Record<CharacterKey | 'player_hivis', string>> = {
+  player: 'player_hold',
+  player_hivis: 'player_hold',
+  guard: 'guard',
+  staff_a: 'staff_a',
+  staff_b: 'staff_b',
+  staff_hivis: 'staff_b',
+};
+
+/**
+ * Drawn shadows on rendered sheets (P24-16, presentation only). The shadow
+ * spec in CHARACTER_BODIES is multiplied by renderedScale so it suits the
+ * larger rendered body; the legacy path keeps scale 1.
+ */
+export const CHARACTER_SHADOW = {
+  renderedScale: 1.25,
+} as const;
 
 /** Leg-rate tuning for `src/systems/walkCycle.ts` (P24-5). */
 export const CHARACTER_GAIT: GaitConfig = {
-  idleBelowPxPerSec: 4,
+  /**
+   * 16, not 4 (Task 15): the walk bob scales the body, so a character pushing
+   * a wall rocks about 0.3 px at twice the step rate, which reads as up to
+   * about 12 px/s. The slowest real pace (creep) is 60.
+   */
+  idleBelowPxPerSec: 16,
   speedSmoothingMs: 80,
   idleAfterMs: 120,
   walkPxPerLoop: 64,
