@@ -370,3 +370,8 @@ Recorded sources converted to mono Ogg Vorbis, trimmed, levelled and filtered. A
 - public/assets/audio/wet-step-3.ogg | https://opengameart.org/content/footsteps-on-different-surfaces (footsteps_0.zip, water/3.ogg) | congusbongus, EminYILDIRIM and swuing | CC-BY 3.0
 - public/assets/audio/soft-step-3.ogg | https://opengameart.org/content/footsteps-0 (06-footstep.ogg) | GboxMikeFozzy | CC0 1.0
 - public/assets/audio/handset.ogg | https://opengameart.org/content/frequency-static-sound-effects (static1.wav) | bretbernhoft | CC0 1.0
+
+### Visitor kiosk
+
+- public/assets/arrival.png | https://chatgpt.com/ (original rainy exterior created through Craig's own account for Tailgate) | Craig McCart | Own work, used with permission
+

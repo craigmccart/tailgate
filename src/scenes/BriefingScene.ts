@@ -234,7 +234,7 @@ export class BriefingScene extends Phaser.Scene {
   private proceed(): void {
     markBriefingSeen(this.level.id);
     setActiveLevel(this.level.id);
-    fadeToScene(this, 'site-view', { kiosk: false });
+    fadeToScene(this, 'site-view');
   }
 
   private back(): void {
