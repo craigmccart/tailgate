@@ -1115,15 +1115,12 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /**
-   * The vest reads on the sprite: an amber cast while it is worn. The HUD's
-   * HI-VIS line stays the authoritative signal, per the never-colour-alone rule.
+   * The vest reads on the sprite: the player swaps to the rendered hi-vis
+   * sheets while it is worn (P24-3, no tint). The HUD's HI-VIS line stays the
+   * authoritative signal, per the never-colour-alone rule.
    */
   private refreshDisguiseCast(): void {
-    if (getMission().disguise.worn) {
-      this.player.sprite.setTint(ART.hivis.tint);
-    } else {
-      this.player.sprite.clearTint();
-    }
+    this.player.setOutfit(getMission().disguise.worn ? 'hivis' : 'plain');
   }
 
   /** True if a staff member or a guard is pressed up against the player. */

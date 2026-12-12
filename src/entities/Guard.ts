@@ -3,12 +3,11 @@ import { CONE_RANGE_PX, DETECTION } from '../config/detection';
 import { DISGUISE } from '../config/disguise';
 import { LIGHTING } from '../config/lighting';
 import { NAVIGATION } from '../config/navigation';
-import { RENDER } from '../config/tiles';
 import { getSettings } from '../state/settings';
 import type { SpeedState } from '../input/InputState';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
-import { bodyCircle } from '../systems/characterBody';
 import { CHARACTER_BODIES } from '../config/characters';
+import { createCharacterSprite } from './characterSprite';
 import type { NavGrid, NavPoint } from '../systems/NavGrid';
 import {
   createStepVelocity,
@@ -142,17 +141,15 @@ export class Guard {
     this.nav = nav;
     const start = route[0] ?? { x: 0, y: 0, pauseMs: 0 };
 
-    this.sprite = scene.physics.add.sprite(start.x, start.y, 'guard');
-    this.sprite.setScale(RENDER.playerScale);
+    const spec = CHARACTER_BODIES.guard;
+    const made = createCharacterSprite(scene, start.x, start.y, 'guard', spec.bodyRadiusPx);
+    this.sprite = made.sprite;
     this.sprite.setDepth(41);
     this.sprite.setCollideWorldBounds(true);
-    const spec = CHARACTER_BODIES.guard;
-    const body = bodyCircle(spec.bodyRadiusPx, RENDER.playerScale, this.sprite.width, this.sprite.height);
-    this.sprite.setCircle(body.radius, body.offsetX, body.offsetY);
 
     this.cone = new VisionCone(scene, walls);
     this.onStateCue = onStateCue;
-    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale, spec.shadow);
+    this.animator = new CharacterAnimator(scene, this.sprite, made.baseScale, spec.shadow, made.sheets);
   }
 
   get state(): GuardState {
@@ -229,13 +226,15 @@ export class Guard {
     const spottedNow = this.updateState(now);
     this.act(now, playerX, playerY);
     // Walk animation and shadow: the step rate follows however fast the guard
-    // is actually moving, so an alert chase visibly hurries.
+    // is actually moving, so an alert chase visibly hurries; an alert guard
+    // runs on the run sheet.
     const velocity = this.body.velocity.length();
     this.animator.update(
       dtMs,
       velocity > 1,
       CharacterAnimator.stepRateForSpeed(velocity),
-      this.facing
+      this.facing,
+      this.guardState === 'alert'
     );
     this.cone.render(
       this.x,

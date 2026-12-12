@@ -135,7 +135,7 @@ export class GuardAwareness {
   /** The "?" or "!" over the guard, popping once when the state changes. */
   private updateGlyph(guard: Guard, v: GuardVisuals): void {
     const state = guard.state;
-    v.glyph.setPosition(guard.x, guard.y - AWARENESS.glyph.risePx);
+    v.glyph.setPosition(guard.x, guard.y - AWARENESS.glyph.risePx - AWARENESS.iconLiftPx);
     if (state === v.glyphState) {
       return;
     }
@@ -173,7 +173,7 @@ export class GuardAwareness {
       alpha = 1 - t;
       drift = driftPx * t;
     }
-    v.bark.setPosition(guard.x, guard.y - risePx - drift).setAlpha(alpha);
+    v.bark.setPosition(guard.x, guard.y - risePx - AWARENESS.iconLiftPx - drift).setAlpha(alpha);
   }
 
   /** The suspicion arc: a 270 degree track with an amber fill rising through it. */
@@ -183,7 +183,7 @@ export class GuardAwareness {
       return;
     }
     const cx = guard.x;
-    const cy = guard.y - risePx;
+    const cy = guard.y - risePx - AWARENESS.iconLiftPx;
     const start = Phaser.Math.DegToRad(135);
     const sweep = Phaser.Math.DegToRad(270);
     this.gfx.lineStyle(thicknessPx, PALETTE_HEX.text, trackAlpha);
@@ -226,7 +226,7 @@ export class GuardAwareness {
     }
     const { radiusPx, thicknessPx, trackAlpha, fillAlpha } = AWARENESS.radio;
     const cx = guard.x;
-    const cy = guard.y - AWARENESS.glyph.risePx;
+    const cy = guard.y - AWARENESS.glyph.risePx - AWARENESS.iconLiftPx;
     this.gfx.lineStyle(thicknessPx, PALETTE_HEX.text, trackAlpha);
     this.gfx.strokeCircle(cx, cy, radiusPx);
     const from = -Math.PI / 2;
