@@ -1,3 +1,4 @@
+import { SiteViewScene } from './scenes/SiteViewScene';
 import { installTextureFilters } from './world/applyTextureFilters';
 import { LIGHTING } from './config/lighting';
 import '@fontsource/saira-condensed/600.css';
@@ -85,6 +86,7 @@ async function boot(): Promise<void> {
     // building and below pause, settings and the CCTV multiplexer.
     scene: [
       MenuScene,
+      SiteViewScene,
       ContractSelectScene,
       BriefingScene,
       BuildingScene,

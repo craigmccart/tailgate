@@ -1,3 +1,4 @@
+import { bearingTo } from '../systems/survey';
 import Phaser from 'phaser';
 import {
   AudioManager,
@@ -739,8 +740,7 @@ export class BuildingScene extends Phaser.Scene {
       uiZoomOf(this),
       this.player.x,
       this.player.y,
-      this.guards.guards,
-      this.objectives.currentTarget()
+      this.guards.guards
     );
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
     this.awareness.update(now, this.guards.guards, (guard) => this.radioProgress(guard, now));
@@ -1528,19 +1528,19 @@ export class BuildingScene extends Phaser.Scene {
   ): HudFrame {
     const target = this.objectives.currentTarget();
     const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
-    const objective =
+    const objective: HudFrame['objective'] =
       target?.kind === 'exfil'
         ? { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail }
         : target
           ? { heading: HUD.objective.plant, detail: plantTarget }
           : { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail };
+    if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
     const disguise = getMission().disguise;
     return {
       pace,
       noiseRadiusPx: this.player.noiseRadius,
       noiseMaxPx: MOVEMENT.noiseRadii.run,
       bolts: this.throwController.remaining,
-      boltsMax: THROW.boltCount,
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
       exposure: lightAtPlayer,
       objective,
