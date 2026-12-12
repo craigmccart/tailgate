@@ -66,7 +66,7 @@ export class MenuScene extends Phaser.Scene {
     this.controls = this.add.container(0, 0).setDepth(10).setVisible(false);
     const sheet = this.add.rectangle(480, 270, 960, 540, base, 0.94).setInteractive();
     this.controls.add(sheet);
-    this.controls.add(label(232, 90, 'Controls', 38, true));
+    this.controls.add(label(206, 70, 'Controls', 38, true));
     const rows = [
       ['Move', 'Left stick', 'WASD'],
       ['Creep', 'Light push', 'Shift'],
@@ -76,9 +76,11 @@ export class MenuScene extends Phaser.Scene {
       ['Pause', 'Start', 'Esc'],
     ];
     rows.forEach((row, i) => row.forEach((part, j) => {
-      this.controls.add(label([232, 415, 630][j], 158 + 43 * i, part, j ? 15 : 20, !j));
+      this.controls.add(label([206, 405, 620][j], 127 + 42 * i, part, j ? 15 : 20, !j));
     }));
-    this.controls.add(label(232, 447, 'B / Esc / Click to return', 15).setColor(PALETTE.amber));
+    this.controls.add(label(206, 390, 'The silver ring shows where your coin will land.', 16));
+    this.controls.add(label(206, 414, 'The sound draws guards. Cameras stay on. Nobody is stunned.', 15));
+    this.controls.add(label(206, 473, 'B / Esc / Click to return', 15).setColor(PALETTE.amber));
     sheet.on('pointerdown', () => this.controls.setVisible(false));
     help.on('pointerdown', () => this.controls.setVisible(true));
     this.input.keyboard?.on('keydown-TAB', (event: KeyboardEvent) => {

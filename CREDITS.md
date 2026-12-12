@@ -375,3 +375,10 @@ Recorded sources converted to mono Ogg Vorbis, trimmed, levelled and filtered. A
 
 - public/assets/arrival.png | https://chatgpt.com/ (original rainy exterior created through Craig's own account for Tailgate) | Craig McCart | Own work, used with permission
 
+### Game screenshots
+
+- docs/screenshots/kiosk.png | https://github.com/craigmccart/tailgate | Craig McCart, Tailgate | Own game capture, underlying assets credited above
+- docs/screenshots/survey.png | https://github.com/craigmccart/tailgate | Craig McCart, Tailgate | Own game capture, underlying assets credited above
+- docs/screenshots/building.png | https://github.com/craigmccart/tailgate | Craig McCart, Tailgate | Own game capture, underlying assets credited above
+- docs/screenshots/alert.png | https://github.com/craigmccart/tailgate | Craig McCart, Tailgate | Own game capture, underlying assets credited above
+- docs/screenshots/report.png | https://github.com/craigmccart/tailgate | Craig McCart, Tailgate | Own game capture, underlying assets credited above

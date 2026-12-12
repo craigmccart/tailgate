@@ -226,6 +226,8 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 
 **Phase 29, closing rounds.** Once the device is in, one guard per site changes rounds. Reception, Hall B and dispatch each have their own closing route and notice. The second patrol carries on. Planting never raises the alarm. Interrupted holds explain why, evidence earns a short field note and the HUD guides the return without hiding interactions.
 
+**Phase 30, playtest build.** The Controls sheet explains the coin and its silver landing ring. The site survey shows the crew at their first stops and names the entrances and rack during the wide shot. The playtest build includes fresh screenshots and a review of the complete campaign.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)
