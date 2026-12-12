@@ -1,3 +1,5 @@
+import { installTextureFilters } from './world/applyTextureFilters';
+import { LIGHTING } from './config/lighting';
 import '@fontsource/saira-condensed/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
@@ -59,9 +61,11 @@ async function boot(): Promise<void> {
     height,
     backgroundColor: PALETTE.base,
     render: {
-      pixelArt: true,
+      pixelArt: false,
+      maxLights: LIGHTING.surfaceLight.maxLights,
       roundPixels: true,
     },
+    callbacks: { postBoot: game => installTextureFilters(game.textures) },
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,

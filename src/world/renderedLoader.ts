@@ -89,12 +89,3 @@ export function queueRenderedAssets(
   load.once(Phaser.Loader.Events.COMPLETE, stopListening);
   tryQueue();
 }
-
-/** Rendered art is smooth, so every `r_` texture filters linearly whatever the game's pixelArt flag says. */
-export function applyRenderedFilters(scene: Phaser.Scene): void {
-  for (const key of scene.textures.getTextureKeys()) {
-    if (key.startsWith(RENDERED_ASSETS.keyPrefix)) {
-      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    }
-  }
-}

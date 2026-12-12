@@ -87,7 +87,7 @@ import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
-import { applyRenderedFilters, getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
+import { getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
 import { decorationAngle, decorationScale, resolveDecoration } from '../world/decorationSource';
 import type { DecorationPoint } from '../world/mapPresentation';
 import { drawWetSheen } from '../world/wetSurface';
@@ -275,7 +275,6 @@ export class BuildingScene extends Phaser.Scene {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
-    applyRenderedFilters(this);
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
@@ -404,7 +403,8 @@ export class BuildingScene extends Phaser.Scene {
       // K: Light2D surface lighting, to measure its frame cost (Phase 23 spike).
       this.surfaceKey = this.input.keyboard?.addKey('K');
       this.surfaceLight = new SurfaceLight(this, this.lightModel.sources, [
-        ...this.world.surfaceObjects,
+        ...this.world.litObjects,
+        ...this.staff.map(member => member.sprite),
         this.player.sprite,
         ...this.guards.guards.map((guard) => guard.sprite),
       ]);
@@ -531,8 +531,8 @@ export class BuildingScene extends Phaser.Scene {
     }
     if (this.surfaceKey && Phaser.Input.Keyboard.JustDown(this.surfaceKey)) {
       this.surfaceLightOn = !this.surfaceLightOn;
-      this.surfaceLight?.setEnabled(this.surfaceLightOn);
     }
+    this.surfaceLight?.setEnabled(this.surfaceLightOn && getSettings().screenEffects && this.sys.renderer.type === Phaser.WEBGL);
 
     const gamepadPlugin = this.input.gamepad;
     const pad =
