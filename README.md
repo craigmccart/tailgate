@@ -2,7 +2,7 @@
 
 You're a red teamer with a letter of authorisation in one pocket and a rogue device in the other. Three contracts, three sites: Meridian Business Park's Building C, the Halvorsen data centre, and the Trent Valley warehouse. Get in, plant the device, photograph what you can, get out. Write it up.
 
-Top-down 2D stealth where every mechanic is a real physical pentest trope: tailgating a badged door, the smokers' door on a break cycle, the loading-dock shutter, a distraction throw to pull a guard off patrol, CCTV arcs and a breaker box to kill them, a security office console to hijack a camera feed, a hi-vis vest to walk restricted corridors like you belong. Hitman-style freedom, Metal Gear tension, and an end-of-mission Engagement Report for every site that turns your run, mistakes included, into a one-page pentest write-up.
+Top-down 2D stealth where every mechanic is a real physical pentest trope: tailgating a badged door, the smokers' door on a break cycle, the loading-dock shutter, a coin toss to draw a guard towards the sound, CCTV arcs and a breaker box to kill them, a security office console to hijack a camera feed, a hi-vis vest to walk restricted corridors like you belong. Hitman-style freedom, Metal Gear tension, and an end-of-mission Engagement Report for every site that turns your run, mistakes included, into a one-page pentest write-up.
 
 The three contracts unlock in sequence: clear one at any rating and the consultancy countersigns the next. Your best rating and time for each contract are saved between sessions.
 
@@ -29,7 +29,7 @@ An Xbox-style gamepad is the primary control, the keyboard is a full fallback, a
 | --- | --- |
 | Left stick | Move, and set pace by how far you push |
 | A | Interact, hold to plant or photograph |
-| Right stick / R2 | Aim / throw a bolt |
+| Right stick / R2 | Aim / throw a coin |
 | Start | Pause |
 | D-pad or stick, A, B | Navigate menus, select, back |
 
@@ -40,7 +40,7 @@ An Xbox-style gamepad is the primary control, the keyboard is a full fallback, a
 | WASD or arrows | Move |
 | Shift / C | Creep / run |
 | E | Interact, hold to plant or photograph |
-| Mouse aim, left click | Aim / throw a bolt |
+| Mouse aim, left click | Aim / throw a coin |
 | Esc | Pause |
 | Arrows, Enter, Esc | Navigate menus, select, back |
 
@@ -60,7 +60,7 @@ Clear a contract at any rating and the next one is countersigned on the consulta
 
 Guards wear their state on their heads. A thin arc over a guard fills as they start to notice you; a "?" means they heard or half saw something and are going to look, and a dashed marker shows the spot they are heading for. A "!" means you are made. While a guard can see you with the "!" up, a ring around it fills over three seconds: that is the radio call that raises the site alert, and breaking line of sight before it closes stops the call. Guards also say what they are thinking, in short lines above their heads, and look around at patrol stops rather than standing still.
 
-The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and your bolts as pips. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. A hollow diamond on the screen border points at the objective whenever it is out of view. Each site runs two guards on separate rounds.
+The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The compass direction next to the objective guides you. Toss a coin onto the floor to attract a nearby guard. It cannot stun guards or disable cameras. Each site runs two guards on separate rounds.
 
 ## Field kit
 

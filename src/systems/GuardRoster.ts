@@ -159,7 +159,7 @@ export class GuardRoster {
   hearNoise(x: number, y: number, radiusPx: number): number {
     let heard = 0;
     for (const guard of this.guards) {
-      if (Phaser.Math.Distance.Between(x, y, guard.x, guard.y) <= radiusPx) {
+      if (guard.state !== 'alert' && Phaser.Math.Distance.Between(x, y, guard.x, guard.y) <= radiusPx) {
         guard.investigatePoint(x, y);
         heard += 1;
       }
