@@ -10,6 +10,8 @@ export interface GuardDef {
   route: PatrolNode[];
   /** Extra patrol nodes added while the site is cautious or on lockdown. */
   cautiousExtra?: PatrolNode[];
+  /** The last rounds of the evening, once the device is in place. */
+  closingRoute?: PatrolNode[];
 }
 
 /** What the scene must react to after every guard has taken its turn. */
@@ -179,7 +181,7 @@ export class GuardRoster {
   }
 
   /** Applies the building alert level: faster guards, wider patrols. */
-  applyAlertLevel(level: number): void {
+  applyAlertLevel(level: number, closing: boolean): void {
     const speed =
       level >= 2
         ? DETECTION.alert.level2SpeedMult
@@ -193,7 +195,9 @@ export class GuardRoster {
       }
       guard.speedMultiplier = speed;
       const extra = runtime.def.cautiousExtra ?? [];
-      guard.setRoute(level >= 1 ? [...runtime.def.route, ...extra] : runtime.def.route);
+      const route = closing && runtime.def.closingRoute?.length
+        ? runtime.def.closingRoute : runtime.def.route;
+      guard.setRoute(level >= 1 ? [...route, ...extra] : route);
     }
   }
 

@@ -54,6 +54,8 @@ export interface LevelDef {
   briefing?: LevelBriefing;
   /** First-run contextual hints; a level without them simply shows none. */
   hints?: LevelHint[];
+  closingNotice?: string;
+  photoNotes?: Record<string, string>;
 }
 
 let levels: LevelDef[] = [];
