@@ -1,3 +1,4 @@
+import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { ART } from '../config/art';
 import { PALETTE_HEX } from '../config/palette';
@@ -35,6 +36,7 @@ export class CharacterAnimator {
   private lastY: number;
   private shownKey = '';
   private shownFrame = -1;
+  private heading?: number;
 
   /**
    * `shadow` is in world pixels from `src/config/characters.ts`, so the
@@ -119,6 +121,11 @@ export class CharacterAnimator {
       bob = 1 + Math.sin(this.breathePhase) * ART.walk.breatheAmount;
     }
 
+    // Ease only the art. Collision and the guard vision cone keep the true heading.
+    const target = this.sprite.rotation;
+    this.heading = this.heading === undefined || !getSettings().screenEffects
+      ? target : this.heading + Phaser.Math.Angle.Wrap(target - this.heading) * (1 - Math.exp(-dtMs / 42));
+    this.sprite.setRotation(this.heading);
     this.sprite.setScale(this.baseScale * bob);
 
     // The shadow stays on the floor: it counter-scales against the bob so the

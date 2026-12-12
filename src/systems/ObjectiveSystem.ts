@@ -1,3 +1,4 @@
+import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { JUICE } from '../config/juice';
 import { OBJECTIVES } from '../config/objectives';
@@ -109,7 +110,7 @@ export class ObjectiveSystem {
           nearest.kind === 'plant'
             ? `PLANTING DEVICE... ${Math.round(pct * 100)}%`
             : `PHOTOGRAPHING... ${Math.round(pct * 100)}%`;
-        this.drawProgress(frame.playerX, frame.playerY, pct);
+        this.drawProgress(frame.playerX, frame.playerY, pct, nearest);
         if (this.holdMs >= needed) {
           this.complete(nearest, tick);
         }
@@ -182,11 +183,23 @@ export class ObjectiveSystem {
    * leading edge, plus a ring that closes clockwise around the player. Two reads
    * of the same progress so it is never a single thin bar to track.
    */
-  private drawProgress(px: number, py: number, pct: number): void {
+  private drawProgress(px: number, py: number, pct: number, target: ObjectivePoint): void {
     const p = JUICE.progress;
     const x = px - p.trackW / 2;
     const y = py - p.yOffset;
     this.progress.clear();
+
+    // A gloved hand brings the phone or test device into view during the hold.
+    const angle = Math.atan2(target.y - py, target.x - px);
+    const reach = getSettings().screenEffects ? Math.min(1, pct * 6) : 1;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const handX = px + dx * (12 + 8 * reach);
+    const handY = py + dy * (12 + 8 * reach);
+    this.progress.lineStyle(5, 0x283342).lineBetween(px - dy * 9, py + dx * 9, handX, handY);
+    this.progress.fillStyle(0x141c24).fillRoundedRect(handX - 4, handY - 6, 8, 12, 1);
+    this.progress.fillStyle(target.kind === 'plant' ? 0x95a6b1 : 0xd4e7ef)
+      .fillRect(handX - 3, handY - 5, 6, target.kind === 'plant' ? 3 : 9);
 
     // Track and fill.
     this.progress.fillStyle(PALETTE_HEX.base, 0.6);

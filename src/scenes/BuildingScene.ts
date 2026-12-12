@@ -595,6 +595,7 @@ export class BuildingScene extends Phaser.Scene {
       this.closeConsole('denied');
     }
     this.updateDoorsAndStaff(now, delta);
+    this.world.brushChairs(this.player.x, this.player.y, delta, getSettings().screenEffects);
     this.trackIngressAndCheckpoint();
     this.hearFootsteps();
 
@@ -1313,7 +1314,7 @@ export class BuildingScene extends Phaser.Scene {
           }
         }
       }
-      door.update(now, lockdown, this.player.x, this.player.y);
+      door.update(now, lockdown, this.player.x, this.player.y, dtMs);
       if (door.isOpen !== wasOpen) {
         const group = door.kind === 'shutter' ? 'shutter' : 'door-latch';
         this.playWorldFoley(group, door.centreX, door.centreY, 600);
