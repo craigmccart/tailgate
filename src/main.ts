@@ -13,6 +13,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ReportScene } from './scenes/ReportScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { setActiveLevel } from './state/levels';
 import { getSettings } from './state/settings';
 import { applyRenderScale, installTextResolution } from './ui/uiCamera';
 import { canvasSizeFor } from './ui/viewport';
@@ -107,6 +108,15 @@ async function boot(): Promise<void> {
   if (import.meta.env.DEV) {
     (window as unknown as { __game: Phaser.Game }).__game = game;
     (window as unknown as { __settings: typeof getSettings }).__settings = getSettings;
+    // Jump straight into a site for browser checks: pins the contract, stops
+    // every running scene and starts the building scene.
+    (window as unknown as { __startSite: (levelId: string) => void }).__startSite = (levelId: string) => {
+      setActiveLevel(levelId);
+      for (const scene of game.scene.getScenes(true)) {
+        game.scene.stop(scene.scene.key);
+      }
+      game.scene.start('building');
+    };
   }
 }
 

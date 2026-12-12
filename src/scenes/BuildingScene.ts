@@ -22,7 +22,7 @@ import { LIGHTING } from '../config/lighting';
 import { MOVEMENT } from '../config/movement';
 import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
-import { IMAGE_ASSETS, RENDER } from '../config/tiles';
+import { IMAGE_ASSETS } from '../config/tiles';
 import { NOISE_RING_TINT } from '../config/zones';
 import { Door } from '../entities/Door';
 import type { Guard, GuardState } from '../entities/Guard';
@@ -87,6 +87,9 @@ import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
+import { applyRenderedFilters, getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
+import { decorationAngle, decorationScale, resolveDecoration } from '../world/decorationSource';
+import type { DecorationPoint } from '../world/mapPresentation';
 import { drawWetSheen } from '../world/wetSurface';
 import type { FieldOverlayScene } from './FieldOverlayScene';
 
@@ -259,12 +262,20 @@ export class BuildingScene extends Phaser.Scene {
     // tile manifest because Camera.ts owns it, not the map's props layer.
     this.load.image(CAMERAS.art.housingKey, CAMERAS.art.housingPath);
     this.load.image(CAMERAS.art.lensKey, CAMERAS.art.lensPath);
+    // Phase 24: this site's rendered art, queued from the render manifest. On a
+    // restart every key already exists, so nothing is fetched again.
+    queueRenderedAssets(this, {
+      levelId: this.level.id,
+      staffDataKey: this.staffDataKey,
+      withNormals: import.meta.env.DEV || LIGHTING.surfaceLight.shipToPlayers,
+    });
   }
 
   create(): void {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
+    applyRenderedFilters(this);
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
@@ -1002,8 +1013,22 @@ export class BuildingScene extends Phaser.Scene {
 
   /** The dressed console: a desk unit, an amber monitor and a patient pip. */
   private drawConsoleMarker(def: ConsoleDef): void {
-    // A real desk under the monitor, from the existing Kenney prop set.
-    this.add.image(def.x, def.y + 4, 'prop_desk_small').setScale(RENDER.propScale).setDepth(15);
+    // A real desk under the monitor: the rendered small desk where this site
+    // has it loaded, else the legacy Kenney prop, else none (never Phaser's
+    // missing-texture box).
+    const manifest = getRenderedManifest(this);
+    const deskPoint: DecorationPoint = { key: 'prop_desk_small', x: def.x, y: def.y + 4, rotation: 0, scale: 1, alpha: 1 };
+    const desk = resolveDecoration(deskPoint.key, {
+      manifest,
+      hasTexture: (key) => this.textures.exists(key),
+    });
+    if (desk.kind === 'rendered' || desk.kind === 'legacy') {
+      this.add
+        .image(deskPoint.x, deskPoint.y, desk.key)
+        .setScale(decorationScale(desk, deskPoint, manifest?.renderPxPerGamePx ?? 1))
+        .setAngle(decorationAngle(desk, deskPoint))
+        .setDepth(15);
+    }
     // The monitor: dark slab, amber screen and a soft standby glow.
     this.add
       .rectangle(def.x, def.y - 6, 22, 14, 0x2a2f38)

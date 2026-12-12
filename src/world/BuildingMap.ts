@@ -4,6 +4,8 @@ import {
   type DecorationLayer,
   type DecorationPoint,
 } from './mapPresentation';
+import { readMarkingLayer, type Marking, type TiledMarkingObject } from './markings';
+import { readWallMaterial, type WallMaterialSetting } from './wallFaces';
 
 /** A named floor area read from the Tiled `zones` object layer. */
 export interface ZoneRect {
@@ -32,6 +34,11 @@ export interface WallRect {
   y: number;
   width: number;
   height: number;
+  /**
+   * Optional art override from the wall's `material` property (Phase 24).
+   * Presentation only, never read for gameplay; "none" draws no wall face.
+   */
+  material?: WallMaterialSetting;
 }
 
 /** A furniture prop read from the Tiled `props` object layer. */
@@ -95,6 +102,8 @@ export class BuildingMap {
   readonly walls: WallRect[];
   readonly props: PropPoint[];
   readonly decals: DecalPoint[];
+  /** Code-drawn floor and trim markings from the optional `markings` layer (Phase 24). */
+  readonly markings: Marking[];
   readonly doors: DoorRect[];
   readonly objectives: ObjectivePoint[];
   readonly lights: LightRect[];
@@ -113,12 +122,20 @@ export class BuildingMap {
     this.walls = BuildingMap.readWalls(map);
     this.props = BuildingMap.readProps(map);
     this.decals = BuildingMap.readDecals(map);
+    this.markings = BuildingMap.readMarkings(map);
     this.doors = BuildingMap.readDoors(map);
     this.objectives = BuildingMap.readObjectives(map);
     this.lights = BuildingMap.readLights(map);
     this.pickups = BuildingMap.readPickups(map);
     this.effects = BuildingMap.readEffects(map);
     this.spawn = BuildingMap.readSpawn(map);
+  }
+
+  private static readMarkings(map: Phaser.Tilemaps.Tilemap): Marking[] {
+    const layer = map.getObjectLayer('markings') as unknown as
+      | { objects: readonly TiledMarkingObject[] }
+      | null;
+    return readMarkingLayer(layer ?? undefined);
   }
 
   private static readEffects(map: Phaser.Tilemaps.Tilemap): EffectPoint[] {
@@ -201,12 +218,17 @@ export class BuildingMap {
     if (!layer) {
       return [];
     }
-    return layer.objects.map((obj) => ({
-      x: obj.x ?? 0,
-      y: obj.y ?? 0,
-      width: obj.width ?? 0,
-      height: obj.height ?? 0,
-    }));
+    return layer.objects.map((obj) => {
+      const props = obj.properties as { name: string; value: unknown }[] | undefined;
+      const material = readWallMaterial(props?.find((p) => p.name === 'material')?.value);
+      return {
+        x: obj.x ?? 0,
+        y: obj.y ?? 0,
+        width: obj.width ?? 0,
+        height: obj.height ?? 0,
+        ...(material ? { material } : {}),
+      };
+    });
   }
 
   private static readProps(map: Phaser.Tilemaps.Tilemap): PropPoint[] {

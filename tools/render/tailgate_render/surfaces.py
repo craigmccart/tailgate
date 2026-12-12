@@ -11,6 +11,11 @@ can lay along a wall of any length and thickness. The side face is a strip
 of the material as it would be seen on the south face of the wall: the top
 is lit, the bottom darkens where it meets the floor, and its normal map
 leans south so runtime lights treat it as a vertical face.
+
+Glass. Every wall blocks sight, so the glass partition is frosted and fully
+opaque (alpha 1): a pale, milky diffuse face with soft internal scatter and
+aluminium mullions. Its planes overhang the camera frame by a few pixels so
+the pixel filter never blends the edge with the transparent film.
 """
 
 from __future__ import annotations
@@ -21,7 +26,13 @@ import bpy
 
 from . import config, manifest, studio
 from .jobs import original_source, output_paths, texture_source
-from .materials import ambientcg_material, ensure_nodes, glass_material, use_normal_output
+from .materials import ambientcg_material, ensure_nodes, use_normal_output
+
+# Frosted glass: a pale, cool, milky face. Opaque on purpose (P24-10).
+FROST_RGBA = (0.56, 0.63, 0.66, 1.0)
+MULLION_HEX = "#A9AFB5"
+# Metres the glass planes overhang the camera frame, so edge pixels stay opaque.
+GLASS_BLEED_M = 0.05
 
 
 def _plane(name: str, width_m: float, depth_m: float, z: float = 0.0) -> bpy.types.Object:
@@ -86,10 +97,29 @@ def render_floor(item: dict, quality: dict) -> dict:
     }
 
 
+def _frosted_glass_material(name: str) -> bpy.types.Material:
+    """Opaque frosted glass: milky diffuse, soft subsurface scatter, a light
+    satin coat so it reads smoother and glassier than plaster. Alpha stays 1."""
+    material = bpy.data.materials.new(name)
+    tree = ensure_nodes(material)
+    principled = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    principled.inputs["Base Color"].default_value = FROST_RGBA
+    principled.inputs["Roughness"].default_value = 0.35
+    principled.inputs["Alpha"].default_value = 1.0
+    principled.inputs["Specular IOR Level"].default_value = 0.6
+    principled.inputs["Subsurface Weight"].default_value = 0.35
+    principled.inputs["Subsurface Radius"].default_value = (0.02, 0.025, 0.03)
+    principled.inputs["Subsurface Scale"].default_value = 0.05
+    principled.inputs["Coat Weight"].default_value = 0.3
+    principled.inputs["Coat Roughness"].default_value = 0.2
+    material.surface_render_method = "DITHERED"
+    return material
+
+
 def _glass_top_material(name: str) -> bpy.types.Material:
     """Frosted glass with an aluminium mullion through the middle of each axis,
     so a 1 m tile shows a frame line every metre along a wall in either direction."""
-    material = glass_material(name, tint=(0.62, 0.72, 0.76, 1.0), alpha=0.55)
+    material = _frosted_glass_material(name)
     tree = material.node_tree
     nodes, links = tree.nodes, tree.links
     principled = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
@@ -117,19 +147,15 @@ def _glass_top_material(name: str) -> bpy.types.Material:
     links.new(fy.outputs[0], frame.inputs[1])
     colour = nodes.new("ShaderNodeMix")
     colour.data_type = "RGBA"
-    colour.inputs[6].default_value = (0.62, 0.72, 0.76, 1.0)
-    colour.inputs[7].default_value = config.hex_rgb("#A9AFB5")
+    colour.inputs[6].default_value = FROST_RGBA
+    colour.inputs[7].default_value = config.hex_rgb(MULLION_HEX)
     links.new(frame.outputs[0], colour.inputs[0])
     links.new(colour.outputs[2], principled.inputs["Base Color"])
-    alpha = nodes.new("ShaderNodeMath")
-    alpha.operation = "MAXIMUM"
-    alpha.inputs[0].default_value = 0.55
-    links.new(frame.outputs[0], alpha.inputs[1])
-    links.new(alpha.outputs[0], principled.inputs["Alpha"])
+    # Frosted face 0.35, brushed aluminium mullion 0.55.
     rough = nodes.new("ShaderNodeMath")
     rough.operation = "MULTIPLY_ADD"
-    rough.inputs[1].default_value = 0.5
-    rough.inputs[2].default_value = 0.1
+    rough.inputs[1].default_value = 0.2
+    rough.inputs[2].default_value = 0.35
     links.new(frame.outputs[0], rough.inputs[0])
     links.new(rough.outputs[0], principled.inputs["Roughness"])
     _add_normal_output(material, None)
@@ -176,12 +202,12 @@ def _side_face_material(item: dict, name: str, height_m: float) -> bpy.types.Mat
         normal_in = principled.inputs["Normal"]
         texture_normal = normal_in.links[0].from_socket if normal_in.is_linked else None
     else:
-        material = glass_material(name, tint=(0.62, 0.72, 0.76, 1.0), alpha=0.5)
+        material = _frosted_glass_material(name)
         tree = material.node_tree
         nodes, links = tree.nodes, tree.links
         principled = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
         rgb = nodes.new("ShaderNodeRGB")
-        rgb.outputs[0].default_value = (0.62, 0.72, 0.76, 1.0)
+        rgb.outputs[0].default_value = FROST_RGBA
         base_socket = rgb.outputs[0]
         texture_normal = None
         # Rails top and bottom of the glass, which also give it an edge.
@@ -197,15 +223,10 @@ def _side_face_material(item: dict, name: str, height_m: float) -> bpy.types.Mat
         links.new(ay.outputs[0], rail.inputs[0])
         colour = nodes.new("ShaderNodeMix")
         colour.data_type = "RGBA"
-        colour.inputs[7].default_value = config.hex_rgb("#A9AFB5")
+        colour.inputs[7].default_value = config.hex_rgb(MULLION_HEX)
         links.new(rail.outputs[0], colour.inputs[0])
         links.new(base_socket, colour.inputs[6])
         base_socket = colour.outputs[2]
-        alpha = nodes.new("ShaderNodeMath")
-        alpha.operation = "MAXIMUM"
-        alpha.inputs[0].default_value = 0.5
-        links.new(rail.outputs[0], alpha.inputs[1])
-        links.new(alpha.outputs[0], principled.inputs["Alpha"])
 
     # Darken towards the bottom (south, -y) of the strip.
     coords = nodes.new("ShaderNodeTexCoord")
@@ -240,10 +261,13 @@ def render_wall(item: dict, quality: dict):
     scene = studio.reset_scene()
     repeat = float(item["repeat_m"])
     source = texture_source(item["texture"]) if item.get("texture") else original_source("procedural glass partition")
+    bleed = 0.0 if item.get("texture") else GLASS_BLEED_M
+    # The by-eye verdict from assets.json; the game uses glass only when true.
+    extra = {"frosted_opaque": bool(item["frosted_opaque"])} if "frosted_opaque" in item else {}
 
     # Top face: a 1 m square (or the texture repeat, if larger) tile.
     size = max(1.0, repeat)
-    plane = _plane("WallTop", size, size)
+    plane = _plane("WallTop", size + 2 * bleed, size + 2 * bleed)
     if item.get("texture"):
         material = _material_for(item, f"WallTop_{item['id']}")
     else:
@@ -264,6 +288,7 @@ def render_wall(item: dict, quality: dict):
         "seamless": True,
         "material": item["material"],
         "game_wall_material": item.get("game_wall_material"),
+        **extra,
         "source": source,
         "notes": item.get("notes", ""),
     }
@@ -271,7 +296,7 @@ def render_wall(item: dict, quality: dict):
     # Side face: a strip one tile wide, lit at the top and dark at the floor.
     studio.clear_subject(scene)
     height = float(item.get("side_height_m", 0.34))
-    strip = _plane("WallSide", 1.0, height)
+    strip = _plane("WallSide", 1.0 + 2 * bleed, height + 2 * bleed)
     side_material = _side_face_material(item, f"WallSide_{item['id']}", height)
     strip.data.materials.append(side_material)
     width_px, height_px = studio.frame_metres(scene, 1.0, height)
@@ -289,6 +314,7 @@ def render_wall(item: dict, quality: dict):
         "seamless": "x",
         "material": item["material"],
         "game_wall_material": item.get("game_wall_material"),
+        **extra,
         "source": source,
         "notes": "Draw under the wall's south edge as the visible side face, in place of the extrusion band. Normals lean south.",
     }
