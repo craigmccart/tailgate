@@ -325,7 +325,7 @@ export class ContractSelectScene extends Phaser.Scene {
       return;
     }
     setActiveLevel(level.id);
-    fadeToScene(this, 'site-view', { kiosk: false });
+    fadeToScene(this, 'site-view');
   }
 
   private mono(x: number, y: number, text: string, colour: string): void {

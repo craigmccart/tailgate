@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { IMAGE_ASSETS } from '../config/tiles';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
-import { getActiveLevel, getLevels, type LevelDef } from '../state/levels';
+import { getActiveLevel, type LevelDef } from '../state/levels';
 import { getSettings } from '../state/settings';
 import { resetMission } from '../state/mission';
 import { resetRunStats } from '../state/runStats';
-import { SURVEY_MS, surveyCamera, type Position } from '../systems/survey';
+import { SURVEY_MS, surveyCamera } from '../systems/survey';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
 import { queueRenderedAssets } from '../world/renderedLoader';
@@ -20,27 +20,20 @@ export function motionAllowed(): boolean {
 export class SiteViewScene extends Phaser.Scene {
   private level!: LevelDef;
   private map!: BuildingMap;
-  private kiosk = false;
   private elapsed = 0;
   private leaving = false;
   private armed = false;
   private skipKeys: Phaser.Input.Keyboard.Key[] = [];
   private title?: Phaser.GameObjects.Text;
-  private patrol?: Phaser.GameObjects.Sprite;
-  private route: Position[] = [];
-  private beam?: Phaser.GameObjects.Graphics;
 
   constructor() { super('site-view'); }
 
-  init(data: { kiosk?: boolean }): void {
-    this.kiosk = !!data.kiosk;
-    this.level = this.kiosk ? getLevels()[0] : getActiveLevel();
+  init(): void {
+    this.level = getActiveLevel();
     this.elapsed = 0;
     this.leaving = false;
     this.armed = false;
-    this.patrol = undefined;
     this.title = undefined;
-    this.beam = undefined;
   }
 
   preload(): void {
@@ -58,18 +51,9 @@ export class SiteViewScene extends Phaser.Scene {
     new WorldRenderer(this, this.map, this.level.id);
     this.add.rectangle(0, 0, this.map.widthInPixels, this.map.heightInPixels, 0x09182d, 0.32)
       .setOrigin(0).setDepth(21);
-    if (this.kiosk) {
-      this.scene.sendToBack();
-      this.route = this.cache.json.get('guards:' + this.level.id)?.guards?.[0]?.route ?? [];
-      if (this.route.length >= 2 && this.textures.exists('r_guard_walk')) {
-        this.beam = this.add.graphics().setDepth(22);
-        this.patrol = this.add.sprite(0, 0, 'r_guard_walk').setScale(1 / 3).setDepth(23);
-      }
-    } else {
-      this.skipKeys = ['ENTER', 'SPACE', 'ESC'].flatMap(key => this.input.keyboard?.addKey(key) ?? []);
-      this.surveyOverlay();
-      this.input.once('pointerdown', () => this.finish());
-    }
+    this.skipKeys = ['ENTER', 'SPACE', 'ESC'].flatMap(key => this.input.keyboard?.addKey(key) ?? []);
+    this.surveyOverlay();
+    this.input.once('pointerdown', () => this.finish());
     this.frame();
     fadeIn(this);
   }
@@ -96,9 +80,8 @@ export class SiteViewScene extends Phaser.Scene {
 
   update(_now: number, delta: number): void {
     if (this.leaving) return;
-    if (motionAllowed() || !this.kiosk) this.elapsed += delta;
+    this.elapsed += delta;
     this.frame();
-    if (this.kiosk) return;
     const down = this.skipKeys.some(key => key.isDown) || this.input.gamepad?.getPad(0)?.A;
     if (!down) this.armed = true;
     if ((this.armed && down) || this.elapsed >= (motionAllowed() ? SURVEY_MS : 3100)) this.finish();
@@ -107,23 +90,6 @@ export class SiteViewScene extends Phaser.Scene {
   private frame(): void {
     const camera = this.cameras.main;
     const zoom = uiZoomOf(this);
-    if (this.kiosk) {
-      const t = this.elapsed / 1000;
-      const [a, b] = this.route;
-      if (!a || !b) return;
-      const mid = (a.x + b.x) / 2;
-      camera.setZoom(zoom * 1.52).centerOn(mid - 138 + 24 * Math.sin(t / 9), a.y);
-      if (!this.patrol || !this.beam) return;
-      const phase = t * 0.46 - 0.55;
-      const x = mid + Math.sin(phase) * (b.x - a.x) * 0.18;
-      const angle = Math.atan2(0.24, Math.cos(phase));
-      this.patrol.setPosition(x, a.y).setRotation(angle).setFrame(Math.floor((x - mid + 1000) / 4) % 16);
-      const beam = this.beam.clear().setPosition(x, a.y).setRotation(angle);
-      for (let i = 1; i <= 12; i++) {
-        beam.fillStyle(0xffecc5, 0.027).slice(0, 0, 14 + i * 12, -0.39, 0.39).fillPath();
-      }
-      return;
-    }
     const progress = this.elapsed / SURVEY_MS;
     const motion = motionAllowed();
     const view = surveyCamera(this.map, progress, motion);
@@ -133,7 +99,7 @@ export class SiteViewScene extends Phaser.Scene {
   }
 
   private finish(): void {
-    if (this.leaving || this.kiosk) return;
+    if (this.leaving) return;
     this.leaving = true;
     fadeOutThen(this, () => {
       resetMission(this.level.id);
