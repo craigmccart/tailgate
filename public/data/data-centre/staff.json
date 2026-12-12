@@ -37,6 +37,42 @@
         { "x": 1600, "y": 890, "pauseMs": 150 },
         { "x": 1200, "y": 890, "pauseMs": 150 }
       ]
+    },
+    {
+      "id": "late-shift",
+      "sprite": "staff_b",
+      "badges": [],
+      "shift": "smokers",
+      "route": [
+        {
+          "x": 299,
+          "y": 1183,
+          "pauseMs": 0
+        },
+        {
+          "x": 299,
+          "y": 1337,
+          "pauseMs": 2900
+        }
+      ]
+    },
+    {
+      "id": "courier",
+      "sprite": "staff_a",
+      "badges": [],
+      "shift": "shutter",
+      "route": [
+        {
+          "x": 1979,
+          "y": 1168,
+          "pauseMs": 0
+        },
+        {
+          "x": 1979,
+          "y": 1352,
+          "pauseMs": 2900
+        }
+      ]
     }
   ]
 }

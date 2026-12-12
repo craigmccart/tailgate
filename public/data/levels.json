@@ -28,16 +28,16 @@
           "Detentions are reported to the client. Keep them off the invoice."
         ],
         "intel": [
-          "Late staff prop the south fire door open on smoking breaks. Its lamp shows green while it stands open.",
+          "The late shift props the south fire door open for a phone break. Watch for the green OPEN sign.",
           "Reception staff badge colleagues through without a second look. Stay within two seconds of a badge-holder.",
-          "The last deliveries of the evening leave the dock shutter unattended in repeating windows.",
+          "The courier makes regular trips through the shutter. Leave room for the parcels.",
           "Site CCTV reports to a security office console that is rarely watched after hours."
         ],
         "assessment": "Confirm whether site access controls hold against an unbadged visitor. Report every control that did not."
       },
       "hints": [
         { "id": "coin", "x": 420, "y": 1440, "radiusPx": 110, "text": "THROW A COIN WITH RT OR A CLICK. NEARBY GUARDS INVESTIGATE THE SOUND." },
-        { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. THE LAMP SHOWS WHEN." },
+        { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. WATCH FOR THE OPEN SIGN." },
         { "id": "reception", "x": 1180, "y": 1290, "radiusPx": 170, "text": "STAFF BADGE THROUGH HERE. SLIP IN CLOSE BEHIND THEM." },
         { "id": "breaker", "x": 300, "y": 1040, "radiusPx": 140, "text": "THIS BREAKER BLINDS THE SERVER CAMERAS FOR A SPELL. THE REST STAY LIVE." },
         { "id": "console", "x": 1880, "y": 560, "radiusPx": 150, "text": "AN UNATTENDED CONSOLE. LOOP A FEED AND ITS CAMERA SEES YESTERDAY." },

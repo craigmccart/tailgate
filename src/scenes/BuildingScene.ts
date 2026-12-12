@@ -1292,7 +1292,7 @@ export class BuildingScene extends Phaser.Scene {
   private updateDoorsAndStaff(now: number, dtMs: number): void {
     const lockdown = getMission().alertLevel >= 2;
     for (const member of this.staff) {
-      member.update(now, dtMs);
+      member.update(now, dtMs, lockdown);
     }
     for (const door of this.doors) {
       const wasOpen = this.doorAudioState.get(door.id) ?? door.isOpen;
