@@ -1,3 +1,4 @@
+import { dressWorkplaces } from './workplace';
 import Phaser from 'phaser';
 import {
   CONTACT_SHADOW,
@@ -103,7 +104,6 @@ interface RenderedWallFaces {
  */
 export class WorldRenderer {
   private readonly grid: Phaser.GameObjects.Graphics;
-  private readonly surfaceList: Phaser.GameObjects.GameObject[] = [];
   private readonly litList: Phaser.GameObjects.GameObject[] = [];
 
   constructor(scene: Phaser.Scene, map: BuildingMap, levelId: string) {
@@ -117,16 +117,10 @@ export class WorldRenderer {
     this.drawDecals(scene, map);
     this.drawWalls(scene, map, profile);
     this.drawProps(scene, map, profile);
+    dressWorkplaces(scene, map.props);
     this.grid = this.drawGrid(scene, map);
   }
 
-  /**
-   * The floor, wall and prop sprites, for the developer-only surface light
-   * (Light2D). Graphics objects are left out because they cannot take it.
-   */
-  get surfaceObjects(): readonly Phaser.GameObjects.GameObject[] {
-    return this.surfaceList;
-  }
 
   /**
    * Phase 24: the rendered objects Light2D may light (P24-14): wall faces and
@@ -145,7 +139,26 @@ export class WorldRenderer {
       ...map.props.map((prop) => legacyFlatMarking(prop, 'props')),
       ...map.decals.map((decal) => legacyFlatMarking(decal, 'decals')),
     ].filter((marking): marking is Marking => marking !== null);
-    return [...map.markings, ...converted];
+    // A numbered bank of bays supersedes the original sparse parking labels.
+    const banks = map.markings.filter(m => m.kind === 'parking_bay' && m.bays);
+    const numbered = banks.filter(bank => map.markings.some(m =>
+      m.kind === 'bay_number' && inside(bank, m)));
+    function inside(bank: Marking, label: Marking): boolean {
+      const x = label.x + label.width / 2;
+      const y = label.y + label.height / 2;
+      return x >= bank.x && x <= bank.x + bank.width && y >= bank.y && y <= bank.y + bank.height;
+    }
+    const markings = [...map.markings, ...converted].filter(m =>
+      m.kind !== 'bay_number' || !numbered.some(bank => inside(bank, m)));
+    for (const bank of numbered) {
+      const count = bank.bays ?? 1;
+      const width = bank.width / count;
+      for (let i = 0; i < count; i++) {
+        markings.push({ kind: 'bay_number', x: bank.x + i * width, y: bank.y + 16,
+          width, height: 16, text: 'V-' + String(i + 1).padStart(2, '0') });
+      }
+    }
+    return markings;
   }
 
   /** Show or hide the reference grid. Returns the new visibility. */
@@ -191,7 +204,7 @@ export class WorldRenderer {
       if (strip) {
         paintWallContactGradient(strip.getContext(), textureWidthPx, textureHeightPx);
         strip.refresh();
-        // Pixel textures are nearest-filtered globally. Both contact shadows are
+        // Both contact shadows are
         // the exception: a stepped ramp would read as banding, not occlusion.
         strip.setFilter(Phaser.Textures.FilterMode.LINEAR);
       }
@@ -231,7 +244,6 @@ export class WorldRenderer {
     overlay.setTilePosition(Phaser.Math.Wrap(x, 0, size), Phaser.Math.Wrap(y, 0, size));
     overlay.setAlpha(MATERIAL_RENDER.strength);
     overlay.setDepth(depth);
-    this.surfaceList.push(overlay);
   }
 
   private drawRouteSurface(
@@ -256,7 +268,6 @@ export class WorldRenderer {
       WorldRenderer.anchorRenderedTiles(route, rendered, 0, 0);
     } else {
       route.setTileScale(profile.routeSurface.textureScale, profile.routeSurface.textureScale);
-      this.surfaceList.push(route);
     }
     route.setTint(profile.routeSurface.colour);
     route.setAlpha(profile.routeSurface.alpha);
@@ -364,7 +375,6 @@ export class WorldRenderer {
         const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, texture);
         floor.setTileScale(RENDER.tileScale, RENDER.tileScale);
         floor.setDepth(0);
-        this.surfaceList.push(floor);
       }
 
       // The room's material, under the colour wash below so the venue grading
@@ -475,6 +485,7 @@ export class WorldRenderer {
         // Phase 24: racking or shelf rows already have props along them, so the
         // wall draws no face, only a dark plinth under the props (15) that
         // fills the gaps between racks so no floor shows through a row.
+        if (map.props.some(p => p.key === 'env_van' && p.x === cx && p.y === cy)) continue;
         plinth.fillRect(wall.x, wall.y, wall.width, wall.height);
         continue;
       }
@@ -499,7 +510,6 @@ export class WorldRenderer {
       );
       wallSurface.setTileScale(profile.wall.textureScale, profile.wall.textureScale);
       wallSurface.setDepth(10);
-      this.surfaceList.push(wallSurface);
       WorldRenderer.extrudeWall(extrusion, wall, shades);
     }
   }
@@ -576,8 +586,6 @@ export class WorldRenderer {
       sprite.setTilePosition(position.x, anchorY ? position.y : 0);
       sprite.setDepth(depth);
       this.litList.push(sprite);
-      // Still offered to the developer-only surface light spike (key K).
-      this.surfaceList.push(sprite);
     };
     if (faces.top) {
       add(faces.top, RENDERED_WALLS.depthTop, true);
@@ -719,7 +727,6 @@ export class WorldRenderer {
     } else if (treatment) {
       sprite.setTint(treatment.colour);
     }
-    this.surfaceList.push(sprite);
     if (decoration.label) {
       scene.add
         .text(decoration.x, decoration.y, decoration.label, {

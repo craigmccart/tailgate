@@ -44,6 +44,10 @@ export function decorationScale(draw: DecorationDraw, point: DecorationPoint, re
 
 /** Sprite angle in Phaser's clockwise degrees: the map's rotation plus any per-name render offset. */
 export function decorationAngle(draw: DecorationDraw, point: DecorationPoint): number {
-  if (draw.kind === 'rendered') return point.rotation + draw.angleOffsetDeg;
+  if (draw.kind === 'rendered') {
+    const offset = point.key === 'env_chair' && point.rotation === 0
+      ? ((Math.floor(point.x / 45) % 5) - 2) * 7 : 0;
+    return point.rotation + draw.angleOffsetDeg + offset;
+  }
   return point.rotation;
 }
