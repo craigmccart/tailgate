@@ -14,6 +14,7 @@ export interface MixCore {
     footsteps: CategoryBus;
     guard: CategoryBus;
     radio: CategoryBus;
+    music: CategoryBus;
     ambience: CategoryBus;
     foley: CategoryBus;
   };
@@ -52,6 +53,7 @@ export function buildMixCore(ctx: AudioContext, gameplayPaused: boolean): MixCor
       footsteps: makeBus(AUDIO.volumes.footsteps),
       guard: makeBus(AUDIO.volumes.guard),
       radio: makeBus(AUDIO.volumes.radio),
+      music: makeBus(AUDIO.volumes.music),
       ambience: makeBus(AUDIO.volumes.ambience),
       foley: makeBus(AUDIO.volumes.foley),
     },

@@ -9,10 +9,10 @@ export interface SecurityCueSignature {
 }
 
 const SIGNATURES: Record<SecurityCue, SecurityCueSignature> = {
-  'guard-curious': { frequencyHz: 330, type: 'triangle', durationMs: 180, noise: false },
-  'guard-alert': { frequencyHz: 185, type: 'sawtooth', durationMs: 310, noise: true },
+  'guard-curious': { frequencyHz: 196, type: 'sine', durationMs: 180, noise: false },
+  'guard-alert': { frequencyHz: 123, type: 'triangle', durationMs: 310, noise: true },
   'camera-ping': { frequencyHz: 880, type: 'sine', durationMs: 90, noise: false },
-  'camera-alarm': { frequencyHz: 740, type: 'square', durationMs: 360, noise: true },
+  'camera-alarm': { frequencyHz: 392, type: 'sine', durationMs: 360, noise: true },
 };
 
 export function securityCueSignature(cue: SecurityCue): SecurityCueSignature {
@@ -54,14 +54,14 @@ export function playSecurityCue(
   playToneBurst(ctx, filter, {
     type: signature.type,
     frequencyHz: signature.frequencyHz,
-    attackMs: 3,
+    attackMs: 12,
     holdMs: signature.durationMs / 3,
     releaseMs: (signature.durationMs * 2) / 3,
     peakGain: 0.3,
   });
   if (layers.some((layer) => layer.kind === 'noise')) {
     playClick(ctx, filter, noiseBuffer, {
-      cutoffHz: 12000,
+      cutoffHz: 1800,
       peakGain: 0.18,
       durationMs: signature.durationMs / 2,
     });

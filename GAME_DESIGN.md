@@ -217,6 +217,9 @@ Done when: the kiosk and pause print A. REYES; the kiosk shows NONE ISSUED on a 
 **Site arrival and clarity.** The kiosk looks onto a live reconstruction of the first office. A skippable camera survey of each selected map visits the target, the full site and the starting point before the mission clock starts. Screen effects off or reduced motion gives a still survey. On-site directions and named interactions replace the objective diamonds. Loose coins replace the original distraction bolts. A small silver landing indicator predicts contact with walls and closed doors. One noise per toss can attract nearby guards. The report records the toss, without assuming a reaction.
 Done when: direct contract starts and briefings lead through the survey, checkpoints skip it, reduced motion stays still, and a coin landing on either side of a door produces one matching sound and response.
 
+**Phase 26, after-hours sound.** Licensed recordings for rain, ventilation, equipment, footsteps, doors, radio static and loose change. Crossfade the room sound as Alex walks. Keep the synthetic fallback when a recording fails to load. A separate music channel rises with the site alert level. Master, effects, ambience, music and mute live in settings.
+Done when: a fresh session hears the rain after sign-in, the office sounds different, coins make one impact, footsteps follow movement, settings survive a reload, pause and mute silence the mix, and every new sound has a source and licence.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)

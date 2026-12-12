@@ -1,5 +1,6 @@
+import { MIX_CONTROLS, setMixVolume } from '../state/settings';
 import Phaser from 'phaser';
-import { setAudioMasterVolume, setAudioMuted } from '../audio/AudioManager';
+import { applyMixVolumes, setAudioMasterVolume, setAudioMuted } from '../audio/AudioManager';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import {
   RENDER_SCALE_STEP,
@@ -61,7 +62,7 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.add
-      .rectangle(480, 306, 560, 320, 0x151a21)
+      .rectangle(480, 304, 560, 348, 0x151a21)
       .setStrokeStyle(1, PALETTE_HEX.amber, 0.9);
 
     this.menu = new MenuController(
@@ -73,6 +74,15 @@ export class SettingsScene extends Phaser.Scene {
           getDisplay: () => `${Math.round(getSettings().masterVolume * 100)}%`,
           adjust: (d) => this.setVolume(getSettings().masterVolume + d * VOLUME_STEP),
         },
+        ...MIX_CONTROLS.map(key => ({
+          kind: 'value' as const,
+          label: key.replace('Volume', '').toUpperCase(),
+          getDisplay: () => Math.round(getSettings()[key] * 100) + '%',
+          adjust: (direction: number) => {
+            setMixVolume(key, getSettings()[key] + direction * VOLUME_STEP);
+            applyMixVolumes();
+          },
+        })),
         {
           kind: 'value',
           label: 'MUTE',
@@ -128,9 +138,9 @@ export class SettingsScene extends Phaser.Scene {
         },
         { kind: 'action', label: 'BACK', onSelect: () => this.close() },
       ],
-      // Nine rows now, so the pitch tightens again to keep the whole list
+      // Twelve rows now, so the pitch tightens again to keep the whole list
       // inside the card, with the same margin above the first row as below the last.
-      { x: 480, top: 186, rowHeight: 30, width: 420, labelSize: 17, valueSize: 16 },
+      { x: 480, top: 155, rowHeight: 27, width: 420, labelSize: 17, valueSize: 16 },
       { onBack: () => this.close() }
     );
 
