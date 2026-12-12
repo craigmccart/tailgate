@@ -3,6 +3,8 @@ import { ART } from '../config/art';
 import { RENDER } from '../config/tiles';
 import type { MovementIntent } from '../input/InputState';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
+import { bodyCircle } from '../systems/characterBody';
+import { CHARACTER_BODIES } from '../config/characters';
 
 /** Texture key for the player, a Kenney top-down operator holding the device. */
 const PLAYER_TEXTURE = 'player_hold';
@@ -30,13 +32,13 @@ export class Player {
     this.sprite.setDepth(40);
     this.sprite.setCollideWorldBounds(true);
 
-    // Centre a circular collision body inside the sprite frame.
-    const frameW = this.sprite.width;
-    const frameH = this.sprite.height;
-    const radius = Math.min(frameW, frameH) * 0.34;
-    this.sprite.setCircle(radius, frameW / 2 - radius, frameH / 2 - radius);
+    // Centre a circular collision body inside the sprite frame. The radius is
+    // a world-pixel number from config (G1), never read from the art.
+    const spec = CHARACTER_BODIES.player;
+    const body = bodyCircle(spec.bodyRadiusPx, RENDER.playerScale, this.sprite.width, this.sprite.height);
+    this.sprite.setCircle(body.radius, body.offsetX, body.offsetY);
 
-    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale);
+    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale, spec.shadow);
   }
 
   get body(): Phaser.Physics.Arcade.Body {

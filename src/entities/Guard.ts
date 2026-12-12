@@ -7,6 +7,8 @@ import { RENDER } from '../config/tiles';
 import { getSettings } from '../state/settings';
 import type { SpeedState } from '../input/InputState';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
+import { bodyCircle } from '../systems/characterBody';
+import { CHARACTER_BODIES } from '../config/characters';
 import type { NavGrid, NavPoint } from '../systems/NavGrid';
 import {
   createStepVelocity,
@@ -144,14 +146,13 @@ export class Guard {
     this.sprite.setScale(RENDER.playerScale);
     this.sprite.setDepth(41);
     this.sprite.setCollideWorldBounds(true);
-    const fw = this.sprite.width;
-    const fh = this.sprite.height;
-    const radius = Math.min(fw, fh) * 0.34;
-    this.sprite.setCircle(radius, fw / 2 - radius, fh / 2 - radius);
+    const spec = CHARACTER_BODIES.guard;
+    const body = bodyCircle(spec.bodyRadiusPx, RENDER.playerScale, this.sprite.width, this.sprite.height);
+    this.sprite.setCircle(body.radius, body.offsetX, body.offsetY);
 
     this.cone = new VisionCone(scene, walls);
     this.onStateCue = onStateCue;
-    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale);
+    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale, spec.shadow);
   }
 
   get state(): GuardState {
