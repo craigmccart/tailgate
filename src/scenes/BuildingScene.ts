@@ -181,6 +181,7 @@ export class BuildingScene extends Phaser.Scene {
   private pauseKey?: Phaser.Input.Keyboard.Key;
   /** Last frame's pad A state, so the breaker sees a fresh press not a hold. */
   private padInteractWasDown = false;
+  private blockHeldInteract = false;
   /** Last frame's pad Start state, so pause fires on a fresh press not a hold. */
   private padStartWasDown = false;
   /**
@@ -462,6 +463,12 @@ export class BuildingScene extends Phaser.Scene {
       }
     };
     const resumeOverlay = (): void => {
+      // Resuming at a console must not count as using it. Also consume
+      // Start if a controller resumed a keyboard-initiated pause.
+      const pad = readController(this);
+      this.padStartWasDown = !!pad?.buttons[9]?.pressed;
+      this.padInteractWasDown = this.blockHeldInteract = !!pad?.A;
+      this.throwController.discardQueued(pad);
       if (this.scene.isPaused('fieldOverlay')) {
         this.scene.resume('fieldOverlay');
       }
@@ -866,7 +873,7 @@ export class BuildingScene extends Phaser.Scene {
     if (this.interactKey?.isDown) {
       return true;
     }
-    return pad ? pad.A : false;
+    return !!pad?.A && !this.blockHeldInteract;
   }
 
   /**
@@ -878,6 +885,7 @@ export class BuildingScene extends Phaser.Scene {
   private isInteractJustPressed(pad: Controller | undefined): boolean {
     const keyEdge = this.interactKey ? Phaser.Input.Keyboard.JustDown(this.interactKey) : false;
     const aDown = pad ? pad.A : false;
+    if (!aDown) this.blockHeldInteract = false;
     const padEdge = aDown && !this.padInteractWasDown;
     this.padInteractWasDown = aDown;
     return keyEdge || padEdge;
