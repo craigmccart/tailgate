@@ -73,7 +73,7 @@ Clear a contract at any rating and the next one is countersigned on the consulta
 
 Guards wear their state on their heads. A thin arc over a guard fills as they start to notice you; a "?" means they heard or half saw something and are going to look, and a dashed marker shows the spot they are heading for. A "!" means you are made. While a guard can see you with the "!" up, a ring around it fills over three seconds: that is the radio call that raises the site alert, and breaking line of sight before it closes stops the call. Guards also say what they are thinking, in short lines above their heads, and look around at patrol stops rather than standing still.
 
-After detention, press A or Enter, or click, to restart. Your first checkpoint is just inside your chosen entrance, clear of the staff queue. Installing the probe sets the next checkpoint.
+After detention, press A or Enter, or click, to restart. Your first checkpoint is just inside your chosen entrance, clear of the staff queue. Installing the probe sets the next checkpoint. Guards caught outside return through a nearby entrance, or via the shutter in lockdown. Timed entrances show how long until they reopen.
 
 The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The compass direction next to the objective guides you. Each site runs two guards on separate rounds.
 
