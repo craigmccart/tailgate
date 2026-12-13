@@ -2,6 +2,11 @@
   "levels": [
     {
       "id": "building-c",
+      "restartPoints": {
+        "smokers": { "x": 210, "y": 1160, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1340, "y": 1165, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 2120, "y": 1150, "label": "INSIDE THE LOADING BAY" }
+      },
       "closingNotice": "RECEPTION PATROL. MIND THE FRONT DESK.",
       "photoNotes": { "workstation": "THE SCREEN IS UNLOCKED. IT IS ALSO PAST FIVE.", "stickynote": "PASSWORD ON PAPER. BACKUP POLICY MET." },
       "playable": true,
@@ -48,6 +53,11 @@
     },
     {
       "id": "data-centre",
+      "restartPoints": {
+        "smokers": { "x": 405, "y": 1140, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1100, "y": 1160, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 2100, "y": 1160, "label": "INSIDE THE LOADING BAY" }
+      },
       "closingNotice": "HALL B PATROL. WAIT FOR THE ENGINEER AT THE GATE.",
       "photoNotes": { "workstation": "MONITORING DESK. NOBODY MONITORING IT.", "stickynote": "PASSWORD FILED UNDER THE KEYBOARD." },
       "playable": true,
@@ -92,6 +102,11 @@
     },
     {
       "id": "warehouse",
+      "restartPoints": {
+        "smokers": { "x": 845, "y": 1120, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1100, "y": 1140, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 1780, "y": 1140, "label": "INSIDE THE LOADING BAY" }
+      },
       "closingNotice": "DISPATCH PATROL. WATCH THE SHUTTER.",
       "photoNotes": { "workstation": "DISPATCH SCREEN. STILL SIGNED IN.", "stickynote": "PASSWORD ON A NOTE. STOCK COUNT COMPLETE." },
       "playable": true,

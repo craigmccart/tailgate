@@ -54,6 +54,7 @@ export interface LevelDef {
   briefing?: LevelBriefing;
   /** First-run contextual hints; a level without them simply shows none. */
   hints?: LevelHint[];
+  restartPoints?: Record<string, { x: number; y: number; label: string }>;
   closingNotice?: string;
   photoNotes?: Record<string, string>;
 }
