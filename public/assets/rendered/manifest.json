@@ -26,15 +26,15 @@
       "file": "characters/guard_idle.png",
       "normal": "characters/guard_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle)",
       "fps_suggested": 6,
@@ -55,10 +55,10 @@
       "notes": "humanMaleA with the shirt recoloured to a dark security uniform"
     },
     {
-      "id": "guard_walk",
+      "id": "guard_run",
       "kind": "character_sheet",
-      "file": "characters/guard_walk.png",
-      "normal": "characters/guard_walk_n.png",
+      "file": "characters/guard_run.png",
+      "normal": "characters/guard_run_n.png",
       "px": [
         3072,
         192
@@ -69,8 +69,8 @@
       ],
       "frames": 16,
       "game_frame_px": 64.0,
-      "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run)",
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -86,7 +86,245 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with the shirt recoloured to a dark security uniform Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with the shirt recoloured to a dark security uniform The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "guard_walk",
+      "kind": "character_sheet",
+      "file": "characters/guard_walk.png",
+      "normal": "characters/guard_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "guard",
+      "replaces_existing": true,
+      "skin": "humanMaleA recoloured (guard)",
+      "source": {
+        "pack": "Animated Characters Retro",
+        "pack_url": "https://kenney.nl/assets/animated-characters-3",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/humanMaleA.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "humanMaleA with the shirt recoloured to a dark security uniform Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
+    },
+    {
+      "id": "player_hivis_idle",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_idle.png",
+      "normal": "characters/player_hivis_idle_n.png",
+      "px": [
+        1536,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 8,
+      "game_frame_px": 64.0,
+      "animation": "idle",
+      "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.001)",
+      "fps_suggested": 6,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/idle.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker"
+    },
+    {
+      "id": "player_hivis_run",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_run.png",
+      "normal": "characters/player_hivis_run_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003)",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "player_hivis_walk",
+      "kind": "character_sheet",
+      "file": "characters/player_hivis_walk.png",
+      "normal": "characters/player_hivis_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player_hivis",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (hivis)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "the player's survivorMaleB body with the same hi-vis vest and hard hat as the warehouse worker Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
+    },
+    {
+      "id": "player_idle",
+      "kind": "character_sheet",
+      "file": "characters/player_idle.png",
+      "normal": "characters/player_idle_n.png",
+      "px": [
+        1536,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 8,
+      "game_frame_px": 64.0,
+      "animation": "idle",
+      "source_animation": "Animations/idle.fbx (Root.001|Root|Idle)",
+      "fps_suggested": 6,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/idle.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal"
+    },
+    {
+      "id": "player_run",
+      "kind": "character_sheet",
+      "file": "characters/player_run.png",
+      "normal": "characters/player_run_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "run",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal The pack's run, kept for chase and run speeds."
+    },
+    {
+      "id": "player_walk",
+      "kind": "character_sheet",
+      "file": "characters/player_walk.png",
+      "normal": "characters/player_walk_n.png",
+      "px": [
+        3072,
+        192
+      ],
+      "frame_px": [
+        192,
+        192
+      ],
+      "frames": 16,
+      "game_frame_px": 64.0,
+      "animation": "walk",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
+      "fps_suggested": 12,
+      "loop": true,
+      "origin": "centre",
+      "facing": "+x",
+      "world_scale": 1.5,
+      "game_sprite": "player",
+      "replaces_existing": false,
+      "skin": "survivorMaleB recoloured (player)",
+      "source": {
+        "pack": "Animated Characters Survivors",
+        "pack_url": "https://kenney.nl/assets/animated-characters-2",
+        "model": "Model/characterMedium.fbx + Animations/run.fbx + Skins/survivorMaleB.png",
+        "author": "Kenney",
+        "licence": "CC0 1.0"
+      },
+      "notes": "plain clothes: survivorMaleB from the Survivors pack, so the player never shares a skin with the guard or staff; its dark red wristband is turned charcoal Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "staff_a_idle",
@@ -94,15 +332,15 @@
       "file": "characters/staff_a_idle.png",
       "normal": "characters/staff_a_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.001)",
       "fps_suggested": 6,
@@ -138,7 +376,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.001)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -154,7 +392,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "staff_b_idle",
@@ -162,15 +400,15 @@
       "file": "characters/staff_b_idle.png",
       "normal": "characters/staff_b_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.002)",
       "fps_suggested": 6,
@@ -206,7 +444,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.002)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -222,7 +460,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with a pale blue shirt so the two staff read differently Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with a pale blue shirt so the two staff read differently Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "worker_hivis_idle",
@@ -230,15 +468,15 @@
       "file": "characters/worker_hivis_idle.png",
       "normal": "characters/worker_hivis_idle_n.png",
       "px": [
-        1088,
-        136
+        1536,
+        192
       ],
       "frame_px": [
-        136,
-        136
+        192,
+        192
       ],
       "frames": 8,
-      "game_frame_px": 45.3,
+      "game_frame_px": 64.0,
       "animation": "idle",
       "source_animation": "Animations/idle.fbx (Root.001|Root|Idle.003)",
       "fps_suggested": 6,
@@ -274,7 +512,7 @@
       "frames": 16,
       "game_frame_px": 64.0,
       "animation": "walk",
-      "source_animation": "Animations/run.fbx (Root.001|Root|Run.003)",
+      "source_animation": "Animations/run.fbx (Root.001|Root|Run.004), synthesised walk: limbs keep 0.5 and spine, chest and neck keep 0.15 of each bone's rotation away from the standing pose (Animations/idle.fbx, first frame), root bounce x 0.0",
       "fps_suggested": 12,
       "loop": true,
       "origin": "centre",
@@ -290,7 +528,7 @@
         "author": "Kenney",
         "licence": "CC0 1.0"
       },
-      "notes": "humanMaleA with a hi-vis vest painted onto the skin Walk uses the pack's run cycle: no walk exists in any Kenney animated pack."
+      "notes": "humanMaleA with a hi-vis vest painted onto the skin Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
     },
     {
       "id": "floor_carpet",
@@ -564,7 +802,8 @@
       "game_prop": "prop_shelf_office",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -632,7 +871,8 @@
       "replaces_existing": false,
       "sites": [
         "building-c",
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -839,7 +1079,8 @@
       "game_prop": "env_chair_plain",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -907,7 +1148,8 @@
       "game_prop": "env_coat_rack",
       "replaces_existing": false,
       "sites": [
-        "building-c"
+        "building-c",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1285,7 +1527,8 @@
       "game_prop": "prop_crate_long",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "building-c"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -1318,7 +1561,8 @@
       "game_prop": "prop_crate_small",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -1454,7 +1698,8 @@
       "replaces_existing": true,
       "sites": [
         "building-c",
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1464,6 +1709,41 @@
         "licence": "CC0 1.0"
       },
       "notes": "plain table, used as the small desk"
+    },
+    {
+      "id": "dock_buffer",
+      "kind": "prop",
+      "file": "props/dock_buffer.png",
+      "normal": "props/dock_buffer_n.png",
+      "px": [
+        55,
+        36
+      ],
+      "game_px": [
+        18.3,
+        12.0
+      ],
+      "metres": [
+        0.45,
+        0.25
+      ],
+      "height_m": 0.5,
+      "origin": "centre",
+      "game_prop": "env_dock_buffer",
+      "replaces_existing": true,
+      "sites": [
+        "building-c",
+        "warehouse"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "dock_buffer modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "black rubber block on a steel back plate, plate to the north; no stripes",
+      "original_work": true
     },
     {
       "id": "dock_leveller",
@@ -1762,7 +2042,8 @@
       "replaces_existing": false,
       "sites": [
         "data-centre",
-        "warehouse"
+        "warehouse",
+        "building-c"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -1845,6 +2126,42 @@
       "original_work": true
     },
     {
+      "id": "pallet",
+      "kind": "prop",
+      "file": "props/pallet.png",
+      "normal": "props/pallet_n.png",
+      "px": [
+        128,
+        89
+      ],
+      "game_px": [
+        42.7,
+        29.7
+      ],
+      "metres": [
+        1.205,
+        0.803
+      ],
+      "height_m": 0.144,
+      "origin": "centre",
+      "game_prop": "env_pallet_alt",
+      "replaces_existing": true,
+      "sites": [
+        "building-c",
+        "data-centre",
+        "warehouse"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "pallet modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "worn timber EUR pallet, 1.2 by 0.8 m, deck boards running east to west",
+      "original_work": true
+    },
+    {
       "id": "plant",
       "kind": "prop",
       "file": "props/plant.png",
@@ -1867,7 +2184,8 @@
       "replaces_existing": false,
       "sites": [
         "building-c",
-        "data-centre"
+        "data-centre",
+        "warehouse"
       ],
       "source": {
         "pack": "Furniture Kit",
@@ -1911,6 +2229,40 @@
         "licence": "CC0 1.0"
       },
       "notes": ""
+    },
+    {
+      "id": "rack_endcap",
+      "kind": "prop",
+      "file": "props/rack_endcap.png",
+      "normal": "props/rack_endcap_n.png",
+      "px": [
+        24,
+        110
+      ],
+      "game_px": [
+        8.0,
+        36.7
+      ],
+      "metres": [
+        0.12,
+        1.02
+      ],
+      "height_m": 2.06,
+      "origin": "centre",
+      "game_prop": "env_rack_endcap",
+      "replaces_existing": true,
+      "sites": [
+        "data-centre"
+      ],
+      "source": {
+        "pack": "Tailgate (original, built from primitives by tools/render)",
+        "pack_url": "https://github.com/craigmccart/tailgate",
+        "model": "rack_endcap modelled from primitives in tools/render/tailgate_render/primitives.py",
+        "author": "CJM Labs",
+        "licence": "CC0 1.0"
+      },
+      "notes": "steel end panel matching server_rack, pale blank label plate near the top front",
+      "original_work": true
     },
     {
       "id": "reception_desk",
@@ -2079,7 +2431,8 @@
       "replaces_existing": true,
       "sites": [
         "warehouse",
-        "building-c"
+        "building-c",
+        "data-centre"
       ],
       "source": {
         "pack": "Mini Market",
@@ -2420,7 +2773,8 @@
       "game_prop": "env_warning_sign",
       "replaces_existing": false,
       "sites": [
-        "warehouse"
+        "warehouse",
+        "data-centre"
       ],
       "source": {
         "pack": "Factory Kit",
@@ -2480,6 +2834,7 @@
       "seamless": "x",
       "material": "glass_partition",
       "game_wall_material": "glass_partition",
+      "frosted_opaque": true,
       "source": {
         "pack": "Tailgate (original, built from primitives by tools/render)",
         "pack_url": "https://github.com/craigmccart/tailgate",
@@ -2596,6 +2951,7 @@
       "seamless": true,
       "material": "glass_partition",
       "game_wall_material": "glass_partition",
+      "frosted_opaque": true,
       "source": {
         "pack": "Tailgate (original, built from primitives by tools/render)",
         "pack_url": "https://github.com/craigmccart/tailgate",
@@ -2603,7 +2959,7 @@
         "author": "CJM Labs",
         "licence": "CC0 1.0"
       },
-      "notes": ""
+      "notes": "frosted and fully opaque because every wall blocks sight; frosted_opaque is the by-eye verdict, and the game uses glass only when it is true"
     },
     {
       "id": "wall_office_plaster_top",

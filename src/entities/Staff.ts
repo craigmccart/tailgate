@@ -1,6 +1,8 @@
+import { openTimeLeft, shiftStop, type Shift } from '../systems/shift';
 import Phaser from 'phaser';
-import { RENDER } from '../config/tiles';
 import { CharacterAnimator } from '../systems/CharacterAnimator';
+import { characterBodyFor, staffBodyRadiusPx } from '../systems/characterBody';
+import { createCharacterSprite } from './characterSprite';
 
 /** Staff walking pace, pixels per second. Unhurried, they are just working. */
 const STAFF_SPEED = 85;
@@ -18,11 +20,13 @@ export interface StaffNode {
 /** A staff member definition from public/data/staff.json. */
 export interface StaffDef {
   id: string;
-  /** Texture key (staff_a / staff_b). */
+  /** Game sprite name (staff_a / staff_b / staff_hivis): picks the rendered sheets or legacy texture. */
   sprite: string;
   /** Door ids this person can badge through. */
   badges: string[];
   route: StaffNode[];
+  /** Two stops, inside and outside, with the outside pause reserved for returning. */
+  shift?: Shift;
 }
 
 /**
@@ -36,6 +40,8 @@ export class Staff {
   readonly id: string;
   private readonly badges: string[];
   private readonly route: StaffNode[];
+  private readonly shift?: Shift;
+  private readonly item?: Phaser.GameObjects.Graphics;
   private routeIndex = 0;
   private resumeAt = 0;
   private facing = 0;
@@ -45,21 +51,36 @@ export class Staff {
     this.id = def.id;
     this.badges = def.badges;
     this.route = def.route;
+    this.shift = def.shift;
+    if (this.shift) {
+      this.item = scene.add.graphics().setDepth(40).setVisible(false);
+      if (this.shift === 'shutter') {
+        this.item.fillStyle(0x69472f).fillRect(-8, -11, 17, 23)
+          .fillStyle(0xb58b5d).fillRect(-8, -11, 15, 21)
+          .fillStyle(0xd6b98a).fillRect(-2, -11, 3, 21)
+          .fillStyle(0xeeeae3).fillRect(2, 1, 4, 7);
+      } else {
+        this.item.fillStyle(0x131d29).fillRoundedRect(-5, -3, 10, 6, 1)
+          .fillStyle(0xb7dbed).fillRect(-4, -2, 7, 4);
+      }
+    }
 
     const start = def.route[0] ?? { x: 0, y: 0, pauseMs: 0 };
-    this.sprite = scene.physics.add.sprite(start.x, start.y, def.sprite);
-    this.sprite.setScale(RENDER.playerScale);
+    const made = createCharacterSprite(scene, start.x, start.y, def.sprite, staffBodyRadiusPx(def));
+    this.sprite = made.sprite;
     this.sprite.setDepth(39); // under the player and guard
     this.sprite.setCollideWorldBounds(true);
     // Staff are physical people, but the player must not shove their authored
     // patrol route out of alignment when they meet in a doorway or corridor.
     this.sprite.setPushable(false);
-    const fw = this.sprite.width;
-    const fh = this.sprite.height;
-    const radius = Math.min(fw, fh) * 0.34;
-    this.sprite.setCircle(radius, fw / 2 - radius, fh / 2 - radius);
 
-    this.animator = new CharacterAnimator(scene, this.sprite, RENDER.playerScale);
+    this.animator = new CharacterAnimator(
+      scene,
+      this.sprite,
+      made.baseScale,
+      characterBodyFor(def.sprite).shadow,
+      made.sheets
+    );
   }
 
   get x(): number {
@@ -73,7 +94,12 @@ export class Staff {
     return this.badges.includes(doorId);
   }
 
-  update(now: number, dtMs: number): void {
+  update(now: number, dtMs: number, lockdown = false): void {
+    if (this.shift) {
+      const remaining = openTimeLeft(this.shift, now, lockdown);
+      const [inside, outside] = this.route;
+      this.routeIndex = shiftStop(remaining, outside.pauseMs, this.y > (inside.y + outside.y) / 2);
+    }
     this.patrol(now);
     // Same shared walk and shadow as the player and guard, so nobody glides.
     const velocity = this.body.velocity.length();
@@ -81,8 +107,15 @@ export class Staff {
       dtMs,
       velocity > 1,
       CharacterAnimator.stepRateForSpeed(velocity),
-      this.facing
+      this.facing,
+      false
     );
+    if (this.item) {
+      const carrying = this.shift === 'shutter' ? this.routeIndex === 0 && velocity > 1 : this.routeIndex === 1 && velocity < 1;
+      const angle = this.sprite.rotation;
+      this.item.setVisible(carrying).setRotation(angle)
+        .setPosition(this.x + 16 * Math.cos(angle), this.y + 16 * Math.sin(angle));
+    }
   }
 
   private patrol(now: number): void {
@@ -96,6 +129,7 @@ export class Staff {
     const dist = Math.hypot(dx, dy);
     if (dist <= ARRIVE_EPS) {
       this.body.setVelocity(0, 0);
+      if (this.shift) return;
       this.resumeAt = now + node.pauseMs;
       this.routeIndex = (this.routeIndex + 1) % this.route.length;
       return;

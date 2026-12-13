@@ -11,7 +11,7 @@
     },
     {
       "id": "picker1",
-      "sprite": "staff_b",
+      "sprite": "staff_hivis",
       "badges": ["reception"],
       "route": [
         { "x": 1000, "y": 900, "pauseMs": 400 },
@@ -25,7 +25,7 @@
     },
     {
       "id": "picker2",
-      "sprite": "staff_a",
+      "sprite": "staff_hivis",
       "badges": ["reception", "cage"],
       "route": [
         { "x": 900, "y": 900, "pauseMs": 500 },
@@ -66,6 +66,42 @@
         { "x": 1000, "y": 900, "pauseMs": 100 },
         { "x": 1200, "y": 900, "pauseMs": 100 },
         { "x": 1200, "y": 1090, "pauseMs": 100 }
+      ]
+    },
+    {
+      "id": "late-shift",
+      "sprite": "staff_b",
+      "badges": [],
+      "shift": "smokers",
+      "route": [
+        {
+          "x": 739,
+          "y": 1183,
+          "pauseMs": 0
+        },
+        {
+          "x": 739,
+          "y": 1337,
+          "pauseMs": 2900
+        }
+      ]
+    },
+    {
+      "id": "courier",
+      "sprite": "staff_hivis",
+      "badges": [],
+      "shift": "shutter",
+      "route": [
+        {
+          "x": 1900,
+          "y": 1168,
+          "pauseMs": 0
+        },
+        {
+          "x": 1900,
+          "y": 1352,
+          "pauseMs": 2900
+        }
       ]
     }
   ]

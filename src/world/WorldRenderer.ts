@@ -1,3 +1,4 @@
+import { dressWorkplaces } from './workplace';
 import Phaser from 'phaser';
 import {
   CONTACT_SHADOW,
@@ -16,8 +17,32 @@ import {
 import { FONTS, PALETTE } from '../config/palette';
 import { getVenueVisualProfile, type VenueVisualProfile } from '../config/venueVisualProfiles';
 import { FALLBACK_TINT, GRID_TINT, ZONE_TINT_ALPHA, ZONE_TINTS } from '../config/zones';
+import {
+  RENDERED_FLOOR_FALLBACK,
+  RENDERED_ROUTE_FLOORS,
+  RENDERED_WALLS,
+  type RenderedFloorId,
+} from '../config/renderedWorld';
+import type { Rect } from '../systems/occlusion';
 import type { BuildingMap, WallRect } from './BuildingMap';
-import { selectKnownDecorations, type DecorationPoint } from './mapPresentation';
+import { renderedAssetById, renderedTextureKey, type RenderedManifest } from './renderedAssets';
+import { getRenderedManifest } from './renderedLoader';
+import { renderedFloorFor, worldTilePosition } from './tiling';
+import {
+  wallFaceRects,
+  wallSideSegments,
+  wallTopMaterial,
+  type WallContext,
+} from './wallFaces';
+import type { DecorationPoint } from './mapPresentation';
+import { legacyFlatMarking, type Marking } from './markings';
+import { MarkingsRenderer } from './MarkingsRenderer';
+import {
+  decorationAngle,
+  decorationScale,
+  resolveDecoration,
+  type DecorationDraw,
+} from './decorationSource';
 import {
   darkenColour,
   floorMaterialKey,
@@ -42,6 +67,21 @@ interface WallShades {
   southFace: number;
 }
 
+/** One rendered wall face: its texture, frame size and world rectangle. */
+interface RenderedWallFace {
+  key: string;
+  rect: Rect;
+  frameWidth: number;
+  frameHeight: number;
+}
+
+/** A wall's rendered top face (null when the side strip takes it all) and side segments. */
+interface RenderedWallFaces {
+  top: RenderedWallFace | null;
+  sides: RenderedWallFace[];
+  scale: number;
+}
+
 /**
  * Draws each venue from credited tiles: circulation routes and zones use tiled
  * materials, walls use the venue profile, and furniture comes from map data.
@@ -55,14 +95,39 @@ interface WallShades {
  * 25 so darkness still swallows it exactly as before.
  *
  * Depth order: route -5, route grain -4.5, floor 0, floor grain 0.5, wash 1,
- * light pools 2, route cues 3, decals 4, wall drop shadow 9, wall contact
+ * light pools 2, route cues 3, floor markings 3.5, decals 4, wall drop shadow 9, wall contact
  * shadow 9.5, wall surface 10, wall extrusion 11, prop contact shadow 13.5,
- * prop silhouette 14, props 15, grid 20. The player (depth 40) stays above the
+ * prop silhouette 14, props 15, grid 20. Phase 24 rendered walls: plinth under
+ * a "none" wall 10, top face 10, south side strip 10.1, doors stay at 11,
+ * trim markings (door frames, wall signs) 11.5. The player (depth 40) stays above the
  * world.
  */
 export class WorldRenderer {
+  private readonly chairs: {
+    x: number; y: number; offset: number; speed: number;
+    parts: { image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite; start: number }[];
+  }[] = [];
+
+  /** A light nudge on the castors, with no force applied to the player. */
+  brushChairs(x: number, y: number, dtMs: number, enabled: boolean): void {
+    const dt = Math.min(0.05, dtMs / 1000);
+    for (const chair of this.chairs) {
+      const dx = chair.x - x;
+      const distance = Math.hypot(dx, chair.y - y);
+      if (distance > 30 && chair.offset === 0) continue;
+      const target = Math.sign(dx) * Math.max(0, 30 - distance) * 0.28;
+      chair.speed += (target - chair.offset) * 125 * dt;
+      chair.speed *= Math.exp(-12 * dt);
+      chair.offset += chair.speed * dt;
+      if (!enabled || (target === 0 && Math.abs(chair.offset) + Math.abs(chair.speed) < 0.05)) {
+        chair.offset = chair.speed = 0;
+      }
+      for (const part of chair.parts) part.image.x = part.start + chair.offset;
+    }
+  }
+
   private readonly grid: Phaser.GameObjects.Graphics;
-  private readonly surfaceList: Phaser.GameObjects.GameObject[] = [];
+  private readonly litList: Phaser.GameObjects.GameObject[] = [];
 
   constructor(scene: Phaser.Scene, map: BuildingMap, levelId: string) {
     const profile = getVenueVisualProfile(levelId);
@@ -71,18 +136,52 @@ export class WorldRenderer {
     this.drawFloors(scene, map);
     this.drawLightPools(scene, map, profile);
     this.drawCirculationCues(scene, map, profile);
+    new MarkingsRenderer(scene, WorldRenderer.collectMarkings(map));
     this.drawDecals(scene, map);
     this.drawWalls(scene, map, profile);
     this.drawProps(scene, map, profile);
+    dressWorkplaces(scene, map.props);
     this.grid = this.drawGrid(scene, map);
   }
 
+
   /**
-   * The floor, wall and prop sprites, for the developer-only surface light
-   * (Light2D). Graphics objects are left out because they cannot take it.
+   * Phase 24: the rendered objects Light2D may light (P24-14): wall faces and
+   * rendered props (not decals, not shadows). Never floors or markings.
    */
-  get surfaceObjects(): readonly Phaser.GameObjects.GameObject[] {
-    return this.surfaceList;
+  get litObjects(): readonly Phaser.GameObjects.GameObject[] {
+    return this.litList;
+  }
+
+  /**
+   * Phase 24: the map's own markings plus the legacy flat sprites (signs, kerbs,
+   * drains, vents, cable channels) converted to code-drawn markings (P24-7).
+   */
+  private static collectMarkings(map: BuildingMap): Marking[] {
+    const converted = [
+      ...map.props.map((prop) => legacyFlatMarking(prop, 'props')),
+      ...map.decals.map((decal) => legacyFlatMarking(decal, 'decals')),
+    ].filter((marking): marking is Marking => marking !== null);
+    // A numbered bank of bays supersedes the original sparse parking labels.
+    const banks = map.markings.filter(m => m.kind === 'parking_bay' && m.bays);
+    const numbered = banks.filter(bank => map.markings.some(m =>
+      m.kind === 'bay_number' && inside(bank, m)));
+    function inside(bank: Marking, label: Marking): boolean {
+      const x = label.x + label.width / 2;
+      const y = label.y + label.height / 2;
+      return x >= bank.x && x <= bank.x + bank.width && y >= bank.y && y <= bank.y + bank.height;
+    }
+    const markings = [...map.markings, ...converted].filter(m =>
+      m.kind !== 'bay_number' || !numbered.some(bank => inside(bank, m)));
+    for (const bank of numbered) {
+      const count = bank.bays ?? 1;
+      const width = bank.width / count;
+      for (let i = 0; i < count; i++) {
+        markings.push({ kind: 'bay_number', x: bank.x + i * width, y: bank.y + 16,
+          width, height: 16, text: 'V-' + String(i + 1).padStart(2, '0') });
+      }
+    }
+    return markings;
   }
 
   /** Show or hide the reference grid. Returns the new visibility. */
@@ -128,7 +227,7 @@ export class WorldRenderer {
       if (strip) {
         paintWallContactGradient(strip.getContext(), textureWidthPx, textureHeightPx);
         strip.refresh();
-        // Pixel textures are nearest-filtered globally. Both contact shadows are
+        // Both contact shadows are
         // the exception: a stepped ramp would read as banding, not occlusion.
         strip.setFilter(Phaser.Textures.FilterMode.LINEAR);
       }
@@ -168,7 +267,6 @@ export class WorldRenderer {
     overlay.setTilePosition(Phaser.Math.Wrap(x, 0, size), Phaser.Math.Wrap(y, 0, size));
     overlay.setAlpha(MATERIAL_RENDER.strength);
     overlay.setDepth(depth);
-    this.surfaceList.push(overlay);
   }
 
   private drawRouteSurface(
@@ -176,18 +274,27 @@ export class WorldRenderer {
     map: BuildingMap,
     profile: VenueVisualProfile
   ): void {
+    const rendered = WorldRenderer.renderedFloorTexture(
+      scene,
+      RENDERED_ROUTE_FLOORS[profile.id] ?? RENDERED_FLOOR_FALLBACK
+    );
     const route = scene.add.tileSprite(
       map.widthInPixels / 2,
       map.heightInPixels / 2,
       map.widthInPixels,
       map.heightInPixels,
-      profile.routeSurface.textureKey
+      rendered?.key ?? profile.routeSurface.textureKey
     );
-    route.setTileScale(profile.routeSurface.textureScale, profile.routeSurface.textureScale);
+    if (rendered) {
+      // Phase 24: the rendered floor, tiled in world space. Not on the lit
+      // list: Light2D never lights floors (P24-14).
+      WorldRenderer.anchorRenderedTiles(route, rendered, 0, 0);
+    } else {
+      route.setTileScale(profile.routeSurface.textureScale, profile.routeSurface.textureScale);
+    }
     route.setTint(profile.routeSurface.colour);
     route.setAlpha(profile.routeSurface.alpha);
     route.setDepth(-5);
-    this.surfaceList.push(route);
 
     // The circulation surface gets a material too, so the corridors between the
     // named zones are not the one flat area left in the building.
@@ -200,6 +307,50 @@ export class WorldRenderer {
       map.heightInPixels,
       MATERIAL_RENDER.routeDepth
     );
+  }
+
+  /**
+   * The loaded rendered floor texture for a floor id, with its frame size and
+   * tile scale, or undefined when the manifest or the texture is missing (the
+   * caller then draws the legacy floor unchanged).
+   */
+  private static renderedFloorTexture(
+    scene: Phaser.Scene,
+    floorId: RenderedFloorId
+  ): { key: string; scale: number; frameWidth: number; frameHeight: number } | undefined {
+    const manifest = getRenderedManifest(scene);
+    if (!manifest || !renderedAssetById(manifest, floorId)) {
+      return undefined;
+    }
+    const key = renderedTextureKey(floorId);
+    if (!scene.textures.exists(key)) {
+      return undefined;
+    }
+    const frame = scene.textures.getFrame(key);
+    return {
+      key,
+      scale: 1 / manifest.renderPxPerGamePx,
+      frameWidth: frame.width,
+      frameHeight: frame.height,
+    };
+  }
+
+  /** Scales a rendered floor to game size and anchors its tiles to world space. */
+  private static anchorRenderedTiles(
+    sprite: Phaser.GameObjects.TileSprite,
+    rendered: { scale: number; frameWidth: number; frameHeight: number },
+    left: number,
+    top: number
+  ): void {
+    sprite.setTileScale(rendered.scale, rendered.scale);
+    const position = worldTilePosition(
+      left,
+      top,
+      rendered.scale,
+      rendered.frameWidth,
+      rendered.frameHeight
+    );
+    sprite.setTilePosition(position.x, position.y);
   }
 
   private drawCirculationCues(
@@ -231,14 +382,23 @@ export class WorldRenderer {
 
   private drawFloors(scene: Phaser.Scene, map: BuildingMap): void {
     for (const zone of map.zones) {
-      const texture = FLOOR_TEXTURES[zone.name] ?? FLOOR_FALLBACK;
       const cx = zone.x + zone.width / 2;
       const cy = zone.y + zone.height / 2;
 
-      const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, texture);
-      floor.setTileScale(RENDER.tileScale, RENDER.tileScale);
-      floor.setDepth(0);
-      this.surfaceList.push(floor);
+      const rendered = WorldRenderer.renderedFloorTexture(scene, renderedFloorFor(zone.name));
+      if (rendered) {
+        // Phase 24: the rendered floor, untinted and tiled in world space so
+        // neighbouring zones meet without a seam. Not on the lit list: Light2D
+        // never lights floors (P24-14).
+        const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, rendered.key);
+        WorldRenderer.anchorRenderedTiles(floor, rendered, zone.x, zone.y);
+        floor.setDepth(0);
+      } else {
+        const texture = FLOOR_TEXTURES[zone.name] ?? FLOOR_FALLBACK;
+        const floor = scene.add.tileSprite(cx, cy, zone.width, zone.height, texture);
+        floor.setTileScale(RENDER.tileScale, RENDER.tileScale);
+        floor.setDepth(0);
+      }
 
       // The room's material, under the colour wash below so the venue grading
       // still does the room-telling and this only adds surface.
@@ -284,14 +444,34 @@ export class WorldRenderer {
   }
 
   private drawDecals(scene: Phaser.Scene, map: BuildingMap): void {
-    const decals = selectKnownDecorations(
-      map.decals,
-      (key) => scene.textures.exists(key),
-      'decal'
-    );
-    for (const decal of decals) {
-      this.addDecorationSprite(scene, decal, 4);
+    const manifest = getRenderedManifest(scene);
+    for (const decal of map.decals) {
+      const draw = this.resolveOrWarn(scene, manifest, decal, 'decal');
+      // Markings are drawn by MarkingsRenderer, with their text, so no sprite or label here.
+      if (draw.kind === 'missing' || draw.kind === 'marking') continue;
+      this.addDecorationSprite(scene, decal, draw, manifest, 4);
     }
+  }
+
+  /**
+   * Phase 24: the rendered texture for a map prop or decal, else its legacy
+   * texture, else nothing with the same warning as before, so Phaser never
+   * draws its missing-texture box.
+   */
+  private resolveOrWarn(
+    scene: Phaser.Scene,
+    manifest: RenderedManifest | undefined,
+    decoration: DecorationPoint,
+    label: string
+  ): DecorationDraw {
+    const draw = resolveDecoration(decoration.key, {
+      manifest,
+      hasTexture: (key) => scene.textures.exists(key),
+    });
+    if (draw.kind === 'missing') {
+      console.warn(`Unknown ${label} texture "${decoration.key}" at ${decoration.x},${decoration.y}`);
+    }
+    return draw;
   }
 
   private drawWalls(scene: Phaser.Scene, map: BuildingMap, profile: VenueVisualProfile): void {
@@ -308,9 +488,31 @@ export class WorldRenderer {
       southFace: darkenColour(profile.wall.edge.colour, WALL_EXTRUSION.southBandDarken),
     };
 
+    const manifest = getRenderedManifest(scene);
+    const ctx: WallContext = {
+      levelId: profile.id,
+      zones: map.zones,
+      mapWidthPx: map.widthInPixels,
+      mapHeightPx: map.heightInPixels,
+      glassUsable:
+        manifest !== undefined &&
+        renderedAssetById(manifest, 'wall_glass_partition_top')?.frosted_opaque === true,
+    };
+    const plinth = scene.add.graphics().setDepth(RENDERED_WALLS.plinth.depth);
+    plinth.fillStyle(RENDERED_WALLS.plinth.colour, RENDERED_WALLS.plinth.alpha);
+
     for (const wall of map.walls) {
       const cx = wall.x + wall.width / 2;
       const cy = wall.y + wall.height / 2;
+      if (manifest && wall.material === 'none') {
+        // Phase 24: racking or shelf rows already have props along them, so the
+        // wall draws no face, only a dark plinth under the props (15) that
+        // fills the gaps between racks so no floor shows through a row.
+        if (map.props.some(p => p.key === 'env_van' && p.x === cx && p.y === cy)) continue;
+        plinth.fillRect(wall.x, wall.y, wall.width, wall.height);
+        continue;
+      }
+      const rendered = manifest ? WorldRenderer.renderedWallFaces(scene, wall, ctx, manifest) : undefined;
       shadows.fillRect(
         wall.x + profile.wall.shadow.offsetX,
         wall.y + profile.wall.shadow.offsetY,
@@ -318,6 +520,10 @@ export class WorldRenderer {
         wall.height
       );
       this.addWallContactShadow(scene, wall, profile);
+      if (rendered) {
+        this.drawRenderedWall(scene, rendered);
+        continue;
+      }
       const wallSurface = scene.add.tileSprite(
         cx,
         cy,
@@ -327,8 +533,88 @@ export class WorldRenderer {
       );
       wallSurface.setTileScale(profile.wall.textureScale, profile.wall.textureScale);
       wallSurface.setDepth(10);
-      this.surfaceList.push(wallSurface);
       WorldRenderer.extrudeWall(extrusion, wall, shades);
+    }
+  }
+
+  /**
+   * Phase 24: the rendered faces for one wall, or undefined when any texture it
+   * needs is not loaded (the caller then draws the legacy wall unchanged).
+   */
+  private static renderedWallFaces(
+    scene: Phaser.Scene,
+    wall: WallRect,
+    ctx: WallContext,
+    manifest: RenderedManifest
+  ): RenderedWallFaces | undefined {
+    const topMaterial = wallTopMaterial(wall, ctx);
+    if (!topMaterial) {
+      return undefined;
+    }
+    const faces = wallFaceRects(wall, RENDERED_WALLS.sideHeightPx, RENDERED_WALLS.maxSideFraction);
+    const top = faces.top
+      ? WorldRenderer.renderedWallTexture(scene, `wall_${topMaterial}_top`, faces.top)
+      : null;
+    if (top === undefined) {
+      return undefined;
+    }
+    const sides: RenderedWallFace[] = [];
+    for (const segment of wallSideSegments(wall, ctx)) {
+      const side = WorldRenderer.renderedWallTexture(scene, `wall_${segment.material}_side`, {
+        x: segment.x,
+        y: faces.side.y,
+        width: segment.width,
+        height: faces.side.height,
+      });
+      if (!side) {
+        return undefined;
+      }
+      sides.push(side);
+    }
+    return { top, sides, scale: 1 / manifest.renderPxPerGamePx };
+  }
+
+  private static renderedWallTexture(
+    scene: Phaser.Scene,
+    id: string,
+    rect: Rect
+  ): RenderedWallFace | undefined {
+    const key = renderedTextureKey(id);
+    if (!scene.textures.exists(key)) {
+      return undefined;
+    }
+    const frame = scene.textures.getFrame(key);
+    return { key, rect, frameWidth: frame.width, frameHeight: frame.height };
+  }
+
+  /**
+   * Draws a rendered wall: the top face tiled in world space, and each south
+   * side segment with its tiles world-anchored along x and starting at the top
+   * of the strip. No extrusion: the render already has its depth. The faces go
+   * on the lit list for Light2D (P24-14).
+   */
+  private drawRenderedWall(scene: Phaser.Scene, faces: RenderedWallFaces): void {
+    const { scale } = faces;
+    const add = (face: RenderedWallFace, depth: number, anchorY: boolean): void => {
+      const { rect } = face;
+      const sprite = scene.add.tileSprite(
+        rect.x + rect.width / 2,
+        rect.y + rect.height / 2,
+        rect.width,
+        rect.height,
+        face.key
+      );
+      sprite.setTileScale(scale, scale);
+      const position = worldTilePosition(rect.x, rect.y, scale, face.frameWidth, face.frameHeight);
+      sprite.setTilePosition(position.x, anchorY ? position.y : 0);
+      sprite.setDepth(depth);
+      this.litList.push(sprite);
+    };
+    if (faces.top) {
+      add(faces.top, RENDERED_WALLS.depthTop, true);
+    }
+    for (const side of faces.sides) {
+      add(side, RENDERED_WALLS.depthSide, false);
     }
   }
 
@@ -381,25 +667,35 @@ export class WorldRenderer {
   }
 
   private drawProps(scene: Phaser.Scene, map: BuildingMap, profile: VenueVisualProfile): void {
-    const props = selectKnownDecorations(
-      map.props,
-      (key) => scene.textures.exists(key),
-      'prop'
-    );
-    for (const prop of props) {
-      scene.add
+    const manifest = getRenderedManifest(scene);
+    for (const prop of map.props) {
+      const draw = this.resolveOrWarn(scene, manifest, prop, 'prop');
+      if (draw.kind === 'missing' || draw.kind === 'marking') continue;
+      // The silhouette drop shadow follows whichever sprite draws (P24-16):
+      // same texture, scale and angle, offset by the venue profile.
+      const shadow = scene.add
         .sprite(
           prop.x + profile.propShadow.offsetX,
           prop.y + profile.propShadow.offsetY,
-          prop.key
+          draw.key
         )
-        .setScale(RENDER.propScale * prop.scale)
-        .setAngle(prop.rotation)
+        .setScale(decorationScale(draw, prop, manifest?.renderPxPerGamePx ?? 1))
+        .setAngle(decorationAngle(draw, prop))
         .setTint(profile.propShadow.colour)
         .setAlpha(profile.propShadow.alpha * prop.alpha)
         .setDepth(14);
-      const sprite = this.addDecorationSprite(scene, prop, 15);
-      this.addPropContactShadow(scene, prop, sprite, profile);
+      const sprite = this.addDecorationSprite(scene, prop, draw, manifest, 15);
+      if (draw.kind === 'rendered') {
+        this.litList.push(sprite);
+      }
+      const contact = this.addPropContactShadow(scene, prop, sprite, profile);
+      if (prop.key === 'env_chair') {
+        const images = contact ? [sprite, shadow, contact] : [sprite, shadow];
+        this.chairs.push({
+          x: prop.x, y: prop.y, offset: 0, speed: 0,
+          parts: images.map(image => ({ image, start: image.x })),
+        });
+      }
     }
   }
 
@@ -416,7 +712,7 @@ export class WorldRenderer {
     prop: DecorationPoint,
     sprite: Phaser.GameObjects.Sprite,
     profile: VenueVisualProfile
-  ): void {
+  ): Phaser.GameObjects.Image | undefined {
     if (!scene.textures.exists(PROP_CONTACT_TEXTURE_KEY)) {
       return;
     }
@@ -424,14 +720,14 @@ export class WorldRenderer {
       sprite.displayWidth,
       sprite.displayHeight
     );
-    scene.add
+    return scene.add
       .image(
         prop.x,
         prop.y + sprite.displayHeight * CONTACT_SHADOW.prop.offsetFactor,
         PROP_CONTACT_TEXTURE_KEY
       )
       .setDisplaySize(width, height)
-      .setAngle(prop.rotation)
+      .setAngle(sprite.angle)
       .setTint(profile.propShadow.colour)
       .setAlpha(CONTACT_SHADOW.prop.alpha * prop.alpha)
       .setDepth(CONTACT_SHADOW.prop.depth);
@@ -440,13 +736,20 @@ export class WorldRenderer {
   private addDecorationSprite(
     scene: Phaser.Scene,
     decoration: DecorationPoint,
+    draw: Extract<DecorationDraw, { kind: 'rendered' | 'legacy' }>,
+    manifest: RenderedManifest | undefined,
     depth: number
   ): Phaser.GameObjects.Sprite {
-    const treatment = DECORATION_TREATMENTS[decoration.key];
+    // Treatments were tuned for the legacy 16 px art, so they apply to it only.
+    // Legacy art keeps hard pixel edges; rendered art filters linearly.
+    const treatment = draw.kind === 'legacy' ? DECORATION_TREATMENTS[draw.key] : undefined;
+    if (draw.kind === 'legacy') {
+      scene.textures.get(draw.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
     const sprite = scene.add
-      .sprite(decoration.x, decoration.y, decoration.key)
-      .setScale(RENDER.propScale * decoration.scale)
-      .setAngle(decoration.rotation)
+      .sprite(decoration.x, decoration.y, draw.key)
+      .setScale(decorationScale(draw, decoration, manifest?.renderPxPerGamePx ?? 1))
+      .setAngle(decorationAngle(draw, decoration))
       .setAlpha(decoration.alpha * (treatment?.alpha ?? 1))
       .setDepth(depth);
     if (treatment?.tintMode === 'fill') {
@@ -454,7 +757,6 @@ export class WorldRenderer {
     } else if (treatment) {
       sprite.setTint(treatment.colour);
     }
-    this.surfaceList.push(sprite);
     if (decoration.label) {
       scene.add
         .text(decoration.x, decoration.y, decoration.label, {

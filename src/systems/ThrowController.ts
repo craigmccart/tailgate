@@ -2,24 +2,25 @@ import Phaser from 'phaser';
 import { INPUT } from '../config/input';
 import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
-import { Bolt } from '../entities/Bolt';
+import { Coin } from '../entities/Coin';
+import { coinLanding } from './coin';
+import type { Rect } from './occlusion';
 import { recordBoltThrown } from '../state/runStats';
 import { AimDisplayState } from './AimDisplayState';
-import { aimArcDots, reticleRadius } from './aimArc';
 import { pointerAimPoint, stickAimPoint, type AimPoint } from './aimPoint';
 
 /**
- * Handles the distraction throw: aiming, the throw trigger, the live bolts and
+ * Handles the distraction throw: aiming, the throw trigger, the live coins and
  * the aim reticle. Aim is by mouse (keyboard players) or the right stick
  * (gamepad); throw is left-click or the right trigger. Kept out of the scene so
- * the scene just calls update() and reads how many bolts are left.
+ * the scene just calls update() and reads how many coins are left.
  *
- * When a bolt lands it calls the onNoise callback with the landing spot; the
+ * When a coin lands it calls the onNoise callback with the landing spot; the
  * scene turns that into a guard investigation.
  */
 export class ThrowController {
   private boltsLeft: number;
-  private readonly bolts: Bolt[] = [];
+  private readonly coins: Coin[] = [];
   private readonly reticle: Phaser.GameObjects.Graphics;
   private readonly aimDisplay = new AimDisplayState();
   private prevPadThrow = false;
@@ -42,7 +43,7 @@ export class ThrowController {
     // Throws come from real pointerdown events on this scene, not from polling
     // the button state. Polling made every stray click a throw: the click that
     // refocuses the window after alt-tab, or a press carried over from another
-    // screen, each quietly cost a bolt and a report finding.
+    // screen, each quietly cost a coin and a report finding.
     scene.input.on('pointerdown', this.onPointerDown, this);
 
     const onRefocus = (): void => {
@@ -59,7 +60,7 @@ export class ThrowController {
   /**
    * Drops any queued click. The scene calls this on frames where a throw must
    * not fire (the CCTV console is open, so clicks belong to the multiplexer),
-   * otherwise a click made there would launch a bolt the moment it closes.
+   * otherwise a click made there would launch a coin the moment it closes.
    */
   discardQueued(): void {
     this.pointerThrowQueued = false;
@@ -92,7 +93,8 @@ export class ThrowController {
     dtMs: number,
     playerX: number,
     playerY: number,
-    pad: Phaser.Input.Gamepad.Gamepad | undefined
+    pad: Phaser.Input.Gamepad.Gamepad | undefined,
+    solids: readonly Rect[]
   ): void {
     const controllerEngaged =
       pad !== undefined && pad.rightStick.length() >= THROW.aimDeadzone;
@@ -107,13 +109,16 @@ export class ThrowController {
       aimY: aim.y,
       aimClamped: aim.clamped,
     });
-    this.drawTrajectory(
-      playerX,
-      playerY,
-      { x: display.aimX, y: display.aimY },
-      display.alpha,
-      display.clamped
-    );
+    const origin = { x: playerX, y: playerY };
+    const landing = coinLanding(origin, display.alpha > 0
+      ? { x: display.aimX, y: display.aimY } : aim, solids);
+    this.reticle.clear();
+    if (this.boltsLeft > 0 && display.alpha > 0) {
+      this.reticle.lineStyle(3, PALETTE_HEX.base, 0.85 * display.alpha);
+      this.reticle.strokeEllipse(landing.x, landing.y, 16, 10);
+      this.reticle.lineStyle(1.5, PALETTE_HEX.text, display.alpha);
+      this.reticle.strokeEllipse(landing.x, landing.y, 16, 10);
+    }
 
     const padThrow = pad !== undefined && pad.R2 > 0.5;
     const throwRequested = this.pointerThrowQueued || (padThrow && !this.prevPadThrow);
@@ -122,7 +127,7 @@ export class ThrowController {
 
     if (throwRequested && this.boltsLeft > 0) {
       this.onThrow();
-      this.bolts.push(new Bolt(scene, playerX, playerY, aim.x, aim.y, (x, y) => {
+      this.coins.push(new Coin(scene, origin, landing, (x, y) => {
         this.onImpact(x, y);
         this.onNoise(x, y);
       }));
@@ -130,9 +135,9 @@ export class ThrowController {
       recordBoltThrown();
     }
 
-    for (let i = this.bolts.length - 1; i >= 0; i--) {
-      if (this.bolts[i].update(scene, dtMs)) {
-        this.bolts.splice(i, 1);
+    for (let i = this.coins.length - 1; i >= 0; i--) {
+      if (this.coins[i].update(dtMs, solids)) {
+        this.coins.splice(i, 1);
       }
     }
   }
@@ -160,24 +165,4 @@ export class ThrowController {
     return pointerAimPoint(px, py, pointer.worldX, pointer.worldY, THROW.maxRangePx);
   }
 
-  private drawTrajectory(
-    px: number,
-    py: number,
-    aim: { x: number; y: number },
-    alpha: number,
-    clamped: boolean
-  ): void {
-    this.reticle.clear();
-    if (this.boltsLeft <= 0 || alpha <= 0) {
-      return;
-    }
-
-    const cfg = THROW.aimLine;
-    this.reticle.fillStyle(PALETTE_HEX[cfg.dotColour], cfg.dotAlpha * alpha);
-    for (const dot of aimArcDots({ x: px, y: py }, aim, cfg)) {
-      this.reticle.fillCircle(dot.x, dot.y, cfg.dotRadiusPx);
-    }
-    this.reticle.fillStyle(PALETTE_HEX[cfg.reticleColour], cfg.reticleAlpha * alpha);
-    this.reticle.fillCircle(aim.x, aim.y, reticleRadius(clamped, cfg));
-  }
 }

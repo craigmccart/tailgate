@@ -3,8 +3,6 @@ import { KIOSK } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getLevels, setActiveLevel, type LevelDef } from '../state/levels';
 import { getLevelProgress, hasSeenBriefing, unlockLevel } from '../state/progress';
-import { resetMission } from '../state/mission';
-import { resetRunStats } from '../state/runStats';
 import { MenuController, type MenuItem } from '../ui/MenuController';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
@@ -327,9 +325,7 @@ export class ContractSelectScene extends Phaser.Scene {
       return;
     }
     setActiveLevel(level.id);
-    resetMission(level.id);
-    resetRunStats();
-    fadeToScene(this, 'building');
+    fadeToScene(this, 'site-view');
   }
 
   private mono(x: number, y: number, text: string, colour: string): void {

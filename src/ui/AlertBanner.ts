@@ -6,8 +6,8 @@ import { UI_WIDTH } from './viewport';
 
 /** Banner timing. One-shot, eased, and gone before it can nag. */
 const BANNER = {
-  y: 46,
-  width: 470,
+  y: 120,
+  width: 370,
   height: 50,
   fadeInMs: 220,
   holdMs: 2600,
@@ -71,11 +71,12 @@ export class AlertBanner {
 
     this.scene.tweens.killTweensOf(this.group);
     const slide = getSettings().screenEffects ? BANNER.slidePx : 0;
-    this.group.setAlpha(0).setY(BANNER.y - slide);
+    const y = BANNER.y + 70 * Math.max(0, getSettings().hudScale - 1);
+    this.group.setAlpha(0).setY(y - slide);
     this.scene.tweens.add({
       targets: this.group,
       alpha: 1,
-      y: BANNER.y,
+      y,
       duration: BANNER.fadeInMs,
       ease: 'Quad.easeOut',
       onComplete: () => {

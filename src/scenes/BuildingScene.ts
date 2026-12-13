@@ -1,3 +1,5 @@
+import { coinResponse } from '../systems/coin';
+import { bearingTo } from '../systems/survey';
 import Phaser from 'phaser';
 import {
   AudioManager,
@@ -9,7 +11,7 @@ import { zoneAt } from '../audio/zoneAt';
 import { createStepVelocity, sampleStepVelocity } from '../systems/physicsVelocity';
 import { BadgeAttemptEdges } from '../audio/foleyPolicy';
 import { ART } from '../config/art';
-import { AUDIO } from '../config/audio';
+import { CHARACTER_GAIT } from '../config/characters';
 import { CAMERAS } from '../config/cameras';
 import { DETECTION } from '../config/detection';
 import { HIJACK } from '../config/hijack';
@@ -22,7 +24,7 @@ import { LIGHTING } from '../config/lighting';
 import { MOVEMENT } from '../config/movement';
 import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
-import { IMAGE_ASSETS, RENDER } from '../config/tiles';
+import { IMAGE_ASSETS } from '../config/tiles';
 import { NOISE_RING_TINT } from '../config/zones';
 import { Door } from '../entities/Door';
 import type { Guard, GuardState } from '../entities/Guard';
@@ -87,6 +89,9 @@ import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
+import { getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
+import { decorationAngle, decorationScale, resolveDecoration } from '../world/decorationSource';
+import type { DecorationPoint } from '../world/mapPresentation';
 import { drawWetSheen } from '../world/wetSurface';
 import type { FieldOverlayScene } from './FieldOverlayScene';
 
@@ -110,7 +115,7 @@ interface StaffData {
  * The gameplay scene. The player at the van, every guard in the level's
  * guards.json on their rounds, staff on theirs, and three gated ways in: a
  * badge gate you tailgate, a timed smokers' door and a timed loading-dock
- * shutter. The player can throw bolts to distract guards, and running
+ * shutter. The player can throw coins to distract guards, and running
  * footsteps make noise the guards hear.
  */
 export class BuildingScene extends Phaser.Scene {
@@ -150,6 +155,7 @@ export class BuildingScene extends Phaser.Scene {
   private followOffset = new Phaser.Math.Vector2(0, 0);
   /** The eased lean toward the mouse or right stick, added to the travel look-ahead. */
   private pointerOffset = new Phaser.Math.Vector2(0, 0);
+  private fieldNote = { line: '', until: 0 };
   private promptText!: Phaser.GameObjects.Text;
   private guardDebug!: Phaser.GameObjects.Graphics;
   private guardDebugOn = false;
@@ -157,6 +163,7 @@ export class BuildingScene extends Phaser.Scene {
   private detained = false;
   private missionOver = false;
   private appliedAlertLevel = -1;
+  private closingRounds = false;
   private playerWasOutside = true;
   private gridKey?: Phaser.Input.Keyboard.Key;
   private guardDebugKey?: Phaser.Input.Keyboard.Key;
@@ -209,7 +216,7 @@ export class BuildingScene extends Phaser.Scene {
   /** The player's own steady noise ring. */
   private playerRing!: Phaser.GameObjects.Graphics;
   /** Footstep cadence for the player's noise ripples, ms accumulated. */
-  private playerStepMs = 0;
+  private playerStepPhase = 0;
   /** How fast the player really moved, for audio and the noise ring (ruling W-2). */
   private playerActualVelocity = createStepVelocity();
   /** First-run consultant notes at points of interest, once per profile. */
@@ -259,15 +266,24 @@ export class BuildingScene extends Phaser.Scene {
     // tile manifest because Camera.ts owns it, not the map's props layer.
     this.load.image(CAMERAS.art.housingKey, CAMERAS.art.housingPath);
     this.load.image(CAMERAS.art.lensKey, CAMERAS.art.lensPath);
+    // Phase 24: this site's rendered art, queued from the render manifest. On a
+    // restart every key already exists, so nothing is fetched again.
+    queueRenderedAssets(this, {
+      levelId: this.level.id,
+      staffDataKey: this.staffDataKey,
+      withNormals: import.meta.env.DEV || LIGHTING.surfaceLight.shipToPlayers,
+    });
   }
 
   create(): void {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
+    this.fieldNote = { line: '', until: 0 };
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
+    this.closingRounds = false;
     this.doors = [];
     this.staff = [];
     this.followOffset.set(0, 0);
@@ -285,7 +301,7 @@ export class BuildingScene extends Phaser.Scene {
     // on the next banner.
     this.lastCameraCue = null;
     this.lastDoorId = null;
-    this.playerStepMs = 0;
+    this.playerStepPhase = 0;
     this.playerActualVelocity = createStepVelocity();
     // The HUD belongs to the overlay scene launched at the end of create;
     // update holds off until the overlay has handed its objects over.
@@ -366,7 +382,7 @@ export class BuildingScene extends Phaser.Scene {
       this,
       (x, y) => this.onNoise(x, y),
       checkpoint?.bolts,
-      () => this.audio.playFoley('bolt-throw', 0.55),
+      () => this.audio.playFoley('bolt-throw', 0.13),
       (x, y) => this.playWorldFoley('metal-impact', x, y, 600)
     );
     this.refreshDisguiseCast();
@@ -377,6 +393,7 @@ export class BuildingScene extends Phaser.Scene {
     this.audio = new AudioManager();
     setAudioGameplayPaused(false);
     this.audio.init(this);
+    this.audio.unlockAudio();
     // Apply the saved audio preferences to the shared mix. Safe before unlock:
     // the values are stored and take effect when the graph is first built.
     setAudioMasterVolume(getSettings().masterVolume);
@@ -393,7 +410,8 @@ export class BuildingScene extends Phaser.Scene {
       // K: Light2D surface lighting, to measure its frame cost (Phase 23 spike).
       this.surfaceKey = this.input.keyboard?.addKey('K');
       this.surfaceLight = new SurfaceLight(this, this.lightModel.sources, [
-        ...this.world.surfaceObjects,
+        ...this.world.litObjects,
+        ...this.staff.map(member => member.sprite),
         this.player.sprite,
         ...this.guards.guards.map((guard) => guard.sprite),
       ]);
@@ -520,8 +538,8 @@ export class BuildingScene extends Phaser.Scene {
     }
     if (this.surfaceKey && Phaser.Input.Keyboard.JustDown(this.surfaceKey)) {
       this.surfaceLightOn = !this.surfaceLightOn;
-      this.surfaceLight?.setEnabled(this.surfaceLightOn);
     }
+    this.surfaceLight?.setEnabled(this.surfaceLightOn && getSettings().screenEffects && this.sys.renderer.type === Phaser.WEBGL);
 
     const gamepadPlugin = this.input.gamepad;
     const pad =
@@ -579,6 +597,7 @@ export class BuildingScene extends Phaser.Scene {
       this.closeConsole('denied');
     }
     this.updateDoorsAndStaff(now, delta);
+    this.world.brushChairs(this.player.x, this.player.y, delta, getSettings().screenEffects);
     this.trackIngressAndCheckpoint();
     this.hearFootsteps();
 
@@ -661,6 +680,10 @@ export class BuildingScene extends Phaser.Scene {
     });
     if (objTick.plantedNow) {
       this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
+      this.fieldNote = {
+        line: 'DEVICE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
+        until: now + 5100,
+      };
       // Second checkpoint: immediately after planting the device.
       setCheckpoint({
         x: this.player.x,
@@ -671,6 +694,10 @@ export class BuildingScene extends Phaser.Scene {
     }
     if (objTick.photographedNow) {
       this.audio.playPhotographCue();
+      this.fieldNote = {
+        line: this.level.photoNotes?.[objTick.photographedNow] ?? 'PHOTO SAVED.',
+        until: now + 3200,
+      };
     }
     if (objTick.exfilNow) {
       this.missionOver = true;
@@ -683,7 +710,7 @@ export class BuildingScene extends Phaser.Scene {
     const consoleLine = this.updateConsole(interactPressed);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
-      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? '')
+      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale);
 
@@ -692,7 +719,7 @@ export class BuildingScene extends Phaser.Scene {
       // or the first frame after it closes would throw a bolt at the cursor.
       this.throwController.discardQueued();
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad);
+      this.throwController.update(this, delta, this.player.x, this.player.y, pad, this.beamOccluders);
     }
 
     this.audio.update({
@@ -728,12 +755,12 @@ export class BuildingScene extends Phaser.Scene {
       uiZoomOf(this),
       this.player.x,
       this.player.y,
-      this.guards.guards,
-      this.objectives.currentTarget()
+      this.guards.guards
     );
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
-    this.awareness.update(now, this.guards.guards, (guard) => this.radioProgress(guard, now));
-    this.hintSystem.update(now, this.player.x, this.player.y);
+    this.awareness.update(now, this.guards.guards, this.player, (guard) => this.radioProgress(guard, now));
+    this.hintSystem.update(now, this.player.x, this.player.y,
+      this.consoleOpen || getMission().planted || now < this.fieldNote.until);
 
     this.hud.update(this.buildHudFrame(now, intent.speed, lightAtPlayer, nearest));
     this.drawGuardDebug();
@@ -1002,8 +1029,22 @@ export class BuildingScene extends Phaser.Scene {
 
   /** The dressed console: a desk unit, an amber monitor and a patient pip. */
   private drawConsoleMarker(def: ConsoleDef): void {
-    // A real desk under the monitor, from the existing Kenney prop set.
-    this.add.image(def.x, def.y + 4, 'prop_desk_small').setScale(RENDER.propScale).setDepth(15);
+    // A real desk under the monitor: the rendered small desk where this site
+    // has it loaded, else the legacy Kenney prop, else none (never Phaser's
+    // missing-texture box).
+    const manifest = getRenderedManifest(this);
+    const deskPoint: DecorationPoint = { key: 'prop_desk_small', x: def.x, y: def.y + 4, rotation: 0, scale: 1, alpha: 1 };
+    const desk = resolveDecoration(deskPoint.key, {
+      manifest,
+      hasTexture: (key) => this.textures.exists(key),
+    });
+    if (desk.kind === 'rendered' || desk.kind === 'legacy') {
+      this.add
+        .image(deskPoint.x, deskPoint.y, desk.key)
+        .setScale(decorationScale(desk, deskPoint, manifest?.renderPxPerGamePx ?? 1))
+        .setAngle(decorationAngle(desk, deskPoint))
+        .setDepth(15);
+    }
     // The monitor: dark slab, amber screen and a soft standby glow.
     this.add
       .rectangle(def.x, def.y - 6, 22, 14, 0x2a2f38)
@@ -1090,15 +1131,12 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /**
-   * The vest reads on the sprite: an amber cast while it is worn. The HUD's
-   * HI-VIS line stays the authoritative signal, per the never-colour-alone rule.
+   * The vest reads on the sprite: the player swaps to the rendered hi-vis
+   * sheets while it is worn (P24-3, no tint). The HUD's HI-VIS line stays the
+   * authoritative signal, per the never-colour-alone rule.
    */
   private refreshDisguiseCast(): void {
-    if (getMission().disguise.worn) {
-      this.player.sprite.setTint(ART.hivis.tint);
-    } else {
-      this.player.sprite.clearTint();
-    }
+    this.player.setOutfit(getMission().disguise.worn ? 'hivis' : 'plain');
   }
 
   /** True if a staff member or a guard is pressed up against the player. */
@@ -1161,13 +1199,15 @@ export class BuildingScene extends Phaser.Scene {
   private updateAlertLevel(now: number): void {
     decayAlert(now, DETECTION.alert.level1DecayMs, DETECTION.alert.level2DecayMs);
     const level = getMission().alertLevel;
-    if (level === this.appliedAlertLevel) {
+    const closing = getMission().planted;
+    if (level === this.appliedAlertLevel && closing === this.closingRounds) {
       return;
     }
     const previous = this.appliedAlertLevel;
     this.appliedAlertLevel = level;
-    this.guards.applyAlertLevel(level);
-    if (previous !== -1) {
+    this.closingRounds = closing;
+    this.guards.applyAlertLevel(level, closing);
+    if (previous !== -1 && previous !== level) {
       this.alertBanner.show(level, previous);
     }
   }
@@ -1265,7 +1305,7 @@ export class BuildingScene extends Phaser.Scene {
   private updateDoorsAndStaff(now: number, dtMs: number): void {
     const lockdown = getMission().alertLevel >= 2;
     for (const member of this.staff) {
-      member.update(now, dtMs);
+      member.update(now, dtMs, lockdown);
     }
     for (const door of this.doors) {
       const wasOpen = this.doorAudioState.get(door.id) ?? door.isOpen;
@@ -1287,7 +1327,7 @@ export class BuildingScene extends Phaser.Scene {
           }
         }
       }
-      door.update(now, lockdown, this.player.x, this.player.y);
+      door.update(now, lockdown, this.player.x, this.player.y, dtMs);
       if (door.isOpen !== wasOpen) {
         const group = door.kind === 'shutter' ? 'shutter' : 'door-latch';
         this.playWorldFoley(group, door.centreX, door.centreY, 600);
@@ -1309,7 +1349,7 @@ export class BuildingScene extends Phaser.Scene {
     this.guards.hearNoise(this.player.x, this.player.y, this.player.noiseRadius);
   }
 
-  /** A bolt landed: pull any guard within earshot to investigate the spot. */
+  /** A coin landed: pull any guard within earshot to investigate the spot. */
   private onNoise(x: number, y: number): void {
     // Draw the reach of the noise whether or not anyone is close enough to
     // hear it. A throw that lands out of earshot is still information: it
@@ -1319,7 +1359,8 @@ export class BuildingScene extends Phaser.Scene {
       endRadiusPx: THROW.noiseRadiusPx,
       lifeMs: THROW.noiseRingLifeMs,
     });
-    this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
+    const reactions = this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
+    this.fieldNote = { line: coinResponse(reactions), until: this.time.now + 2300 };
   }
 
   /** If the player slips through an open badge door in a guard's sight, it reacts. */
@@ -1413,10 +1454,10 @@ export class BuildingScene extends Phaser.Scene {
       this.playerRing.lineStyle(2, NOISE_RING_TINT, HUD.playerNoise.ringAlpha);
       this.playerRing.strokeCircle(this.player.x, this.player.y, radius);
       if (moving) {
-        this.playerStepMs += dtMs;
-        const interval = AUDIO.stepIntervalMs[pace];
-        if (this.playerStepMs >= interval) {
-          this.playerStepMs -= interval;
+        const stride = pace === 'run' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
+        this.playerStepPhase += Math.hypot(playerVelocity.x, playerVelocity.y) * dtMs / (500 * stride);
+        if (this.playerStepPhase >= 1) {
+          this.playerStepPhase %= 1;
           this.noiseRings.spawn(this.player.x, this.player.y, now, {
             endRadiusPx: radius,
             lifeMs: HUD.playerNoise.rippleLifeMs,
@@ -1424,7 +1465,7 @@ export class BuildingScene extends Phaser.Scene {
         }
       }
     } else {
-      this.playerStepMs = 0;
+      this.playerStepPhase = 0;
     }
     this.noiseRings.update(now);
   }
@@ -1506,19 +1547,19 @@ export class BuildingScene extends Phaser.Scene {
   ): HudFrame {
     const target = this.objectives.currentTarget();
     const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
-    const objective =
+    const objective: HudFrame['objective'] =
       target?.kind === 'exfil'
         ? { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail }
         : target
           ? { heading: HUD.objective.plant, detail: plantTarget }
           : { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail };
+    if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
     const disguise = getMission().disguise;
     return {
       pace,
       noiseRadiusPx: this.player.noiseRadius,
       noiseMaxPx: MOVEMENT.noiseRadii.run,
       bolts: this.throwController.remaining,
-      boltsMax: THROW.boltCount,
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
       exposure: lightAtPlayer,
       objective,

@@ -3,9 +3,7 @@ import { ENGAGEMENT } from '../config/engagement';
 import { KIOSK } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getActiveLevel, getLevel, setActiveLevel, type LevelDef } from '../state/levels';
-import { resetMission } from '../state/mission';
 import { markBriefingSeen } from '../state/progress';
-import { resetRunStats } from '../state/runStats';
 import { MenuController } from '../ui/MenuController';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
@@ -236,9 +234,7 @@ export class BriefingScene extends Phaser.Scene {
   private proceed(): void {
     markBriefingSeen(this.level.id);
     setActiveLevel(this.level.id);
-    resetMission(this.level.id);
-    resetRunStats();
-    fadeToScene(this, 'building');
+    fadeToScene(this, 'site-view');
   }
 
   private back(): void {

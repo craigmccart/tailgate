@@ -31,6 +31,21 @@ RENDER_PX_PER_GAME_PX = RENDER_PX_PER_TILE / GAME_PX_PER_TILE
 #: close to today's 28 px sprites, while furniture stays true to size.
 CHARACTER_WORLD_SCALE = 1.5
 
+#: Every character sheet (idle, walk, run) uses one square cell of this many
+#: render pixels, so swapping sheets in the game never moves the physics body.
+#: 192 px is 64 game pixels. A frame that needs more stops the render with an
+#: error naming the character and animation; the cell never grows silently.
+CHARACTER_CELL_PX = 192
+
+#: The walk is made from the pack's run: each frame, every bone's rotation is
+#: eased back toward the standing pose. These dials are the share of the run's
+#: rotation each part keeps. Limbs (legs and arms) at 0.5 halve the stride but
+#: keep the arms swinging against the legs; spine, chest and neck at 0.15 take
+#: out the forward lean; the root's up and down bounce is scaled by the last.
+WALK_LIMB_AMPLITUDE = 0.5
+WALK_SPINE_AMPLITUDE = 0.15
+WALK_ROOT_BOUNCE = 0.0
+
 #: How many Blender units each kit uses per metre, measured from the models
 #: (a Furniture Kit wall is 1.0 wide and 1.29 tall; a Car Kit van is 1.5 wide).
 #: Value is metres per kit unit, so a model's dimensions are multiplied by it.

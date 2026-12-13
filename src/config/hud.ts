@@ -28,12 +28,6 @@ export const HUD = {
     trackAlpha: 0.25,
   },
 
-  /** Bolt pips: a filled diamond per bolt left, hollow once thrown. */
-  pips: {
-    sizePx: 5,
-    gapPx: 14,
-  },
-
   /** How lit the player is, as a word (never colour alone) and a bar. */
   exposure: {
     dimAbove: 0.34,
@@ -52,14 +46,8 @@ export const HUD = {
     evidence: 'EVIDENCE',
   },
 
-  /** The border diamond pointing at an off-screen objective. */
-  edgeMarker: {
-    sizePx: 9,
-  },
-
   /**
-   * How far in from each screen edge the border markers (objective diamond,
-   * guard chevrons) stop. Deeper at the top so they never hide behind the
+   * How far in from each screen edge the guard chevrons stop. Deeper at the top so they never hide behind the
    * chips, and at the bottom so they stay clear of the prompt line.
    */
   edgeInsets: { left: 32, right: 32, top: 90, bottom: 64 },

@@ -10,8 +10,8 @@
  "tileheight": 32,
  "width": 75,
  "height": 50,
- "nextlayerid": 10,
- "nextobjectid": 273,
+ "nextlayerid": 11,
+ "nextobjectid": 317,
  "tilesets": [],
  "layers": [
   {
@@ -407,7 +407,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 33,
@@ -418,7 +425,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 34,
@@ -429,7 +443,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 35,
@@ -440,7 +461,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 36,
@@ -451,7 +479,14 @@
      "width": 800,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     },
     {
      "id": 37,
@@ -462,7 +497,14 @@
      "width": 700,
      "height": 20,
      "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "material",
+       "type": "string",
+       "value": "none"
+      }
+     ]
     }
    ]
   },
@@ -2882,6 +2924,162 @@
        "value": 0.9
       }
      ]
+    },
+    {
+     "id": 282,
+     "name": "env_plant_machine",
+     "type": "",
+     "x": 166,
+     "y": 1184,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 287,
+     "name": "env_warning_sign",
+     "type": "",
+     "x": 464,
+     "y": 1011,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 288,
+     "name": "env_monitor",
+     "type": "",
+     "x": 819,
+     "y": 989,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 289,
+     "name": "env_monitor",
+     "type": "",
+     "x": 858,
+     "y": 989,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 290,
+     "name": "env_monitor",
+     "type": "",
+     "x": 896,
+     "y": 989,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 291,
+     "name": "env_chair",
+     "type": "",
+     "x": 701,
+     "y": 1078,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 293,
+     "name": "env_sofa",
+     "type": "",
+     "x": 1085,
+     "y": 1024,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 294,
+     "name": "env_plant",
+     "type": "",
+     "x": 1373,
+     "y": 1213,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 298,
+     "name": "prop_crate_small",
+     "type": "",
+     "x": 2240,
+     "y": 1024,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 299,
+     "name": "env_box",
+     "type": "",
+     "x": 2272,
+     "y": 1026,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 309,
+     "name": "env_plant_machine",
+     "type": "",
+     "x": 152,
+     "y": 746,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 313,
+     "name": "env_plant_machine",
+     "type": "",
+     "x": 2304,
+     "y": 746,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 316,
+     "name": "prop_crate_small",
+     "type": "",
+     "x": 2310,
+     "y": 653,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
     }
    ]
   },
@@ -3810,6 +4008,485 @@
        "name": "alpha",
        "type": "float",
        "value": 0.36
+      }
+     ]
+    },
+    {
+     "id": 296,
+     "name": "env_dock_leveller",
+     "type": "",
+     "x": 2000,
+     "y": 1190,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "markings",
+   "type": "objectgroup",
+   "draworder": "topdown",
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "objects": [
+    {
+     "id": 273,
+     "name": "",
+     "type": "parking_bay",
+     "x": 704,
+     "y": 1414,
+     "width": 352,
+     "height": 128,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "bays",
+       "type": "int",
+       "value": 6
+      },
+      {
+       "name": "open",
+       "type": "string",
+       "value": "south"
+      }
+     ]
+    },
+    {
+     "id": 274,
+     "name": "",
+     "type": "bay_number",
+     "x": 713,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-01"
+      }
+     ]
+    },
+    {
+     "id": 275,
+     "name": "",
+     "type": "bay_number",
+     "x": 772,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-02"
+      }
+     ]
+    },
+    {
+     "id": 276,
+     "name": "",
+     "type": "bay_number",
+     "x": 831,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-03"
+      }
+     ]
+    },
+    {
+     "id": 277,
+     "name": "",
+     "type": "bay_number",
+     "x": 889,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-04"
+      }
+     ]
+    },
+    {
+     "id": 278,
+     "name": "",
+     "type": "bay_number",
+     "x": 948,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-05"
+      }
+     ]
+    },
+    {
+     "id": 279,
+     "name": "",
+     "type": "bay_number",
+     "x": 1007,
+     "y": 1441,
+     "width": 40,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "V-06"
+      }
+     ]
+    },
+    {
+     "id": 280,
+     "name": "",
+     "type": "hatching",
+     "x": 1962,
+     "y": 1283,
+     "width": 80,
+     "height": 109,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 281,
+     "name": "",
+     "type": "double_yellow",
+     "x": 0,
+     "y": 1562,
+     "width": 2400,
+     "height": 10,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 283,
+     "name": "",
+     "type": "hazard_stripe",
+     "x": 134,
+     "y": 1149,
+     "width": 68,
+     "height": 6,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 284,
+     "name": "",
+     "type": "hazard_stripe",
+     "x": 134,
+     "y": 1220,
+     "width": 68,
+     "height": 6,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 285,
+     "name": "",
+     "type": "hazard_stripe",
+     "x": 134,
+     "y": 1155,
+     "width": 6,
+     "height": 65,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 286,
+     "name": "",
+     "type": "hazard_stripe",
+     "x": 196,
+     "y": 1155,
+     "width": 6,
+     "height": 65,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 292,
+     "name": "",
+     "type": "cable_run",
+     "x": 570,
+     "y": 979,
+     "width": 400,
+     "height": 5,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 295,
+     "name": "",
+     "type": "security_line",
+     "x": 1162,
+     "y": 1158,
+     "width": 83,
+     "height": 5,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "speed gate"
+      }
+     ]
+    },
+    {
+     "id": 297,
+     "name": "",
+     "type": "hazard_stripe",
+     "x": 1440,
+     "y": 1222,
+     "width": 880,
+     "height": 7,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 300,
+     "name": "",
+     "type": "walkway_line",
+     "x": 128,
+     "y": 813,
+     "width": 2195,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 301,
+     "name": "",
+     "type": "walkway_line",
+     "x": 128,
+     "y": 938,
+     "width": 2195,
+     "height": 4,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 302,
+     "name": "",
+     "type": "wall_sign",
+     "x": 458,
+     "y": 780,
+     "width": 44,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "HALL A"
+      },
+      {
+       "name": "tone",
+       "type": "string",
+       "value": "grey"
+      }
+     ]
+    },
+    {
+     "id": 303,
+     "name": "",
+     "type": "wall_sign",
+     "x": 1690,
+     "y": 780,
+     "width": 44,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "HALL B"
+      },
+      {
+       "name": "tone",
+       "type": "string",
+       "value": "grey"
+      }
+     ]
+    },
+    {
+     "id": 304,
+     "name": "",
+     "type": "door_frame",
+     "x": 560,
+     "y": 778,
+     "width": 80,
+     "height": 22,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 305,
+     "name": "",
+     "type": "door_frame",
+     "x": 1560,
+     "y": 778,
+     "width": 80,
+     "height": 22,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 306,
+     "name": "",
+     "type": "bay_number",
+     "x": 160,
+     "y": 410,
+     "width": 64,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "COLD AISLE"
+      }
+     ]
+    },
+    {
+     "id": 307,
+     "name": "",
+     "type": "bay_number",
+     "x": 160,
+     "y": 543,
+     "width": 64,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "HOT AISLE"
+      }
+     ]
+    },
+    {
+     "id": 308,
+     "name": "",
+     "type": "cable_run",
+     "x": 128,
+     "y": 246,
+     "width": 1050,
+     "height": 5,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 310,
+     "name": "",
+     "type": "bay_number",
+     "x": 1222,
+     "y": 410,
+     "width": 58,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "COLD AISLE"
+      }
+     ]
+    },
+    {
+     "id": 311,
+     "name": "",
+     "type": "bay_number",
+     "x": 1222,
+     "y": 543,
+     "width": 58,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "HOT AISLE"
+      }
+     ]
+    },
+    {
+     "id": 312,
+     "name": "",
+     "type": "cable_run",
+     "x": 1222,
+     "y": 246,
+     "width": 878,
+     "height": 5,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 314,
+     "name": "",
+     "type": "hatching",
+     "x": 2125,
+     "y": 442,
+     "width": 51,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 315,
+     "name": "",
+     "type": "wall_sign",
+     "x": 2136,
+     "y": 681,
+     "width": 188,
+     "height": 14,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "text",
+       "type": "string",
+       "value": "CUSTOMER CAGE: AUTHORISED ONLY"
+      },
+      {
+       "name": "tone",
+       "type": "string",
+       "value": "blue"
       }
      ]
     }

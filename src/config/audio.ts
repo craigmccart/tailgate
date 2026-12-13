@@ -23,7 +23,8 @@ export const AUDIO = {
     footsteps: 0.5,
     guard: 0.6,
     radio: 0.4,
-    ambience: 0.35,
+    ambience: 0.42,
+    music: 0.37,
     foley: 0.42,
   },
 
@@ -145,16 +146,16 @@ export const AUDIO = {
     crossfadeMs: 800,
   },
 
-  /** The alert sting: two detuned square tones plus a sharp noise tick. */
+  /** The alert sting: two low tones plus a sharp noise tick. */
   sting: {
-    toneAHz: 1245,
-    toneBHz: 1867,
-    toneType: 'square' as OscillatorType,
+    toneAHz: 146,
+    toneBHz: 219,
+    toneType: 'sine' as OscillatorType,
     attackMs: 4,
     holdMs: 60,
     releaseMs: 260,
     tickCutoffHz: 3000,
     tickMs: 40,
-    peakGain: 0.9,
+    peakGain: 0.38,
   },
 } as const;

@@ -1,3 +1,6 @@
+import { SiteViewScene } from './scenes/SiteViewScene';
+import { installTextureFilters } from './world/applyTextureFilters';
+import { LIGHTING } from './config/lighting';
 import '@fontsource/saira-condensed/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
@@ -13,6 +16,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 import { ReportScene } from './scenes/ReportScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { setActiveLevel } from './state/levels';
 import { getSettings } from './state/settings';
 import { applyRenderScale, installTextResolution } from './ui/uiCamera';
 import { canvasSizeFor } from './ui/viewport';
@@ -58,9 +62,11 @@ async function boot(): Promise<void> {
     height,
     backgroundColor: PALETTE.base,
     render: {
-      pixelArt: true,
+      pixelArt: false,
+      maxLights: LIGHTING.surfaceLight.maxLights,
       roundPixels: true,
     },
+    callbacks: { postBoot: game => installTextureFilters(game.textures) },
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -80,6 +86,7 @@ async function boot(): Promise<void> {
     // building and below pause, settings and the CCTV multiplexer.
     scene: [
       MenuScene,
+      SiteViewScene,
       ContractSelectScene,
       BriefingScene,
       BuildingScene,
@@ -107,6 +114,15 @@ async function boot(): Promise<void> {
   if (import.meta.env.DEV) {
     (window as unknown as { __game: Phaser.Game }).__game = game;
     (window as unknown as { __settings: typeof getSettings }).__settings = getSettings;
+    // Jump straight into a site for browser checks: pins the contract, stops
+    // every running scene and starts the building scene.
+    (window as unknown as { __startSite: (levelId: string) => void }).__startSite = (levelId: string) => {
+      setActiveLevel(levelId);
+      for (const scene of game.scene.getScenes(true)) {
+        game.scene.stop(scene.scene.key);
+      }
+      game.scene.start('building');
+    };
   }
 }
 

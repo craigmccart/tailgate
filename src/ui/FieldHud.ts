@@ -12,7 +12,6 @@ export interface HudFrame {
   noiseRadiusPx: number;
   noiseMaxPx: number;
   bolts: number;
-  boltsMax: number;
   /** Building alert status line, e.g. "CALM". */
   site: string;
   /** How lit the player is, 0 dark to 1 lit. */
@@ -35,7 +34,7 @@ const SITE_TRIM: Record<string, { tint: number; alpha: number }> = {
 };
 
 /** Fixed row order in the left chip, so the bars know where to draw. */
-const LEFT_ROWS = { site: 0, pace: 1, exposure: 2, bolts: 3 } as const;
+const LEFT_ROWS = { site: 0, pace: 1, exposure: 2 } as const;
 /** Where the value column starts inside the chips, px from the text origin. */
 const VALUE_COL = 84;
 
@@ -46,7 +45,7 @@ const VALUE_COL = 84;
  * noise, how lit they are, bolts). Right is the job (objective, evidence,
  * hi-vis). A third chip appears under the left one while a feed is looped.
  *
- * Every reading pairs a word with its bar or pips, so nothing is colour or
+ * Every reading pairs a word with its bar, so nothing is colour or
  * length alone. In dev builds the left chip also carries the input device
  * and the G/H/L debug lines; none of that ships to production.
  */
@@ -134,7 +133,7 @@ export class FieldHud {
       `SITE      ${frame.site}`,
       `PACE      ${HUD.pace[frame.pace]}`,
       `EXPOSURE  ${exposureWord}`,
-      `BOLTS`,
+      `COINS     ${frame.bolts} LEFT`,
     ];
     if (frame.dev) {
       lines.push(`DEVICE    ${frame.dev.device.toUpperCase()}`, '[G] grid  [H] guard  [L] lights');
@@ -152,7 +151,7 @@ export class FieldHud {
     this.leftPanel.setStrokeStyle(1, trim.tint, trim.alpha);
     this.leftTrim.setFillStyle(trim.tint, trim.alpha);
 
-    // The bars and pips, drawn beside their rows. The value column and rows
+    // The bars, drawn beside their rows. The value column and rows
     // scale with the text, so the setting moves them together.
     const originX = marginPx + padX + 2;
     const originY = marginPx + padY;
@@ -166,7 +165,6 @@ export class FieldHud {
       scale
     );
     this.drawBar(barX, rowY(LEFT_ROWS.exposure), Phaser.Math.Clamp(frame.exposure, 0, 1), scale);
-    this.drawPips(originX + VALUE_COL * scale, rowY(LEFT_ROWS.bolts), frame.bolts, frame.boltsMax, scale);
   }
 
   private updateRight(frame: HudFrame): void {
@@ -217,27 +215,6 @@ export class FieldHud {
     if (fill > 0) {
       this.bars.fillStyle(PALETTE_HEX.amber, 0.95);
       this.bars.fillRect(x, y - h / 2, Math.max(2, w * fill), h);
-    }
-  }
-
-  /** One diamond per bolt: filled while it is still in the pocket. */
-  private drawPips(x: number, y: number, left: number, max: number, scale: number): void {
-    const r = HUD.pips.sizePx * scale;
-    for (let i = 0; i < max; i += 1) {
-      const cx = x + i * HUD.pips.gapPx * scale + r;
-      const points = [
-        new Phaser.Math.Vector2(cx, y - r),
-        new Phaser.Math.Vector2(cx + r, y),
-        new Phaser.Math.Vector2(cx, y + r),
-        new Phaser.Math.Vector2(cx - r, y),
-      ];
-      if (i < left) {
-        this.bars.fillStyle(PALETTE_HEX.amber, 0.95);
-        this.bars.fillPoints(points, true);
-      } else {
-        this.bars.lineStyle(1, PALETTE_HEX.text, 0.45);
-        this.bars.strokePoints(points, true);
-      }
     }
   }
 
