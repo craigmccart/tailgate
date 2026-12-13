@@ -1,7 +1,7 @@
-import { advanceDoor, easeDoor } from '../systems/doorMotion';
+import { advanceDoor, easeDoor, holdForCrossing } from '../systems/doorMotion';
 import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
-import { openTimeLeft } from '../systems/shift';
+import { nextOpeningMs, openTimeLeft } from '../systems/shift';
 import { DOORS } from '../config/doors';
 import { FONTS, PALETTE } from '../config/palette';
 import { READABILITY } from '../config/readability';
@@ -32,6 +32,7 @@ export class Door {
   private isOpenNow = false;
   private readonly panel: Phaser.GameObjects.Graphics;
   private travel = 0;
+  private crossingDeadline?: number;
   private tailgateCloseAt = 0; // badge doors only
   private readonly barrier: Phaser.GameObjects.Rectangle;
   private readonly lamp: Phaser.GameObjects.Text;
@@ -130,7 +131,7 @@ export class Door {
    * delivery schedule, so it is the one way out. The player's position drives
    * the label fade: the further away they are, the stronger the door's name.
    */
-  update(now: number, lockdown = false, playerX?: number, playerY?: number, delta = 0): void {
+  update(now: number, lockdown = false, playerX?: number, playerY?: number, delta = 0, crossing = false): void {
     let shouldOpen: boolean;
     switch (this.rect.kind) {
       case 'smokers':
@@ -142,8 +143,17 @@ export class Door {
         shouldOpen = !lockdown && now < this.tailgateCloseAt;
         break;
     }
+    this.crossingDeadline = holdForCrossing(now, shouldOpen, crossing && this.isOpenNow, this.crossingDeadline);
+    if (this.crossingDeadline !== undefined && now < this.crossingDeadline) shouldOpen = true;
     if (shouldOpen !== this.isOpenNow) {
       this.applyOpen(shouldOpen);
+    }
+
+    if (!shouldOpen) {
+      const sealed = lockdown && this.kind !== 'shutter';
+      const status = sealed ? 'LOCKDOWN' : this.kind === 'badge' ? 'BADGE ONLY'
+        : `OPENS IN ${Math.ceil(nextOpeningMs(this.kind, now) / 1000)}s`;
+      this.lamp.setText(status);
     }
 
     const next = advanceDoor(this.kind, this.travel, shouldOpen, delta, getSettings().screenEffects);

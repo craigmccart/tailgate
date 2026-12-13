@@ -45,6 +45,7 @@ import {
 import { AmbientParticles } from '../systems/AmbientParticles';
 import { padInputTimeAtStart, pointerIsLive, pointerLookAhead } from '../systems/cameraLookAhead';
 import type { FeedTreatment } from '../systems/FeedTreatment';
+import { guardCrossing, returnToSite } from '../systems/guardReturn';
 import { GuardAwareness } from '../systems/GuardAwareness';
 import { GuardRoster, type GuardDef } from '../systems/GuardRoster';
 import { LightBakeCache } from '../systems/LightBakeCache';
@@ -637,7 +638,8 @@ export class BuildingScene extends Phaser.Scene {
     this.lightModel.setGuardTorches(this.guards.torches());
     const lightAtPlayer = this.lightModel.computeLightAt(this.player.x, this.player.y);
     const disguised = this.isDisguisePlausible();
-    const rosterTick = this.guards.update(now, delta, () => ({
+    const rosterTick = this.guards.update(now, delta, guard => ({
+      returnPoint: returnToSite(guard, this.mapZones, this.doors, getMission().alertLevel >= 2),
       playerX: this.player.x,
       playerY: this.player.y,
       playerSpeed: intent.speed,
@@ -1353,7 +1355,8 @@ export class BuildingScene extends Phaser.Scene {
           }
         }
       }
-      door.update(now, lockdown, this.player.x, this.player.y, dtMs);
+      const crossing = door.isOpen && this.guards.guards.some(g => guardCrossing(g, door.rect));
+      door.update(now, lockdown, this.player.x, this.player.y, dtMs, crossing);
       if (door.isOpen !== wasOpen) {
         const group = door.kind === 'shutter' ? 'shutter' : 'door-latch';
         this.playWorldFoley(group, door.centreX, door.centreY, 600);

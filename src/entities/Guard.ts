@@ -52,6 +52,8 @@ export interface GuardPerception {
   playerY: number;
   playerSpeed: SpeedState;
   closedDoors: WallRect[];
+  /** Approach or cross a site entrance before resuming an indoor patrol. */
+  returnPoint?: NavPoint;
   /** Light level at the player, 0 dark to 1 lit. Darkness is cover. */
   lightLevel: number;
   /** True when a worn hi-vis should dampen the suspicion fill at range. */
@@ -224,7 +226,7 @@ export class Guard {
     this.trackProgress(now, dtSec);
     this.perceive(perception, dtSec);
     const spottedNow = this.updateState(now);
-    this.act(now);
+    this.act(now, perception.returnPoint);
     // Walk animation and shadow: the step rate follows however fast the guard
     // is actually moving, so an alert chase visibly hurries; an alert guard
     // runs on the run sheet.
@@ -366,7 +368,7 @@ export class Guard {
     return this.speedMultiplier * assist;
   }
 
-  private act(now: number): void {
+  private act(now: number, returnPoint?: NavPoint): void {
     const mult = this.speedScale();
     this.lookingAround = this.guardState === 'curious' && now < this.investigateUntil;
     switch (this.guardState) {
@@ -389,7 +391,15 @@ export class Guard {
         break;
       case 'patrol':
       default:
-        this.patrol(now);
+        if (returnPoint) {
+          // Waiting for a door is deliberate. Do not discard the indoor
+          // patrol stop or count a wait as a failed attempt to walk there.
+          if (this.moveToward(now, returnPoint.x, returnPoint.y, DETECTION.speed.patrol * mult)) {
+            this.stop();
+          }
+        } else {
+          this.patrol(now);
+        }
         break;
     }
   }

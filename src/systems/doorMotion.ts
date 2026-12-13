@@ -1,3 +1,4 @@
+import { DOORS } from '../config/doors';
 import type { DoorKind } from '../world/BuildingMap';
 
 export const DOOR_MOTION = { badge: 220, smokers: 340, shutter: 520 } as const;
@@ -11,4 +12,12 @@ export function advanceDoor(kind: DoorKind, start: number, open: boolean, dt: nu
 
 export function easeDoor(t: number): number {
   return t * t * (3 - 2 * t);
+}
+
+/** A returning guard can finish crossing, but cannot hold the door indefinitely. */
+export function holdForCrossing(
+  now: number, scheduledOpen: boolean, crossing: boolean, previousDeadline: number | undefined
+): number | undefined {
+  if (scheduledOpen || !crossing) return undefined;
+  return previousDeadline ?? now + DOORS.crossingGraceMs;
 }

@@ -15,6 +15,10 @@
  * the window it was walking towards, which read as unfair rather than tense.
  */
 export const DOORS = {
+  /** Keep returning guards off the threshold until there is a way through. */
+  returnStandOffPx: 32,
+  /** A closing door gives a guard already crossing a moment to clear it. */
+  crossingGraceMs: 1100,
   /**
    * How long a badge door stays open after the staff member passes. The
    * tailgate window. 1.6s demanded you already be moving when the badge
