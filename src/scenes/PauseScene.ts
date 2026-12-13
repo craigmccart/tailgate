@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { setAudioGameplayPaused } from '../audio/AudioManager';
 import { KIOSK, OPERATIVE } from '../config/kiosk';
@@ -175,8 +176,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
 
     // Start toggles pause, so pressing it again here resumes.
     const startDown = pad?.buttons?.[PAD_START]?.pressed ?? false;

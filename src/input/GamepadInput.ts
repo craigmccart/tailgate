@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import { type Controller } from './controller';
 import { MOVEMENT } from '../config/movement';
 import type { MovementIntent, SpeedState } from './InputState';
 
@@ -13,7 +13,7 @@ export const GamepadInput = {
    * @returns an intent, or null when there is nothing to report (no pad, or the
    *   stick is resting) so the controller can fall back to the keyboard.
    */
-  read(pad: Phaser.Input.Gamepad.Gamepad | undefined): MovementIntent | null {
+  read(pad: Controller | undefined): MovementIntent | null {
     if (!pad) {
       return null;
     }

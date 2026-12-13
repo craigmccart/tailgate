@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { OPERATIVE } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
@@ -19,6 +20,7 @@ export class MenuScene extends Phaser.Scene {
   private elapsed = 0;
   private arrow!: Phaser.GameObjects.Graphics;
   private controls!: Phaser.GameObjects.Container;
+  private controllerStatus!: Phaser.GameObjects.Text;
   private padHeld = false;
 
   constructor() { super('menu'); }
@@ -63,6 +65,8 @@ export class MenuScene extends Phaser.Scene {
     label(x, 434, issued ? 'Visitor pass   /   ' + OPERATIVE.badgeId : 'Visitor sign-in', 12);
     label(x, 463, OPERATIVE.badgeName + (issued ? '' : '    /    Badge pending'), 16, true);
     const help = label(63, 507, 'Controls   X / Tab', 12).setInteractive({ useHandCursor: true });
+    this.controllerStatus = label(900, 507, '', 12).setOrigin(1, 0.5)
+      .setBackgroundColor(PALETTE.base).setPadding(9, 5);
     this.controls = this.add.container(0, 0).setDepth(10).setVisible(false);
     const sheet = this.add.rectangle(480, 270, 960, 540, base, 0.94).setInteractive();
     this.controls.add(sheet);
@@ -72,14 +76,14 @@ export class MenuScene extends Phaser.Scene {
       ['Creep', 'Light push', 'Shift'],
       ['Run', 'Full push', 'C'],
       ['Interact', 'A', 'E'],
-      ['Throw a coin', 'Right stick + RT', 'Aim + click'],
+      ['Throw a coin', 'RT / stick to aim', 'Space / click'],
       ['Pause', 'Start', 'Esc'],
     ];
     rows.forEach((row, i) => row.forEach((part, j) => {
       this.controls.add(label([206, 405, 620][j], 127 + 42 * i, part, j ? 15 : 20, !j));
     }));
-    this.controls.add(label(206, 390, 'The silver ring shows where your coin will land.', 16));
-    this.controls.add(label(206, 414, 'The sound draws guards. Cameras stay on. Nobody is stunned.', 15));
+    this.controls.add(label(206, 390, 'RT or Space throws ahead. Aim with the stick or mouse.', 16));
+    this.controls.add(label(206, 414, 'The ring marks the landing. The sound draws guards only.', 15));
     this.controls.add(label(206, 473, 'B / Esc / Click to return', 15).setColor(PALETTE.amber));
     sheet.on('pointerdown', () => this.controls.setVisible(false));
     help.on('pointerdown', () => this.controls.setVisible(true));
@@ -93,7 +97,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    const pad = this.input.gamepad?.getPad(0);
+    const pad = readController(this);
+    this.controllerStatus.setText(pad ? 'Controller connected' : 'Press A to connect a controller');
     const pressed = !!(pad?.X || pad?.B);
     if (pressed && !this.padHeld) this.controls.setVisible(!!pad?.X && !this.controls.visible);
     this.padHeld = pressed;

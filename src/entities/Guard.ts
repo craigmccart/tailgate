@@ -224,7 +224,7 @@ export class Guard {
     this.trackProgress(now, dtSec);
     this.perceive(perception, dtSec);
     const spottedNow = this.updateState(now);
-    this.act(now, playerX, playerY);
+    this.act(now);
     // Walk animation and shadow: the step rate follows however fast the guard
     // is actually moving, so an alert chase visibly hurries; an alert guard
     // runs on the run sheet.
@@ -366,13 +366,13 @@ export class Guard {
     return this.speedMultiplier * assist;
   }
 
-  private act(now: number, playerX: number, playerY: number): void {
+  private act(now: number): void {
     const mult = this.speedScale();
     this.lookingAround = this.guardState === 'curious' && now < this.investigateUntil;
     switch (this.guardState) {
       case 'alert':
-        // Chase the player's current position.
-        this.moveToward(now, playerX, playerY, DETECTION.speed.chase * mult);
+        // Chase the last sighting. A turn behind cover should break contact.
+        this.moveToward(now, this.lastSeen.x, this.lastSeen.y, DETECTION.speed.chase * mult);
         break;
       case 'curious':
         if (now < this.investigateUntil) {

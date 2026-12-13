@@ -32,7 +32,7 @@ export const DETECTION = {
      * the factors so a creep at max range (factor ~0.32 x 1.0) fills in ~3s, and
      * a run at close range (factor ~3.0 x 5.0) is near-instant.
      */
-    baseFillPerSecond: 100,
+    baseFillPerSecond: 92,
     /** Fill multiplier at point-blank range. */
     proximityAtPointBlank: 3.0,
     /** Fill multiplier at maximum range. Low, so far away is slow. */

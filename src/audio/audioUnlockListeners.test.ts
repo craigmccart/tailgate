@@ -19,12 +19,12 @@ describe('audio unlock listeners', () => {
     const unlock = vi.fn();
     const listeners = new AudioUnlockListeners(unlock);
     listeners.arm(pointer, keyboard, gamepad);
-    gamepad.emit('down');
+    gamepad.emit('padbutton');
     pointer.emit('pointerdown');
     expect(unlock).toHaveBeenCalledTimes(1);
     expect(pointer.count('pointerdown')).toBe(0);
     expect(keyboard.count('keydown')).toBe(0);
-    expect(gamepad.count('down')).toBe(0);
+    expect(gamepad.count('padbutton')).toBe(0);
   });
 
   it('does not duplicate handlers when armed again and cleans up on shutdown', () => {
@@ -33,9 +33,9 @@ describe('audio unlock listeners', () => {
     const listeners = new AudioUnlockListeners(vi.fn());
     listeners.arm(pointer, undefined, gamepad);
     listeners.arm(pointer, undefined, gamepad);
-    expect(gamepad.count('down')).toBe(1);
+    expect(gamepad.count('padbutton')).toBe(1);
     listeners.dispose();
     expect(pointer.count('pointerdown')).toBe(0);
-    expect(gamepad.count('down')).toBe(0);
+    expect(gamepad.count('padbutton')).toBe(0);
   });
 });

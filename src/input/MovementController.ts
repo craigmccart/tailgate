@@ -1,3 +1,4 @@
+import { type Controller } from './controller';
 import Phaser from 'phaser';
 import { MOVEMENT } from '../config/movement';
 import type { Player } from '../entities/Player';
@@ -26,7 +27,7 @@ export class MovementController {
    * resolved intent so the overlay can display it.
    */
   update(
-    pad: Phaser.Input.Gamepad.Gamepad | undefined,
+    pad: Controller | undefined,
     keys: KeyboardKeys | undefined
   ): MovementIntent {
     let intent = GamepadInput.read(pad);

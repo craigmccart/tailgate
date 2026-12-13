@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { IMAGE_ASSETS } from '../config/tiles';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
@@ -118,7 +119,7 @@ export class SiteViewScene extends Phaser.Scene {
     if (this.leaving) return;
     this.elapsed += delta;
     this.frame();
-    const down = this.skipKeys.some(key => key.isDown) || this.input.gamepad?.getPad(0)?.A;
+    const down = this.skipKeys.some(key => key.isDown) || readController(this)?.A;
     if (!down) this.armed = true;
     if ((this.armed && down) || this.elapsed >= (motionAllowed() ? SURVEY_MS : 3100)) this.finish();
   }

@@ -1,3 +1,4 @@
+import { readController, type Controller } from '../input/controller';
 import { coinResponse } from '../systems/coin';
 import { bearingTo } from '../systems/survey';
 import Phaser from 'phaser';
@@ -293,7 +294,7 @@ export class BuildingScene extends Phaser.Scene {
     // every detain. A connected pad counts as just used.
     this.lastPadInputTimeMs = padInputTimeAtStart({
       previousMs: this.lastPadInputTimeMs,
-      padConnected: (this.input.gamepad?.total ?? 0) > 0,
+      padConnected: !!readController(this),
       nowMs: window.performance.now(),
     });
     // The scene instance persists across restart(), so every per-life field
@@ -541,9 +542,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.surfaceLight?.setEnabled(this.surfaceLightOn && getSettings().screenEffects && this.sys.renderer.type === Phaser.WEBGL);
 
-    const gamepadPlugin = this.input.gamepad;
-    const pad =
-      gamepadPlugin && gamepadPlugin.total > 0 ? gamepadPlugin.getPad(0) : undefined;
+    const pad = readController(this);
     // Note when the pad was last used, so a parked mouse stops leaning the view
     // for a pad player. Phaser stamps the mouse's move time from the DOM event's
     // timeStamp, which is the same clock as performance.now().
@@ -717,9 +716,9 @@ export class BuildingScene extends Phaser.Scene {
     if (this.consoleOpen) {
       // Clicks made on the multiplexer belong to the multiplexer: drop them,
       // or the first frame after it closes would throw a bolt at the cursor.
-      this.throwController.discardQueued();
+      this.throwController.discardQueued(pad);
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad, this.beamOccluders);
+      this.throwController.update(this, delta, this.player.x, this.player.y, pad, intent.direction, this.beamOccluders);
     }
 
     this.audio.update({
@@ -789,7 +788,7 @@ export class BuildingScene extends Phaser.Scene {
    */
   private updateLookAhead(
     dir: Phaser.Math.Vector2,
-    pad: Phaser.Input.Gamepad.Gamepad | undefined
+    pad: Controller | undefined
   ): void {
     const targetX = dir.x * JUICE.camera.lookAheadPx;
     const targetY = dir.y * JUICE.camera.lookAheadPx;
@@ -838,7 +837,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** True when the pad is in use this frame: a stick pushed past the aim deadzone or any button down. */
-  private padShowsInput(pad: Phaser.Input.Gamepad.Gamepad): boolean {
+  private padShowsInput(pad: Controller): boolean {
     return (
       pad.leftStick.length() >= THROW.aimDeadzone ||
       pad.rightStick.length() >= THROW.aimDeadzone ||
@@ -847,7 +846,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** True while the interact control is held: E on keyboard, A on the pad. */
-  private isInteractHeld(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private isInteractHeld(pad: Controller | undefined): boolean {
     if (this.interactKey?.isDown) {
       return true;
     }
@@ -860,7 +859,7 @@ export class BuildingScene extends Phaser.Scene {
    * holding the key cannot refire them. Must be called exactly once per frame
    * because it latches the keyboard edge and tracks the pad button's last state.
    */
-  private isInteractJustPressed(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private isInteractJustPressed(pad: Controller | undefined): boolean {
     const keyEdge = this.interactKey ? Phaser.Input.Keyboard.JustDown(this.interactKey) : false;
     const aDown = pad ? pad.A : false;
     const padEdge = aDown && !this.padInteractWasDown;
@@ -869,7 +868,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** True on the frame Escape or the pad Start button is freshly pressed. */
-  private pausePressed(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private pausePressed(pad: Controller | undefined): boolean {
     const escEdge = this.pauseKey ? Phaser.Input.Keyboard.JustDown(this.pauseKey) : false;
     const startDown = pad?.buttons?.[9]?.pressed ?? false;
     const startEdge = startDown && !this.padStartWasDown;

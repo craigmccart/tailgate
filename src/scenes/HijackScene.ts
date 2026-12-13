@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { ART } from '../config/art';
 import { HIJACK } from '../config/hijack';
@@ -97,8 +98,7 @@ export class HijackScene extends Phaser.Scene {
   }
 
   update(time: number): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.menu.update(pad);
 
     // Grain and scanlines are atmosphere, so they follow SCREEN EFFECTS: off

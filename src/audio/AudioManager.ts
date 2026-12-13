@@ -299,7 +299,7 @@ export class AudioManager {
     this.unlockListeners.arm(
       scene.input as unknown as UnlockEventTarget,
       scene.input.keyboard as unknown as UnlockEventTarget | undefined,
-      scene.input.gamepad as unknown as UnlockEventTarget | undefined
+      scene.input as unknown as UnlockEventTarget
     );
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unlockListeners.dispose());
   }

@@ -1,3 +1,4 @@
+import { readController, type Controller } from '../input/controller';
 import Phaser from 'phaser';
 import { AudioManager } from '../audio/AudioManager';
 import { KIOSK, OPERATIVE, REPORT_PAGE_TWO } from '../config/kiosk';
@@ -219,8 +220,7 @@ export class ReportScene extends Phaser.Scene {
     if (this.exporting) {
       return; // the menu is hidden for the capture; it must not act either
     }
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.updatePageTurn(pad);
     this.menu.update(pad);
   }
@@ -231,7 +231,7 @@ export class ReportScene extends Phaser.Scene {
    * that skipped the reveal never also turns the page. The pad reads rising
    * edges, and its first frame only records what was already held.
    */
-  private updatePageTurn(pad: Phaser.Input.Gamepad.Gamepad | undefined): void {
+  private updatePageTurn(pad: Controller | undefined): void {
     const [left, right, a, d] = this.flipKeys;
     const justDown = (key: Phaser.Input.Keyboard.Key | undefined): boolean =>
       key ? Phaser.Input.Keyboard.JustDown(key) : false;
@@ -398,7 +398,7 @@ export class ReportScene extends Phaser.Scene {
   private armSkip(): void {
     const finish = (): void => this.finishReveal();
     this.input.keyboard?.once('keydown', finish);
-    this.input.gamepad?.once('down', finish);
+    this.input.once('padbutton', finish);
     this.input.once('pointerdown', finish);
   }
 
