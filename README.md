@@ -1,8 +1,8 @@
 # Tailgate
 
-You're a red teamer with a letter of authorisation in one pocket and a rogue device in the other. Three contracts, three sites: Meridian Business Park's Building C, the Halvorsen data centre, and the Trent Valley warehouse. Get in, plant the device, photograph what you can, get out. Write it up.
+You're a red teamer with a letter of authorisation in one pocket and a network test probe in the other. Three contracts, three sites: Meridian Business Park's Building C, the Halvorsen data centre, and the Trent Valley warehouse. Get in, install the probe, photograph what you can, get out. Write it up.
 
-A skippable camera tour shows you the target rack, three entrances and the van. Watch a member of staff step out for a phone break, follow a badge holder or time a run past the courier. A coin can draw a guard away long enough for a photograph. Once the device is in, one patrol switches to closing rounds. The engagement report records your route, evidence and mistakes across two pages.
+A skippable camera tour shows you the target rack, three entrances and the van. Watch a member of staff step out for a phone break, follow a badge holder or time a run past the courier. A coin can draw a guard away long enough for a photograph. Once the probe is in, one patrol switches to closing rounds. The engagement report records your route, evidence and mistakes across two pages.
 
 The three contracts unlock in sequence. Clear one at any rating and the consultancy countersigns the next. Your best rating and time for each contract are saved between sessions.
 
@@ -33,7 +33,7 @@ The alert and report examples use development shortcuts to reach the test positi
 
 An Xbox-style gamepad is the primary control, the keyboard is a full fallback, and every menu works on either.
 
-Press X or Tab on the home screen to see the controls. During the tour, press A, Enter or click to skip. Turn off Screen Effects for a still survey. The silver ring predicts where the coin will land, including when a wall or a closed door gets in the way. Guards investigate the sound. It cannot stun them or affect cameras.
+Press A with the game in focus to wake the controller. The kiosk confirms when the browser sees it. Press X or Tab on the home screen to see the controls. During the tour, press A, Enter or click to skip. Turn off Screen Effects for a still survey. The silver ring predicts where the coin will land, including when a wall or a closed door gets in the way. Guards investigate the sound. It cannot stun them or affect cameras.
 
 ### Gamepad
 
@@ -41,7 +41,7 @@ Press X or Tab on the home screen to see the controls. During the tour, press A,
 | --- | --- |
 | Left stick | Move, and set pace by how far you push |
 | A | Interact, hold to plant or photograph |
-| Right stick / RT | Aim / throw a coin |
+| Right stick / RT | Aim / throw a coin. RT alone throws ahead |
 | Start | Pause |
 | D-pad or stick, A, B | Navigate menus, select, back |
 
@@ -52,6 +52,7 @@ Press X or Tab on the home screen to see the controls. During the tour, press A,
 | WASD or arrows | Move |
 | Shift / C | Creep / run |
 | E | Interact, hold to plant or photograph |
+| Space | Throw a coin in the last direction you moved |
 | Mouse aim, left click | Aim / throw a coin |
 | Esc | Pause |
 | Arrows, Enter, Esc | Navigate menus, select, back |
@@ -71,6 +72,8 @@ Clear a contract at any rating and the next one is countersigned on the consulta
 ## Reading the room
 
 Guards wear their state on their heads. A thin arc over a guard fills as they start to notice you; a "?" means they heard or half saw something and are going to look, and a dashed marker shows the spot they are heading for. A "!" means you are made. While a guard can see you with the "!" up, a ring around it fills over three seconds: that is the radio call that raises the site alert, and breaking line of sight before it closes stops the call. Guards also say what they are thinking, in short lines above their heads, and look around at patrol stops rather than standing still.
+
+After detention, press A or Enter, or click, to restart. Your first checkpoint is just inside your chosen entrance, clear of the staff queue. Installing the probe sets the next checkpoint.
 
 The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The compass direction next to the objective guides you. Each site runs two guards on separate rounds.
 

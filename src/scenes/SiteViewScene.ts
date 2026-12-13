@@ -13,7 +13,7 @@ import { loadedSheetsFor } from '../entities/characterSprite';
 import type { StaffDef } from '../entities/Staff';
 import type { GuardDef } from '../systems/GuardRoster';
 import { getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
-import { uiZoomOf } from '../ui/uiCamera';
+import { onUiResize, uiZoomOf } from '../ui/uiCamera';
 import { fadeIn, fadeOutThen } from '../ui/transitions';
 
 export function motionAllowed(): boolean {
@@ -106,10 +106,14 @@ export class SiteViewScene extends Phaser.Scene {
     this.scale.on('resize', fit);
     this.events.once('shutdown', () => this.scale.off('resize', fit));
     const style = { fontFamily: FONTS.mono, fontSize: '14px', color: PALETTE.text };
-    this.add.rectangle(480, 23, 960, 46, PALETTE_HEX.base);
+    const header = this.add.rectangle(480, 23, 960, 46, PALETTE_HEX.base);
     this.add.text(24, 14, this.level.client + '    /    ' + this.level.name, style);
     this.add.text(936, 14, 'SITE SURVEY', { ...style, color: PALETTE.amber }).setOrigin(1, 0);
-    this.add.rectangle(480, 515, 960, 50, PALETTE_HEX.base);
+    const footer = this.add.rectangle(480, 515, 960, 50, PALETTE_HEX.base);
+    onUiResize(this, extra => {
+      header.setDisplaySize(960 + extra * 2, 46);
+      footer.setDisplaySize(960 + extra * 2, 50);
+    });
     this.title = this.add.text(24, 506, '', style);
     this.add.text(936, 506, 'A  /  ENTER  /  CLICK    SKIP', style).setOrigin(1, 0).setInteractive();
     this.cameras.main.ignore(this.children.list.slice(world.length));

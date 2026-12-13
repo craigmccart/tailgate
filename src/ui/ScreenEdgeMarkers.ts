@@ -36,9 +36,11 @@ export class ScreenEdgeMarkers {
     guards: readonly Guard[]
   ): void {
     this.gfx.clear();
+    const width = cam.width / uiZoom;
+    this.gfx.setX((UI_WIDTH - width) / 2);
     const toEdge = (target: EdgeTarget): EdgePoint => {
       const ui = worldToUi(target.x, target.y, cam, uiZoom);
-      return projectToScreenEdge(ui.x, ui.y, UI_WIDTH, UI_HEIGHT, HUD.edgeInsets);
+      return projectToScreenEdge(ui.x, ui.y, width, UI_HEIGHT, HUD.edgeInsets);
     };
     for (const guard of guards) {
       this.drawGuardChevron(toEdge, playerX, playerY, guard);

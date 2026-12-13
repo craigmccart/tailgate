@@ -10,7 +10,7 @@ import { FieldHud } from '../ui/FieldHud';
 import { ScreenEdgeMarkers } from '../ui/ScreenEdgeMarkers';
 import { detainedWashPlan } from '../ui/detainedWash';
 import { fadeIn } from '../ui/transitions';
-import { fitUiCamera } from '../ui/uiCamera';
+import { fitUiCamera, onUiResize } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
 import type { BuildingScene } from './BuildingScene';
 
@@ -89,12 +89,14 @@ export class FieldOverlayScene extends Phaser.Scene {
 
   /**
    * The DETAINED card: a red wash (only with screen shake on), a dark card,
-   * the heading, and why and where the run picks up. Drawn once per detain; the building restarts soon
-   * after, which stops this scene and takes the card with it.
+   * the cause and the restart point. Wait for the player to continue.
    */
   showDetained(cause: string, resumeAt: string): void {
     const cx = UI_WIDTH / 2;
     const cy = UI_HEIGHT / 2;
+
+    const shade = this.add.rectangle(cx, cy, UI_WIDTH, UI_HEIGHT, PALETTE_HEX.base, 0.72).setDepth(1998);
+    onUiResize(this, extra => shade.setDisplaySize(UI_WIDTH + extra * 2, UI_HEIGHT));
 
     // The red wash is a sudden colour change, so it follows the screen-shake
     // setting like the DETAINED flash. Solid fill, object alpha eased up from
@@ -105,6 +107,7 @@ export class FieldOverlayScene extends Phaser.Scene {
         .rectangle(cx, cy, UI_WIDTH, UI_HEIGHT, PALETTE_HEX.alarm, wash.fillAlpha)
         .setAlpha(wash.fromAlpha)
         .setDepth(1999);
+      onUiResize(this, extra => sheet.setDisplaySize(UI_WIDTH + extra * 2, UI_HEIGHT));
       this.tweens.add({
         targets: sheet,
         alpha: wash.toAlpha,
@@ -113,27 +116,18 @@ export class FieldOverlayScene extends Phaser.Scene {
       });
     }
 
-    this.add.rectangle(cx, cy + 10, 560, 168, PALETTE_HEX.base, 0.82).setDepth(2000);
-    this.add
-      .text(cx, cy - 24, 'DETAINED', {
-        fontFamily: FONTS.display,
-        fontSize: '64px',
-        color: PALETTE.alarm,
-      })
-      .setOrigin(0.5)
-      .setDepth(2001);
-
-    const lines = ['ESCORTED FROM SITE', cause, `RESUMING AT: ${resumeAt}`];
-    lines.forEach((line, i) => {
-      this.add
-        .text(cx, cy + 22 + i * 20, line, {
-          fontFamily: FONTS.mono,
-          fontSize: '13px',
-          color: PALETTE.text,
-        })
-        .setOrigin(0.5)
-        .setDepth(2001);
-    });
+    const { base, text, alarm } = PALETTE_HEX;
+    this.add.rectangle(cx, cy, 534, 260, base, 0.98).setDepth(2000);
+    this.add.rectangle(215, cy, 4, 260, alarm).setDepth(2001);
+    const line = (y: number, value: string, size: number, display = false) =>
+      this.add.text(246, y, value, { fontFamily: display ? FONTS.display : FONTS.mono,
+        fontSize: size + 'px', color: PALETTE.text }).setOrigin(0, 0.5).setDepth(2002);
+    line(171, 'VISITOR PASS   /   A. REYES', 12);
+    line(218, 'Detained', 55, true).setColor(PALETTE.alarm);
+    line(262, cause, 14);
+    this.add.rectangle(cx, 291, 468, 1, text, 0.34).setDepth(2001);
+    line(318, 'Restart point    ' + resumeAt, 13);
+    line(364, 'A  /  Enter  /  Click to continue', 15).setColor(PALETTE.amber);
   }
 
   /**

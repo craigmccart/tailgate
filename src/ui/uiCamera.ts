@@ -8,7 +8,7 @@ import { UI_HEIGHT, UI_WIDTH, canvasSizeFor, uiZoomFor } from './viewport';
 
 /** The UI zoom for a scene's current canvas. */
 export function uiZoomOf(scene: Phaser.Scene): number {
-  return uiZoomFor(scene.scale.width);
+  return uiZoomFor(scene.scale.width, scene.scale.height);
 }
 
 /**
@@ -122,4 +122,25 @@ export function applyRenderScale(game: Phaser.Game): void {
   });
   if (width === game.scale.width && height === game.scale.height) return;
   game.scale.setGameSize(width, height);
+}
+
+/** UI units revealed on either side of the central sheet. */
+export function sideSpace(scene: Phaser.Scene): number {
+  return (scene.scale.width / uiZoomOf(scene) - UI_WIDTH) / 2;
+}
+
+/** Extend a backdrop or a horizontal strip to the window edges. */
+export function onUiResize(scene: Phaser.Scene, fit: (extra: number) => void): void {
+  const update = () => fit(sideSpace(scene));
+  update();
+  scene.scale.on('resize', update);
+  scene.events.once('shutdown', () => scene.scale.off('resize', update));
+}
+
+export function arrivalBackdrop(scene: Phaser.Scene): void {
+  const image = scene.add.image(480, 270, 'arrival');
+  onUiResize(scene, extra => {
+    const width = UI_WIDTH + 2 * extra;
+    image.setDisplaySize(width, UI_HEIGHT * width / UI_WIDTH);
+  });
 }

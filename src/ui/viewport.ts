@@ -18,31 +18,22 @@ export interface CanvasSizeInput {
 }
 
 /**
- * Works out the canvas size in device pixels. First the full-sharpness size:
- * the largest 16 by 9 picture that fits the window, capped at
- * MAX_CANVAS_HEIGHT. Then the player's render scale shrinks that, so 75 percent
- * is always a real step down, even on a 4K screen that would otherwise sit on
- * the cap. It never drops below the 960 by 540 layout unit. Both sides come out
- * even so the 16 by 9 shape stays clean.
+ * Keep a 960 by 540 safe area for the menus. Wider windows reveal more of
+ * the world horizontally. A tall window still fits the whole sheet by width.
  */
 export function canvasSizeFor(input: CanvasSizeInput): { width: number; height: number } {
-  const boxWidth = input.innerWidth * input.devicePixelRatio;
-  const boxHeight = input.innerHeight * input.devicePixelRatio;
-
-  const native = Math.min(boxHeight, (boxWidth * 9) / 16, MAX_CANVAS_HEIGHT);
-  let height = native * input.renderScale;
-  height = Math.max(height, UI_HEIGHT);
-  // Width comes from the unrounded height so rounding never skews the 16 by 9 shape.
-  const width = (height * 16) / 9;
-
-  return { width: toEven(width), height: toEven(height) };
+  // Avoid huge backing textures while a window is minimised or being dragged.
+  const aspect = Math.min(4, Math.max(UI_WIDTH / UI_HEIGHT, input.innerWidth / Math.max(1, input.innerHeight)));
+  const native = Math.min(input.innerWidth * input.devicePixelRatio / aspect,
+    MAX_CANVAS_HEIGHT, 2560 / aspect);
+  const height = Math.max(UI_HEIGHT, native * input.renderScale);
+  return { width: toEven(height * aspect), height: toEven(height) };
 }
 
 function toEven(value: number): number {
   return 2 * Math.round(value / 2);
 }
 
-/** How far to zoom the UI camera so the 960 unit box fills a canvas this wide. */
-export function uiZoomFor(canvasWidth: number): number {
-  return canvasWidth / UI_WIDTH;
+export function uiZoomFor(canvasWidth: number, canvasHeight = Infinity): number {
+  return Math.min(canvasWidth / UI_WIDTH, canvasHeight / UI_HEIGHT);
 }

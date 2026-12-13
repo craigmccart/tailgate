@@ -3,6 +3,7 @@ import { HUD } from '../config/hud';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getSettings } from '../state/settings';
 import type { SpeedState } from '../input/InputState';
+import { onUiResize } from './uiCamera';
 import { UI_WIDTH } from './viewport';
 
 /** Everything the HUD shows this frame. The scene builds it from live state. */
@@ -55,6 +56,9 @@ export class FieldHud {
   private readonly leftText: Phaser.GameObjects.Text;
   private readonly bars: Phaser.GameObjects.Graphics;
   private readonly rightPanel: Phaser.GameObjects.Rectangle;
+  private extra = 0;
+  private readonly title: Phaser.GameObjects.Text;
+  private readonly ribbon: Phaser.GameObjects.Rectangle;
   private readonly rightText: Phaser.GameObjects.Text;
   private readonly loopPanel: Phaser.GameObjects.Rectangle;
   private readonly loopText: Phaser.GameObjects.Text;
@@ -86,6 +90,10 @@ export class FieldHud {
       .setOrigin(1, 0)
       .setDepth(999)
       .setStrokeStyle(1, PALETTE_HEX.amber, 0.35);
+    this.ribbon = scene.add.rectangle(0, marginPx, 1, 1, PALETTE_HEX.amber).setOrigin(1, 0).setDepth(999);
+    this.title = scene.add.text(0, 0, '', {
+      fontFamily: FONTS.display, fontSize: '18px', color: PALETTE.base,
+    }).setOrigin(0, 0.5).setDepth(1000);
     this.rightText = scene.add
       .text(0, marginPx + padY, '', {
         fontFamily: FONTS.mono,
@@ -111,6 +119,12 @@ export class FieldHud {
       })
       .setDepth(1000)
       .setVisible(false);
+    onUiResize(scene, extra => {
+      this.extra = extra;
+      for (const item of [this.leftPanel, this.leftTrim, this.loopPanel]) item.x = marginPx - extra;
+      for (const item of [this.leftText, this.loopText]) item.x = marginPx + padX + 2 - extra;
+      this.bars.x = -extra;
+    });
   }
 
   update(frame: HudFrame): void {
@@ -169,21 +183,20 @@ export class FieldHud {
 
   private updateRight(frame: HudFrame): void {
     const { marginPx, padX, padY } = HUD.chip;
-    const lines = [
-      `OBJECTIVE  ${frame.objective.heading}`,
-      `           ${frame.objective.detail}`,
-      `${HUD.objective.evidence.padEnd(11)}${frame.evidence.done} OF ${frame.evidence.total}`,
-    ];
-    if (frame.disguise === 'worn') {
-      lines.push('HI-VIS     WORN');
-    } else if (frame.disguise === 'blown') {
-      lines.push('HI-VIS     BLOWN');
-    }
-    this.rightText.setText(lines);
-    const width = this.rightText.displayWidth + padX * 2 + 4;
-    const height = this.rightText.displayHeight + padY * 2;
-    this.rightPanel.setSize(width, height);
-    this.rightText.setX(UI_WIDTH - marginPx - width + padX + 2);
+    const scale = getSettings().hudScale;
+    this.title.setText(frame.objective.heading).setScale(scale);
+    const evidence = `${HUD.objective.evidence}  ${frame.evidence.done} OF ${frame.evidence.total}`;
+    const vest = frame.disguise === 'none' ? '' : '   /   HI-VIS ' + frame.disguise.toUpperCase();
+    this.rightText.setText([frame.objective.detail, evidence + vest]);
+    const width = Math.max(this.title.displayWidth, this.rightText.displayWidth, 215) + padX * 2;
+    const band = 29 * scale;
+    const right = UI_WIDTH + this.extra - marginPx;
+    const left = right - width + padX;
+    this.rightPanel.setX(right).setSize(width, band + this.rightText.displayHeight + padY * 2)
+      .setFillStyle(PALETTE_HEX.base, 0.96);
+    this.ribbon.setX(right).setSize(width, band);
+    this.title.setPosition(left, marginPx + band / 2);
+    this.rightText.setPosition(left, marginPx + band + padY);
   }
 
   private updateLoops(frame: HudFrame, scale: number): void {

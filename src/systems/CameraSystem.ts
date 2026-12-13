@@ -252,7 +252,7 @@ export class CameraSystem {
       return `CAMERAS DOWN ${Math.ceil(CAMERAS.breaker.killDurationMs / 1000)}s`;
     }
 
-    return inRange ? '[E] KILL CAMERAS' : null;
+    return inRange ? '[A / E] SWITCH OFF CAMERAS' : null;
   }
 
   private tripBreaker(breaker: BreakerRuntime, now: number): void {

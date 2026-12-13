@@ -82,6 +82,7 @@ export class BriefingScene extends Phaser.Scene {
     this.mono(left, y, `SITE:       ${this.level.site}`, 11, PALETTE.text);
     this.mono(left + 440, y, `DATE:   ${ENGAGEMENT.date}`, 11, PALETTE.text);
     y += 15;
+    this.mono(left, y, 'KIT:        Network test probe (already in your bag)', 11, PALETTE.text);
     this.mono(left + 440, y, `ATTEND: ${ENGAGEMENT.attendance}`, 11, PALETTE.text);
     y += 24;
 

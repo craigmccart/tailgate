@@ -87,7 +87,7 @@ import type { FieldHud, HudFrame } from '../ui/FieldHud';
 import type { ScreenEdgeMarkers } from '../ui/ScreenEdgeMarkers';
 import { fadeIn, fadeOutThen, fadeToScene } from '../ui/transitions';
 import { shakeIntensityFor } from '../ui/cameraShake';
-import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
+import { refreshTextResolution, sideSpace, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
@@ -164,6 +164,9 @@ export class BuildingScene extends Phaser.Scene {
   private guardDebugOn = false;
   private lightingHidden = false;
   private detained = false;
+  private retryArmed = false;
+  private retryAfter = 0;
+  private retryKey?: Phaser.Input.Keyboard.Key;
   private missionOver = false;
   private appliedAlertLevel = -1;
   private closingRounds = false;
@@ -424,6 +427,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.interactKey = this.input.keyboard?.addKey('E');
     this.pauseKey = this.input.keyboard?.addKey('ESC');
+    this.retryKey = this.input.keyboard?.addKey('ENTER');
 
     if (import.meta.env.DEV) {
       const dev = this as unknown as {
@@ -565,6 +569,14 @@ export class BuildingScene extends Phaser.Scene {
     }
 
     if (this.detained || this.missionOver) {
+      if (this.detained && !this.missionOver) {
+        const held = pad?.A || this.retryKey?.isDown || this.input.activePointer.isDown;
+        if (!held) this.retryArmed = true;
+        else if (this.retryArmed && this.time.now >= this.retryAfter) {
+          this.missionOver = true;
+          fadeOutThen(this, () => this.scene.restart());
+        }
+      }
       // Frozen during the DETAINED flash or the handover to the report. The
       // camera's follow still eases on, and the veil is pinned to the world,
       // so it keeps being laid over the view.
@@ -684,7 +696,7 @@ export class BuildingScene extends Phaser.Scene {
     if (objTick.plantedNow) {
       this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
       this.fieldNote = {
-        line: 'DEVICE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
+        line: 'PROBE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
         until: now + 5100,
       };
       // Second checkpoint: immediately after planting the device.
@@ -815,7 +827,7 @@ export class BuildingScene extends Phaser.Scene {
         ? { x: pad.rightStick.x, y: pad.rightStick.y }
         : null;
     const lean = pointerLookAhead({
-      pointerUi: mouseUsable ? { x: pointer.x / zoom, y: pointer.y / zoom } : null,
+      pointerUi: mouseUsable ? { x: pointer.x / zoom - sideSpace(this), y: pointer.y / zoom } : null,
       stick,
       enabled: getSettings().screenEffects,
       maxPx: JUICE.camera.pointerLookAheadPx,
@@ -1019,7 +1031,7 @@ export class BuildingScene extends Phaser.Scene {
   private fitFeedView(cam: Phaser.Cameras.Scene2D.Camera): void {
     const zoom = uiZoomOf(this);
     const { x, y, width, height } = HIJACK.feed;
-    cam.setViewport(x * zoom, y * zoom, width * zoom, height * zoom);
+    cam.setViewport((x + sideSpace(this)) * zoom, y * zoom, width * zoom, height * zoom);
     cam.setZoom(zoom);
   }
 
@@ -1398,12 +1410,13 @@ export class BuildingScene extends Phaser.Scene {
     }
   }
 
-  /** Caught: a sharp DETAINED beat, then fade and reset the run to the last checkpoint. */
+  /** Hold the incident notice until the player is ready to retry. */
   private detain(): void {
     this.closeConsole();
     recordDetain();
     this.detained = true;
     this.physics.pause();
+    setAudioGameplayPaused(true);
     this.edgeMarkers.clear();
 
     // Sudden-motion effects (flash + shake) obey the screen-shake setting.
@@ -1419,15 +1432,14 @@ export class BuildingScene extends Phaser.Scene {
     const tipped =
       cue !== null && this.time.now - cue.atMs <= READABILITY.detain.cameraTipWindowMs;
     const cause = tipped
-      ? `CAUGHT BY PATROL, TIPPED OFF BY CAM ${cue.id.toUpperCase()}`
-      : 'CAUGHT BY SECURITY PATROL';
+      ? `Caught after an alert from ${cue.id.toUpperCase()}`
+      : 'A security patrol caught you.';
     const resumeAt = getMission().checkpoint?.label ?? 'THE VAN';
     // The card itself is screen fixed, so the overlay draws it.
     this.overlay.showDetained(cause, resumeAt);
 
-    this.time.delayedCall(READABILITY.detain.bannerMs, () =>
-      fadeOutThen(this, () => this.scene.restart())
-    );
+    this.retryArmed = false;
+    this.retryAfter = this.time.now + READABILITY.detain.retryDelayMs;
   }
 
   /**

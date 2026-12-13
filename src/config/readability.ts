@@ -22,12 +22,8 @@ export const READABILITY = {
 
   /** The DETAINED banner. */
   detain: {
-    /**
-     * How long the banner (and its cause and resume lines) stays up before
-     * the run resets. Phase 15 added the explanation lines; the old 1200ms
-     * flash was too short to read them, which defeated the point.
-     */
-    bannerMs: 2600,
+    /** Give the notice time to appear before accepting a fresh press. */
+    retryDelayMs: 400,
     /** A camera ping this recent gets named as the tip-off on the banner. */
     cameraTipWindowMs: 12000,
   },
