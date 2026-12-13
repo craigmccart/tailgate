@@ -1,3 +1,4 @@
+import { type Controller } from '../input/controller';
 import Phaser from 'phaser';
 import { INPUT } from '../config/input';
 import { PALETTE_HEX } from '../config/palette';
@@ -12,7 +13,7 @@ import { pointerAimPoint, stickAimPoint, type AimPoint } from './aimPoint';
 /**
  * Handles the distraction throw: aiming, the throw trigger, the live coins and
  * the aim reticle. Aim is by mouse (keyboard players) or the right stick
- * (gamepad); throw is left-click or the right trigger. Kept out of the scene so
+ * (gamepad); throw is Space, left-click or the right trigger. Kept out of the scene so
  * the scene just calls update() and reads how many coins are left.
  *
  * When a coin lands it calls the onNoise callback with the landing spot; the
@@ -23,7 +24,9 @@ export class ThrowController {
   private readonly coins: Coin[] = [];
   private readonly reticle: Phaser.GameObjects.Graphics;
   private readonly aimDisplay = new AimDisplayState();
-  private prevPadThrow = false;
+  private readonly throwKey?: Phaser.Input.Keyboard.Key;
+  private throwHeld = false;
+  private readonly forward = new Phaser.Math.Vector2(1, 0);
   private pointerThrowQueued = false;
   /** When the window last regained focus, to swallow the refocus click. */
   private refocusedAt = 0;
@@ -36,6 +39,7 @@ export class ThrowController {
     private readonly onThrow: () => void = () => {},
     private readonly onImpact: (x: number, y: number) => void = () => {}
   ) {
+    this.throwKey = scene.input.keyboard?.addKey('SPACE');
     this.onNoise = onNoise;
     this.boltsLeft = initialBolts;
     this.reticle = scene.add.graphics().setDepth(45);
@@ -62,7 +66,8 @@ export class ThrowController {
    * not fire (the CCTV console is open, so clicks belong to the multiplexer),
    * otherwise a click made there would launch a coin the moment it closes.
    */
-  discardQueued(): void {
+  discardQueued(pad?: Controller): void {
+    this.throwHeld = !!this.throwKey?.isDown || (pad?.R2 ?? 0) > 0.5;
     this.pointerThrowQueued = false;
   }
 
@@ -93,12 +98,20 @@ export class ThrowController {
     dtMs: number,
     playerX: number,
     playerY: number,
-    pad: Phaser.Input.Gamepad.Gamepad | undefined,
+    pad: Controller | undefined,
+    direction: Phaser.Math.Vector2,
     solids: readonly Rect[]
   ): void {
-    const controllerEngaged =
-      pad !== undefined && pad.rightStick.length() >= THROW.aimDeadzone;
-    const aim = this.computeAim(scene, playerX, playerY, pad);
+    if (direction.lengthSq()) this.forward.copy(direction);
+    const aiming = pad && pad.rightStick.length() >= THROW.aimDeadzone;
+    const held = !!this.throwKey?.isDown || (pad?.R2 ?? 0) > 0.5;
+    const quickThrow = held && !this.throwHeld;
+    this.throwHeld = held;
+    // A quick toss follows the last movement, never a parked mouse cursor.
+    const controllerEngaged = !!aiming || quickThrow;
+    const aim = quickThrow && !aiming
+      ? stickAimPoint(playerX, playerY, this.forward.x, this.forward.y, THROW.maxRangePx)
+      : this.computeAim(scene, playerX, playerY, pad);
     const pointer = scene.input.activePointer;
     const display = this.aimDisplay.update({
       dtMs,
@@ -120,10 +133,8 @@ export class ThrowController {
       this.reticle.strokeEllipse(landing.x, landing.y, 16, 10);
     }
 
-    const padThrow = pad !== undefined && pad.R2 > 0.5;
-    const throwRequested = this.pointerThrowQueued || (padThrow && !this.prevPadThrow);
+    const throwRequested = this.pointerThrowQueued || quickThrow;
     this.pointerThrowQueued = false;
-    this.prevPadThrow = padThrow;
 
     if (throwRequested && this.boltsLeft > 0) {
       this.onThrow();
@@ -151,7 +162,7 @@ export class ThrowController {
     scene: Phaser.Scene,
     px: number,
     py: number,
-    pad: Phaser.Input.Gamepad.Gamepad | undefined
+    pad: Controller | undefined
   ): AimPoint {
     if (pad && pad.rightStick.length() >= THROW.aimDeadzone) {
       return stickAimPoint(px, py, pad.rightStick.x, pad.rightStick.y, THROW.maxRangePx);

@@ -1,3 +1,4 @@
+import { type Controller } from '../input/controller';
 import Phaser from 'phaser';
 import { FONTS, PALETTE } from '../config/palette';
 
@@ -115,7 +116,7 @@ export class MenuController {
   }
 
   /** Advances the menu one frame. Pass the active pad, or undefined if none. */
-  update(pad: Phaser.Input.Gamepad.Gamepad | undefined): void {
+  update(pad: Controller | undefined): void {
     const now = this.scene.time.now;
 
     const padUp = pad ? pad.up || pad.leftStick.y < -STICK_THRESHOLD : false;

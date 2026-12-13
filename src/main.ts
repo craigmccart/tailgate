@@ -77,7 +77,7 @@ async function boot(): Promise<void> {
       arcade: { debug: false },
     },
     input: {
-      gamepad: true,
+      gamepad: false, // Read live browser snapshots in input/controller.ts.,
     },
     // The kiosk boots first; it opens the contract schedule, which starts the
     // building. Pause and settings are overlays launched on top. Phaser draws

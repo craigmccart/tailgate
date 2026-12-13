@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import { MIX_CONTROLS, setMixVolume } from '../state/settings';
 import Phaser from 'phaser';
 import { applyMixVolumes, setAudioMasterVolume, setAudioMuted } from '../audio/AudioManager';
@@ -155,8 +156,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.menu.update(pad);
   }
 

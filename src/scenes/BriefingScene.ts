@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { ENGAGEMENT } from '../config/engagement';
 import { KIOSK } from '../config/kiosk';
@@ -102,8 +103,7 @@ export class BriefingScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.menu.update(pad);
   }
 
@@ -153,7 +153,7 @@ export class BriefingScene extends Phaser.Scene {
   private armSkip(): void {
     const finish = (): void => this.finishPrint();
     this.input.keyboard?.once('keydown', finish);
-    this.input.gamepad?.once('down', finish);
+    this.input.once('padbutton', finish);
     this.input.once('pointerdown', finish);
   }
 
