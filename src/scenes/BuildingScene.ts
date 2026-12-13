@@ -54,6 +54,7 @@ import { addRackGlows } from '../systems/rackGlows';
 import { SurfaceLight } from '../systems/surfaceLight';
 import { NavGrid } from '../systems/NavGrid';
 import type { Rect } from '../systems/occlusion';
+import { furnitureBounds } from '../world/footprints';
 import type { PickupPoint, WallRect, ZoneRect } from '../world/BuildingMap';
 import {
   getMission,
@@ -144,6 +145,7 @@ export class BuildingScene extends Phaser.Scene {
   private feedTreatment!: FeedTreatment;
   private audio!: AudioManager;
   private mapZones: ZoneRect[] = [];
+  private obstacles: WallRect[] = [];
   private mapWalls: WallRect[] = [];
   /**
    * What stops the guards' torch beams on screen: the walls plus the doors
@@ -310,13 +312,16 @@ export class BuildingScene extends Phaser.Scene {
 
     const map = new BuildingMap(this, this.mapKey);
     this.mapZones = map.zones;
+    const camerasData = this.cache.json.get(this.cameraDataKey) as CamerasData | undefined;
+    const furniture = furnitureBounds(map.props, camerasData?.console);
+    this.obstacles = [...map.walls, ...furniture];
     this.mapWalls = map.walls;
     // The first frame's beams need something to stop at before any door is read.
     this.beamOccluders = map.walls;
     // Phase 20 playtest fix: guards need a real map to walk, not a straight line
     // at whatever they are chasing. Built once here from the wall data, before
     // anything that navigates exists.
-    this.navGrid = new NavGrid(map.widthInPixels, map.heightInPixels, map.walls);
+    this.navGrid = new NavGrid(map.widthInPixels, map.heightInPixels, this.obstacles);
     this.world = new WorldRenderer(this, map, this.level.id);
     this.lightModel = new LightModel(map.zones, map.lights, map.walls);
     // The light the player sees stops at the same walls and shut doors. Its
@@ -338,13 +343,12 @@ export class BuildingScene extends Phaser.Scene {
     const startX = checkpoint?.x ?? map.spawn.x;
     const startY = checkpoint?.y ?? map.spawn.y;
     this.player = new Player(this, startX, startY);
-    this.buildWalls(map);
+    this.buildWalls();
     this.spawnGuards(map);
     this.spawnDoors(map);
     this.spawnStaff();
     this.wireDoorColliders();
     this.objectives = new ObjectiveSystem(this, map.objectives, map.spawn.clone());
-    const camerasData = this.cache.json.get(this.cameraDataKey) as CamerasData | undefined;
     this.cameraSystem = new CameraSystem(this, map.walls, camerasData);
     this.consoleOpen = false;
     this.feedCam = undefined;
@@ -718,7 +722,7 @@ export class BuildingScene extends Phaser.Scene {
       // or the first frame after it closes would throw a bolt at the cursor.
       this.throwController.discardQueued(pad);
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad, intent.direction, this.beamOccluders);
+      this.throwController.update(this, delta, this.player.x, this.player.y, pad, intent.direction, [...this.obstacles, ...closedDoors]);
     }
 
     this.audio.update({
@@ -909,7 +913,7 @@ export class BuildingScene extends Phaser.Scene {
       this.openConsole();
       return null;
     }
-    return '[E] SECURITY CONSOLE';
+    return '[A / E] SECURITY CONSOLE';
   }
 
   private openConsole(): void {
@@ -1124,7 +1128,7 @@ export class BuildingScene extends Phaser.Scene {
         this.refreshDisguiseCast();
         return null;
       }
-      return '[E] TAKE HI-VIS VEST';
+      return '[A / E] TAKE HI-VIS VEST';
     }
     return null;
   }
@@ -1249,11 +1253,14 @@ export class BuildingScene extends Phaser.Scene {
     // First checkpoint: the first time the player stands in an interior zone,
     // guaranteed clear of every doorway by the hold above.
     if (this.playerWasOutside && !outside && !getMission().checkpoint) {
+      // A reset starts every shift at its first stop. Keep clear of that
+      // queue and the closed door while staying in the same entrance room.
+      const entry = this.lastDoorId ? this.level.restartPoints?.[this.lastDoorId] : undefined;
       setCheckpoint({
-        x: this.player.x,
-        y: this.player.y,
+        x: entry?.x ?? this.player.x,
+        y: entry?.y ?? this.player.y,
         bolts: this.throwController.remaining,
-        label: this.lastDoorId ? `${this.lastDoorId.toUpperCase()} DOOR` : 'SIGN-IN POINT',
+        label: entry?.label ?? 'SIGN-IN POINT',
       });
     }
     this.playerWasOutside = outside;
@@ -1625,10 +1632,10 @@ export class BuildingScene extends Phaser.Scene {
     }
   }
 
-  /** Turns each wall rectangle from the map into a static collision body. */
-  private buildWalls(map: BuildingMap): void {
+  /** Turns each wall and furniture footprint into a static collision body. */
+  private buildWalls(): void {
     this.walls = this.physics.add.staticGroup();
-    for (const wall of map.walls) {
+    for (const wall of this.obstacles) {
       // Tiled gives the top-left corner; Arcade bodies position by centre.
       const centreX = wall.x + wall.width / 2;
       const centreY = wall.y + wall.height / 2;
