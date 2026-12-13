@@ -110,7 +110,7 @@ export class ObjectiveSystem {
         const pct = Math.min(this.holdMs / needed, 1);
         tick.prompt =
           nearest.kind === 'plant'
-            ? `PLANTING DEVICE... ${Math.round(pct * 100)}%`
+            ? `INSTALLING PROBE... ${Math.round(pct * 100)}%`
             : `PHOTOGRAPHING... ${Math.round(pct * 100)}%`;
         this.drawProgress(frame.playerX, frame.playerY, pct, nearest);
         if (this.holdMs >= needed) {
@@ -121,7 +121,7 @@ export class ObjectiveSystem {
       this.cancelHold();
       if (nearest) {
         tick.prompt =
-          nearest.kind === 'plant' ? '[A / E] HOLD TO PLANT DEVICE' :
+          nearest.kind === 'plant' ? '[A / E] HOLD TO INSTALL NETWORK PROBE' :
             nearest.id === 'workstation' ? '[A / E] PHOTOGRAPH UNLOCKED SCREEN' : '[A / E] PHOTOGRAPH PASSWORD NOTE';
       }
     }

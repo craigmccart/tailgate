@@ -1,6 +1,6 @@
 /**
  * Meta UI motion tuning and the operative's identity: the sign-in kiosk, the
- * contract schedule's stamps, the printed briefing sheet and Engagement Report,
+ * engagement briefing sheet and Engagement Report,
  * the pause badge's hang on its lanyard, and the name, badge id and photo
  * frames printed on the kiosk badge, the pause card and the report.
  * Presentation only, no gameplay maths. This is the file Craig edits to calm,
@@ -91,20 +91,6 @@ export const KIOSK = {
      */
     restTiltRad: -0.07,
     restAlpha: 0.92,
-  },
-
-  /** Selection feedback on the contract schedule's cards. */
-  cardSelect: {
-    /** Peak opacity of the amber ring around the selected card. */
-    glowAlpha: 0.28,
-    /** How far outside the card the ring sits, px. */
-    insetPx: 6,
-    /** Cross-fade as the ring moves card to card, ms. Short: never laggy. */
-    fadeMs: 180,
-    /** One-shot shimmer on a redacted card's bars as it is selected, ms. */
-    shimmerMs: 320,
-    /** How much the bars brighten at the peak of that shimmer. */
-    shimmerAlphaLift: 0.22,
   },
 
   /** The printed reveal on the briefing sheet and the Engagement Report. */

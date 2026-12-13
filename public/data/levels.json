@@ -13,7 +13,7 @@
       "name": "BUILDING C",
       "client": "MERIDIAN BUSINESS PARK",
       "site": "BUILDING C",
-      "scope": "PLANT ROGUE DEVICE ON RACK 4. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "FIT YOUR NETWORK TEST PROBE ON RACK 4. PHOTOGRAPH OPTIONAL EVIDENCE.",
       "ref": "ENG-2026-0417/C",
       "map": "maps/building-c.json",
       "guards": "data/building-c/guards.json",
@@ -47,8 +47,8 @@
         { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. WATCH FOR THE OPEN SIGN." },
         { "id": "reception", "x": 1180, "y": 1290, "radiusPx": 170, "text": "STAFF BADGE THROUGH HERE. SLIP IN CLOSE BEHIND THEM." },
         { "id": "breaker", "x": 300, "y": 1040, "radiusPx": 140, "text": "THIS BREAKER BLINDS THE SERVER CAMERAS FOR A SPELL. THE REST STAY LIVE." },
-        { "id": "console", "x": 1880, "y": 560, "radiusPx": 150, "text": "AN UNATTENDED CONSOLE. LOOP A FEED AND ITS CAMERA SEES YESTERDAY." },
-        { "id": "server-room", "x": 2110, "y": 700, "radiusPx": 150, "text": "SERVER ROOM. FIND RACK 4, THEN HOLD A OR E TO PLANT THE DEVICE." }
+        { "id": "console", "x": 1880, "y": 560, "radiusPx": 150, "text": "AN UNATTENDED CONSOLE. LOOP ONE FEED TO SLIP PAST ITS CAMERA." },
+        { "id": "server-room", "x": 2110, "y": 700, "radiusPx": 150, "text": "SERVER ROOM. FIND RACK 4, THEN HOLD A OR E TO INSTALL YOUR PROBE." }
       ]
     },
     {
@@ -64,7 +64,7 @@
       "name": "DATA CENTRE",
       "client": "HALVORSEN DATA SERVICES",
       "site": "MERIDIAN DC-2",
-      "scope": "PLANT ROGUE DEVICE IN THE HOSTING CAGE. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "FIT YOUR NETWORK TEST PROBE IN THE HOSTING CAGE. PHOTOGRAPH OPTIONAL EVIDENCE.",
       "ref": "ENG-2026-0522/D",
       "map": "maps/data-centre.json",
       "guards": "data/data-centre/guards.json",
@@ -113,7 +113,7 @@
       "name": "DISTRIBUTION WAREHOUSE",
       "client": "TRENT VALLEY DISTRIBUTION",
       "site": "UNIT 9, TRENT VALLEY PARK",
-      "scope": "PLANT ROGUE DEVICE ON THE COMMS RACK. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "FIT YOUR NETWORK TEST PROBE ON THE COMMS RACK. PHOTOGRAPH OPTIONAL EVIDENCE.",
       "ref": "ENG-2026-0640/W",
       "map": "maps/warehouse.json",
       "guards": "data/warehouse/guards.json",

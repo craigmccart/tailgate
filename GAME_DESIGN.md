@@ -228,6 +228,10 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 
 **Phase 30, playtest build.** The Controls sheet explains the coin and its silver landing ring. The site survey shows the crew at their first stops and names the entrances and rack during the wide shot. The playtest build includes fresh screenshots and a review of the complete campaign.
 
+**Phase 31, playtest fixes.** The engagement schedule follows the visitor kiosk and skips locked contracts. Read the active Xbox controller across browser slots. RT alone or Space throws a coin ahead. The wide field view keeps the objective and its bearing at the right edge. The network test probe is already in the consultant's kit. The CCTV console explains what a loop does and how long it lasts. A detention notice waits for confirmation. Entrance restarts use a clear spot in the same room. Guards build suspicion 8 percent more slowly and chase the last sighting when contact breaks. Furniture affects movement, pathfinding and coin landings. The server room vent is a short floor grille.
+
+Done when the checks pass, the entrance checkpoints and objective routes are tested across all three jobs, and the preview is available for a physical controller check.
+
 ## v2 parking lot (still parked, do not build)
 
 Takedowns and body management, roof ingress, daily-seed leaderboard, mobile and touch support. (Report sharing as an image was un-parked into Phase 14.)

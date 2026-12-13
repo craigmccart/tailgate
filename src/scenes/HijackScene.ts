@@ -7,7 +7,7 @@ import { getSettings } from '../state/settings';
 import type { FeedInfo } from '../systems/CameraSystem';
 import { grainStep } from '../systems/grainStep';
 import { MenuController } from '../ui/MenuController';
-import { fitUiCamera } from '../ui/uiCamera';
+import { fitUiCamera, onUiResize } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
 import type { BuildingScene } from './BuildingScene';
 
@@ -66,10 +66,10 @@ export class HijackScene extends Phaser.Scene {
       })
       .setOrigin(1, 0);
     this.chargesText = this.add
-      .text(480, 452, '', { fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.text })
+      .text(790, 284, '', { fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.text })
       .setOrigin(0.5);
     this.statusLine = this.add
-      .text(480, 524, '', { fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.text })
+      .text(480, 58, '', { fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.text })
       .setOrigin(0.5);
 
     this.menu = new MenuController(
@@ -77,14 +77,14 @@ export class HijackScene extends Phaser.Scene {
       [
         {
           kind: 'value',
-          label: 'FEED',
+          label: 'Camera',
           repeatable: false,
           getDisplay: () => this.feedDisplay(),
           adjust: (dir) => this.cycleFeed(dir),
         },
-        { kind: 'action', label: 'LOOP THIS FEED', onSelect: () => this.loopFeed() },
+        { kind: 'action', label: 'Loop this feed', onSelect: () => this.loopFeed() },
       ],
-      { x: 480, top: 472, rowHeight: 26, width: 440, labelSize: 14, valueSize: 14 },
+      { x: 793, top: 344, rowHeight: 52, width: 208, labelSize: 17, valueSize: 16 },
       { onBack: () => this.building.hijackClose() }
     );
 
@@ -94,7 +94,7 @@ export class HijackScene extends Phaser.Scene {
 
     // A blinking REC pip in the bezel corner: the feed is being watched.
     const rec = this.add.circle(FEED.x + FEED.width - 14, FEED.y + 14, 4, PALETTE_HEX.amber);
-    this.tweens.add({ targets: rec, alpha: 0.15, duration: 650, yoyo: true, repeat: -1 });
+    if (getSettings().screenEffects) this.tweens.add({ targets: rec, alpha: 0.15, duration: 1100, yoyo: true, repeat: -1 });
   }
 
   update(time: number): void {
@@ -123,8 +123,9 @@ export class HijackScene extends Phaser.Scene {
       feed ? `CAM ${pad2(this.feedIndex + 1)} / ${feed.id.toUpperCase()}` : 'NO SIGNAL'
     );
     this.feedStatus.setText(feed ? feedStatusText(feed) : '');
-    this.feedStatus.setColor(feed && feed.frozenRemainingMs > 0 ? PALETTE.amber : PALETTE.text);
-    this.chargesText.setText(`LOOP CHARGES REMAINING: ${info.chargesRemaining}`);
+    const colour = feed && feed.frozenRemainingMs > 0 ? PALETTE.amber : PALETTE.text;
+    if (this.feedStatus.style.color !== colour) this.feedStatus.setColor(colour);
+    this.chargesText.setText(`Charges remaining ${info.chargesRemaining}`);
   }
 
   private feedDisplay(): string {
@@ -151,7 +152,7 @@ export class HijackScene extends Phaser.Scene {
     const result = this.building.hijackFreeze(feed.id);
     const line =
       result === 'frozen'
-        ? `FEED LOOPED: ${feed.id} IS BLIND FOR ${Math.round(HIJACK.freezeDurationMs / 1000)}s`
+        ? 'Recording looped. Leave the console to move.'
         : result === 'no-charges'
           ? 'NO LOOP CHARGES REMAINING'
           : result === 'offline'
@@ -162,42 +163,34 @@ export class HijackScene extends Phaser.Scene {
 
   /** The dark terminal chrome with a hole where the live feed shows through. */
   private drawChrome(): void {
-    const w = UI_WIDTH;
-    const h = UI_HEIGHT;
-    const alpha = 0.94;
-    // Four slabs around the feed cut-out; the building renders through the gap.
-    this.add.rectangle(w / 2, FEED.y / 2, w, FEED.y, PALETTE_HEX.base, alpha);
-    const bottomY = FEED.y + FEED.height;
-    this.add.rectangle(w / 2, (h + bottomY) / 2, w, h - bottomY, PALETTE_HEX.base, alpha);
-    this.add.rectangle(FEED.x / 2, FEED.y + FEED.height / 2, FEED.x, FEED.height, PALETTE_HEX.base, alpha);
-    const rightX = FEED.x + FEED.width;
-    this.add.rectangle((w + rightX) / 2, FEED.y + FEED.height / 2, w - rightX, FEED.height, PALETTE_HEX.base, alpha);
-
-    // Bezel, header and the terminal strapline.
-    this.add
-      .rectangle(FEED.x + FEED.width / 2, FEED.y + FEED.height / 2, FEED.width, FEED.height)
-      .setStrokeStyle(2, PALETTE_HEX.amber, 0.9);
-    this.add
-      .text(480, 44, 'CCTV MULTIPLEXER', {
-        fontFamily: FONTS.display,
-        fontSize: '30px',
-        color: PALETTE.amber,
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(480, 78, 'SECURITY OFFICE TERMINAL / AUTHORISED OPERATORS ONLY', {
-        fontFamily: FONTS.mono,
-        fontSize: '11px',
-        color: PALETTE.text,
-      })
-      .setOrigin(0.5);
-    this.add
-      .text(480, 508, 'LEFT/RIGHT CYCLE FEED   A/ENTER SELECT   B/ESC EXIT', {
-        fontFamily: FONTS.mono,
-        fontSize: '10px',
-        color: PALETTE.text,
-      })
-      .setOrigin(0.5);
+    const { base, text, amber } = PALETTE_HEX;
+    const mid = FEED.y + FEED.height / 2;
+    const bottom = FEED.y + FEED.height;
+    const right = FEED.x + FEED.width;
+    // A clear aperture for the live camera, also on ultrawide screens.
+    const shade = this.add.graphics();
+    onUiResize(this, extra => {
+      const width = UI_WIDTH + extra * 2;
+      shade.clear().fillStyle(base, 0.96)
+        .fillRect(-extra, 0, width, FEED.y)
+        .fillRect(-extra, bottom, width, UI_HEIGHT - bottom)
+        .fillRect(-extra, FEED.y, FEED.x + extra, FEED.height)
+        .fillRect(right, FEED.y, UI_WIDTH + extra - right, FEED.height);
+    });
+    this.add.rectangle(FEED.x + FEED.width / 2, mid, FEED.width, FEED.height)
+      .setStrokeStyle(1, amber);
+    const label = (x: number, y: number, copy: string, size: number, display = false) =>
+      this.add.text(x, y, copy, { fontFamily: display ? FONTS.display : FONTS.mono,
+        fontSize: size + 'px', color: PALETTE.text, lineSpacing: 6 }).setOrigin(0, 0.5);
+    label(38, 53, 'Security cameras', 39, true);
+    label(923, 55, 'B / Esc    Close console', 14).setOrigin(1, 0.5);
+    label(678, 133, 'Loop a recording', 28, true).setColor(PALETTE.amber);
+    const seconds = Math.round(HIJACK.freezeDurationMs / 1000);
+    label(679, 211, `For ${seconds} seconds this camera\nwon’t spot you. Guards and\nother cameras still can.`, 14);
+    this.add.rectangle(792, 310, 235, 1, text, 0.35);
+    label(38, 503, 'Left / Right   Change camera', 12);
+    label(923, 503, 'Down then A / Enter   Loop', 12).setOrigin(1, 0.5);
+    this.add.rectangle(480, 476, 884, 1, text, 0.25);
   }
 
   /**
@@ -238,6 +231,7 @@ export class HijackScene extends Phaser.Scene {
     this.add.rectangle(FEED.x + edge / 2, cy, edge, FEED.height, PALETTE_HEX.base, v);
     this.add.rectangle(FEED.x + FEED.width - edge / 2, cy, edge, FEED.height, PALETTE_HEX.base, v);
 
+    if (!effectsOn) return;
     // The roll bar: one soft band crawling down the tube on a loop.
     const bar = this.add.rectangle(
       cx,

@@ -7,6 +7,9 @@ import { FONTS, PALETTE } from '../config/palette';
  */
 export interface MenuAction {
   kind: 'action';
+  disabled?: boolean;
+  /** Leave room below a title for a second line on the schedule. */
+  labelOffset?: number;
   label: string;
   onSelect: () => void;
 }
@@ -210,16 +213,19 @@ export class MenuController {
     this.caret.setVisible(!this.style.buttons);
     this.items.forEach((item, i) => {
       const y = top + i * rowHeight;
+      const disabled = item.kind === 'action' && item.disabled;
       if (this.style.buttons) {
         const fill = this.scene.add.rectangle(x, y, width, rowHeight - 7, 0x0e1116, 0.72)
           .setDepth(4).setInteractive({ useHandCursor: true });
         fill.on('pointerover', () => this.setIndex(i));
         fill.on('pointerdown', () => { this.setIndex(i); this.activate(); });
+        if (disabled) fill.disableInteractive();
         this.buttonFills.push(fill);
       }
 
+      const offset = item.kind === 'action' ? item.labelOffset ?? 0 : 0;
       const label = this.scene.add
-        .text(leftX + (this.style.buttons ? 17 : 0), y, item.label, {
+        .text(leftX + (this.style.buttons ? 17 : 0), y + offset, item.label, {
           fontFamily: this.style.buttons ? FONTS.display : FONTS.mono,
           fontSize: `${labelSize}px`,
           color: PALETTE.text,
@@ -232,6 +238,7 @@ export class MenuController {
         this.setIndex(i);
         this.activate();
       });
+      if (disabled) label.disableInteractive().setAlpha(0.72);
       this.labels.push(label);
 
       if (item.kind === 'value') {
@@ -261,7 +268,13 @@ export class MenuController {
   private move(dir: number): void {
     const step = dir < 0 ? -1 : 1;
     const n = this.items.length;
-    this.index = (this.index + step + n) % n;
+    for (let offset = 1; offset <= n; offset++) {
+      const next = (this.index + step * offset + n) % n;
+      const item = this.items[next];
+      if (item.kind === 'action' && item.disabled) continue;
+      this.index = next;
+      break;
+    }
     this.refresh();
   }
 
@@ -272,7 +285,7 @@ export class MenuController {
 
   private activate(): void {
     const item = this.items[this.index];
-    if (item.kind === 'action') {
+    if (item.kind === 'action' && !item.disabled) {
       item.onSelect();
     }
   }

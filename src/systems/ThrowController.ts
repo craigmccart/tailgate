@@ -24,7 +24,7 @@ export class ThrowController {
   private readonly coins: Coin[] = [];
   private readonly reticle: Phaser.GameObjects.Graphics;
   private readonly aimDisplay = new AimDisplayState();
-  private readonly throwKey?: Phaser.Input.Keyboard.Key;
+  private spaceQueued = false;
   private throwHeld = false;
   private readonly forward = new Phaser.Math.Vector2(1, 0);
   private pointerThrowQueued = false;
@@ -39,7 +39,7 @@ export class ThrowController {
     private readonly onThrow: () => void = () => {},
     private readonly onImpact: (x: number, y: number) => void = () => {}
   ) {
-    this.throwKey = scene.input.keyboard?.addKey('SPACE');
+    scene.input.keyboard?.addKey('SPACE').on('down', () => { this.spaceQueued = true; });
     this.onNoise = onNoise;
     this.boltsLeft = initialBolts;
     this.reticle = scene.add.graphics().setDepth(45);
@@ -67,7 +67,8 @@ export class ThrowController {
    * otherwise a click made there would launch a coin the moment it closes.
    */
   discardQueued(pad?: Controller): void {
-    this.throwHeld = !!this.throwKey?.isDown || (pad?.R2 ?? 0) > 0.5;
+    this.spaceQueued = false;
+    this.throwHeld = (pad?.R2 ?? 0) > 0.5;
     this.pointerThrowQueued = false;
   }
 
@@ -104,8 +105,9 @@ export class ThrowController {
   ): void {
     if (direction.lengthSq()) this.forward.copy(direction);
     const aiming = pad && pad.rightStick.length() >= THROW.aimDeadzone;
-    const held = !!this.throwKey?.isDown || (pad?.R2 ?? 0) > 0.5;
-    const quickThrow = held && !this.throwHeld;
+    const held = (pad?.R2 ?? 0) > 0.5;
+    const quickThrow = this.spaceQueued || (held && !this.throwHeld);
+    this.spaceQueued = false;
     this.throwHeld = held;
     // A quick toss follows the last movement, never a parked mouse cursor.
     const controllerEngaged = !!aiming || quickThrow;

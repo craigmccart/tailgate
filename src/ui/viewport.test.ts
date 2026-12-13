@@ -23,8 +23,17 @@ describe('canvasSizeFor', () => {
       .toEqual({ width: 1280, height: 720 });
   });
   it('never drops below the 960 by 540 layout unit', () => {
-    expect(canvasSizeFor({ innerWidth: 800, innerHeight: 400, devicePixelRatio: 1, renderScale: 1 }))
+    expect(canvasSizeFor({ innerWidth: 800, innerHeight: 450, devicePixelRatio: 1, renderScale: 1 }))
       .toEqual({ width: 960, height: 540 });
+  });
+  it('retains the aspect of a small wide window at minimum resolution', () => {
+    expect(canvasSizeFor({ innerWidth: 800, innerHeight: 400, devicePixelRatio: 1, renderScale: 1 }))
+      .toEqual({ width: 1080, height: 540 });
+  });
+  it('reveals the full width at 2560 by 1146 without changing proportions', () => {
+    const size = canvasSizeFor({ innerWidth: 2560, innerHeight: 1146, devicePixelRatio: 1, renderScale: 1 });
+    expect(size).toEqual({ width: 2560, height: 1146 });
+    expect(uiZoomFor(size.width, size.height)).toBeCloseTo(1146 / 540);
   });
   it('letterboxes a tall window by width', () => {
     expect(canvasSizeFor({ innerWidth: 1000, innerHeight: 2000, devicePixelRatio: 2, renderScale: 1 }))

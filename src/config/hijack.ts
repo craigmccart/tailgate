@@ -30,7 +30,7 @@ export const HIJACK = {
   lockoutAlertLevel: 2,
 
   /** The live feed viewport on the multiplexer screen, in screen pixels. */
-  feed: { x: 180, y: 110, width: 600, height: 320 },
+  feed: { x: 38, y: 110, width: 600, height: 320 },
 
   /** Cone colour while a camera's feed is looped. Paired with a dashed edge,
    * a halted sweep and a ring pip, so the state is never colour alone. */
