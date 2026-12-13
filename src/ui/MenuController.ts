@@ -109,6 +109,11 @@ export class MenuController {
       ...style,
     };
 
+    // Returning from Settings is another handover. Ignore the B press
+    // that closed it until the player releases it on the previous screen.
+    const resetInput = () => { this.primed = false; };
+    scene.events.on(Phaser.Scenes.Events.RESUME, resetInput);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.RESUME, resetInput));
     this.buildKeys();
     this.buildRows();
     this.refresh();
@@ -133,6 +138,10 @@ export class MenuController {
     // (the A/Enter that opened this menu) does not immediately fire.
     if (!this.primed) {
       this.prevPad = { up: padUp, down: padDown, left: padLeft, right: padRight, a: padA, b: padB };
+      // A walking stick held while pausing must not scroll into Restart.
+      // Only a release or a deliberate change of direction starts a repeat.
+      this.repeatState.v = { dir: this.dirValue(padUp, padDown), nextAt: Infinity };
+      this.repeatState.h = { dir: this.dirValue(padLeft, padRight), nextAt: Infinity };
       this.primed = true;
       return;
     }
