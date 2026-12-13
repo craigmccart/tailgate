@@ -41,6 +41,8 @@ export interface MenuStyle {
   width: number;
   labelSize?: number;
   valueSize?: number;
+  /** Larger sign-in actions with a full-width hit area. */
+  buttons?: boolean;
 }
 
 /** Delay before a held direction starts repeating, and the repeat interval, ms. */
@@ -67,6 +69,7 @@ export class MenuController {
 
   private index = 0;
   private caret!: Phaser.GameObjects.Text;
+  private readonly buttonFills: Phaser.GameObjects.Rectangle[] = [];
   private readonly labels: Phaser.GameObjects.Text[] = [];
   private readonly values: (Phaser.GameObjects.Text | null)[] = [];
 
@@ -96,6 +99,7 @@ export class MenuController {
     this.items = items;
     this.onBack = opts.onBack;
     this.style = {
+      buttons: false,
       labelSize: 18,
       valueSize: 16,
       ...style,
@@ -202,12 +206,20 @@ export class MenuController {
       .setOrigin(0.5)
       .setDepth(5);
 
+    this.caret.setVisible(!this.style.buttons);
     this.items.forEach((item, i) => {
       const y = top + i * rowHeight;
+      if (this.style.buttons) {
+        const fill = this.scene.add.rectangle(x, y, width, rowHeight - 7, 0x0e1116, 0.72)
+          .setDepth(4).setInteractive({ useHandCursor: true });
+        fill.on('pointerover', () => this.setIndex(i));
+        fill.on('pointerdown', () => { this.setIndex(i); this.activate(); });
+        this.buttonFills.push(fill);
+      }
 
       const label = this.scene.add
-        .text(leftX, y, item.label, {
-          fontFamily: FONTS.mono,
+        .text(leftX + (this.style.buttons ? 17 : 0), y, item.label, {
+          fontFamily: this.style.buttons ? FONTS.display : FONTS.mono,
           fontSize: `${labelSize}px`,
           color: PALETTE.text,
         })
@@ -277,7 +289,13 @@ export class MenuController {
     const { top, rowHeight } = this.style;
     this.caret.setY(top + this.index * rowHeight);
     this.labels.forEach((label, i) => {
-      label.setColor(i === this.index ? PALETTE.amber : PALETTE.text);
+      if (this.style.buttons) {
+        const selected = i === this.index;
+        this.buttonFills[i].setFillStyle(selected ? 0xffb000 : 0x151a21, selected ? 1 : 0.8);
+        label.setColor(selected ? PALETTE.base : PALETTE.text);
+      } else {
+        label.setColor(i === this.index ? PALETTE.amber : PALETTE.text);
+      }
     });
     this.items.forEach((item, i) => {
       if (item.kind === 'value') {

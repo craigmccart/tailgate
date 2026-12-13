@@ -25,7 +25,7 @@ interface GuardVisuals {
  *  - a "?" while curious and a "!" once alert, the classic stealth glyphs,
  *    each popping once and then holding still,
  *  - a short bark line at each state change, picked from config/barks.ts,
- *  - a slowly turning dashed ring at the spot a searching guard is heading
+ *  - a stationary dashed ring at the spot a searching guard is heading
  *    for, so the player knows where the guard thinks they are,
  *  - while an alert guard can see the player, a ring around the "!" that
  *    fills over the radio delay: break line of sight before it closes and
@@ -79,6 +79,7 @@ export class GuardAwareness {
   update(
     now: number,
     guards: readonly Guard[],
+    player: { x: number; y: number },
     radioProgress: (guard: Guard) => number
   ): void {
     this.gfx.clear();
@@ -87,7 +88,7 @@ export class GuardAwareness {
       this.updateGlyph(guard, v);
       this.updateBark(now, guard, v);
       this.drawArc(guard);
-      this.drawLastSeen(now, guard);
+      this.drawLastSeen(player, guard);
       this.drawRadioRing(guard, radioProgress(guard));
     }
   }
@@ -135,7 +136,7 @@ export class GuardAwareness {
   /** The "?" or "!" over the guard, popping once when the state changes. */
   private updateGlyph(guard: Guard, v: GuardVisuals): void {
     const state = guard.state;
-    v.glyph.setPosition(guard.x, guard.y - AWARENESS.glyph.risePx);
+    v.glyph.setPosition(guard.x, guard.y - AWARENESS.glyph.risePx - AWARENESS.iconLiftPx);
     if (state === v.glyphState) {
       return;
     }
@@ -173,7 +174,7 @@ export class GuardAwareness {
       alpha = 1 - t;
       drift = driftPx * t;
     }
-    v.bark.setPosition(guard.x, guard.y - risePx - drift).setAlpha(alpha);
+    v.bark.setPosition(guard.x, guard.y - risePx - AWARENESS.iconLiftPx - drift).setAlpha(alpha);
   }
 
   /** The suspicion arc: a 270 degree track with an amber fill rising through it. */
@@ -183,7 +184,7 @@ export class GuardAwareness {
       return;
     }
     const cx = guard.x;
-    const cy = guard.y - risePx;
+    const cy = guard.y - risePx - AWARENESS.iconLiftPx;
     const start = Phaser.Math.DegToRad(135);
     const sweep = Phaser.Math.DegToRad(270);
     this.gfx.lineStyle(thicknessPx, PALETTE_HEX.text, trackAlpha);
@@ -198,21 +199,21 @@ export class GuardAwareness {
   }
 
   /** The dashed ring at the spot a searching guard is making for. */
-  private drawLastSeen(now: number, guard: Guard): void {
+  private drawLastSeen(player: { x: number; y: number }, guard: Guard): void {
     if (guard.state === 'patrol' || guard.canSeePlayer || guard.isLookingAround) {
       return;
     }
-    const { radiusPx, thicknessPx, alpha, dashCount, spinMs, hideWithinPx } = AWARENESS.lastSeen;
+    const { radiusPx, thicknessPx, alpha, dashCount, hideWithinPx } = AWARENESS.lastSeen;
     const tx = guard.lastSeenX;
     const ty = guard.lastSeenY;
     if (Phaser.Math.Distance.Between(guard.x, guard.y, tx, ty) <= hideWithinPx) {
       return;
     }
-    const spin = ((now % spinMs) / spinMs) * Math.PI * 2;
+    if (Phaser.Math.Distance.Between(player.x, player.y, tx, ty) <= hideWithinPx) return;
     const step = (Math.PI * 2) / dashCount;
-    this.gfx.lineStyle(thicknessPx, PALETTE_HEX.amber, alpha);
+    this.gfx.lineStyle(thicknessPx, PALETTE_HEX.text, alpha);
     for (let i = 0; i < dashCount; i += 1) {
-      const from = spin + i * step;
+      const from = i * step;
       this.gfx.beginPath();
       this.gfx.arc(tx, ty, radiusPx, from, from + step * 0.5, false);
       this.gfx.strokePath();
@@ -226,7 +227,7 @@ export class GuardAwareness {
     }
     const { radiusPx, thicknessPx, trackAlpha, fillAlpha } = AWARENESS.radio;
     const cx = guard.x;
-    const cy = guard.y - AWARENESS.glyph.risePx;
+    const cy = guard.y - AWARENESS.glyph.risePx - AWARENESS.iconLiftPx;
     this.gfx.lineStyle(thicknessPx, PALETTE_HEX.text, trackAlpha);
     this.gfx.strokeCircle(cx, cy, radiusPx);
     const from = -Math.PI / 2;

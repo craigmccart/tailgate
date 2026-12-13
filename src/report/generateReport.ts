@@ -243,11 +243,11 @@ export function generateReport(
     });
   }
 
-  // Distraction bolts the client shrugged off.
+  // Only claim what was recorded, even when nobody responded.
   if (stats.boltsThrown > 0) {
     findings.push({
       severity: 'LOW',
-      text: `Security staff investigated ${stats.boltsThrown} thrown object(s) without escalation or report.`,
+      text: `Consultant used ${stats.boltsThrown} ${stats.boltsThrown === 1 ? 'coin' : 'coins'} as an audible distraction.`,
     });
   }
 

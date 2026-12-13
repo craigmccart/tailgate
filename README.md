@@ -2,26 +2,38 @@
 
 You're a red teamer with a letter of authorisation in one pocket and a rogue device in the other. Three contracts, three sites: Meridian Business Park's Building C, the Halvorsen data centre, and the Trent Valley warehouse. Get in, plant the device, photograph what you can, get out. Write it up.
 
-Top-down 2D stealth where every mechanic is a real physical pentest trope: tailgating a badged door, the smokers' door on a break cycle, the loading-dock shutter, a distraction throw to pull a guard off patrol, CCTV arcs and a breaker box to kill them, a security office console to hijack a camera feed, a hi-vis vest to walk restricted corridors like you belong. Hitman-style freedom, Metal Gear tension, and an end-of-mission Engagement Report for every site that turns your run, mistakes included, into a one-page pentest write-up.
+A skippable camera tour shows you the target rack, three entrances and the van. Watch a member of staff step out for a phone break, follow a badge holder or time a run past the courier. A coin can draw a guard away long enough for a photograph. Once the device is in, one patrol switches to closing rounds. The engagement report records your route, evidence and mistakes across two pages.
 
-The three contracts unlock in sequence: clear one at any rating and the consultancy countersigns the next. Your best rating and time for each contract are saved between sessions.
+The three contracts unlock in sequence. Clear one at any rating and the consultancy countersigns the next. Your best rating and time for each contract are saved between sessions.
 
-**Play it:** https://tailgate-three.vercel.app
+[Play the live release](https://tailgate-three.vercel.app)
 
 Full design document: [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## Screenshots
 
-_Placeholder slots, to be filled in. Drop a PNG at each path and swap the italic line for an image tag, e.g. `![Kiosk](docs/screenshots/kiosk.png)`._ These slots were captured against the Building C contract during v1; the game now also covers the data centre and the warehouse, so treat the shots below as a taster rather than full coverage.
+![Visitor sign-in outside Meridian Business Park](docs/screenshots/kiosk.png)
 
-- **Sign-in kiosk** (the main menu): _add `docs/screenshots/kiosk.png`_
-- **Building C** (a way in): _add `docs/screenshots/building.png`_
-- **Caught** (a guard on alert): _add `docs/screenshots/alert.png`_
-- **Engagement Report** (the write-up): _add `docs/screenshots/report.png`_
+![Building C survey with the three entrances and rack marked](docs/screenshots/survey.png)
+
+<details>
+<summary>On site and the engagement report</summary>
+
+![Fire door and the result of a coin toss](docs/screenshots/building.png)
+
+![A cautious patrol at the server room](docs/screenshots/alert.png)
+
+![Engagement report for Building C](docs/screenshots/report.png)
+
+The alert and report examples use development shortcuts to reach the test positions. The times shown are for that check.
+
+</details>
 
 ## Controls
 
 An Xbox-style gamepad is the primary control, the keyboard is a full fallback, and every menu works on either.
+
+Press X or Tab on the home screen to see the controls. During the tour, press A, Enter or click to skip. Turn off Screen Effects for a still survey. The silver ring predicts where the coin will land, including when a wall or a closed door gets in the way. Guards investigate the sound. It cannot stun them or affect cameras.
 
 ### Gamepad
 
@@ -29,7 +41,7 @@ An Xbox-style gamepad is the primary control, the keyboard is a full fallback, a
 | --- | --- |
 | Left stick | Move, and set pace by how far you push |
 | A | Interact, hold to plant or photograph |
-| Right stick / R2 | Aim / throw a bolt |
+| Right stick / RT | Aim / throw a coin |
 | Start | Pause |
 | D-pad or stick, A, B | Navigate menus, select, back |
 
@@ -40,7 +52,7 @@ An Xbox-style gamepad is the primary control, the keyboard is a full fallback, a
 | WASD or arrows | Move |
 | Shift / C | Creep / run |
 | E | Interact, hold to plant or photograph |
-| Mouse aim, left click | Aim / throw a bolt |
+| Mouse aim, left click | Aim / throw a coin |
 | Esc | Pause |
 | Arrows, Enter, Esc | Navigate menus, select, back |
 
@@ -60,7 +72,7 @@ Clear a contract at any rating and the next one is countersigned on the consulta
 
 Guards wear their state on their heads. A thin arc over a guard fills as they start to notice you; a "?" means they heard or half saw something and are going to look, and a dashed marker shows the spot they are heading for. A "!" means you are made. While a guard can see you with the "!" up, a ring around it fills over three seconds: that is the radio call that raises the site alert, and breaking line of sight before it closes stops the call. Guards also say what they are thinking, in short lines above their heads, and look around at patrol stops rather than standing still.
 
-The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and your bolts as pips. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. A hollow diamond on the screen border points at the objective whenever it is out of view. Each site runs two guards on separate rounds.
+The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The compass direction next to the objective guides you. Each site runs two guards on separate rounds.
 
 ## Field kit
 
@@ -73,7 +85,7 @@ Two tools sit alongside the classic tailgating, distraction and breaker tricks:
 
 - **Phaser 3.90** with **TypeScript** in strict mode, bundled by **Vite**.
 - Three levels built in **Tiled**, exported as JSON, driven by a level registry so the same scene code runs every contract. Guard patrols, staff schedules, door timings, camera arcs, lighting and hi-vis restricted zones all live in data files, not code.
-- **Hybrid audio**: security cues, tension and venue atmosphere are synthesised at runtime. A compact Kenney CC0 sample set gives footsteps and physical interactions a clearer material sound.
+- **Audio** mixes field recordings of rain, machinery, footsteps, doors, coins and radio noise with synthesised cues. Settings separate ambience, effects and music.
 - **No backend, no accounts, no analytics, no cookies.** localStorage holds settings and per-contract progress (unlocks, best ratings and times, and which briefings and first-run hints you have seen), nothing else.
 - Deployed on **Vercel**. **GitHub Actions** runs typecheck, lint and a gitleaks secret scan on every pull request.
 
@@ -85,14 +97,15 @@ npm run dev        # local dev server
 npm run build      # production build
 npm run typecheck  # TypeScript, no emit
 npm run lint       # ESLint
+npm run test       # Vitest
 ```
 
 ## How it was built
 
-Tailgate is a portfolio piece built with a deliberately disciplined AI-assisted workflow. Craig owns the design, architecture and every decision. Claude Code writes the code.
+Tailgate is a portfolio piece built with a deliberately disciplined AI-assisted workflow. Craig owns the design, architecture and every decision. Claude Code and Codex have contributed implementation and tests.
 
 v1 shipped in seven phases (skeleton, the space, being watched, doors and people, the job, atmosphere, ship). v2 added six more on top: multi-level foundation, camera hijack, hi-vis disguise, an art pass, the data centre, and the warehouse, finishing with a campaign ship phase to balance all three contracts together. v3 and v4 followed a blind playtest: snags and sharing, world readability, onboarding briefings, audio atmosphere, the surveillance-noir look, motion on the meta screens, pathfinding fixes, and a studio-feel pass (multiple guards, guard awareness, a proper HUD, scene transitions). Each phase was one feature branch, one pull request to `main`, and one deployed Vercel preview, gated on a clean typecheck and lint, with adversarial multi-agent code reviews on the later phases. Mechanics were greyboxed with coloured rectangles until they felt right, then dressed with CC0 art following a written checklist so the new levels match the original. Everything a designer would want to tune (detection rates, patrol routes, door windows, lighting, camera timings, hi-vis perception ranges) is data, so the game is balanced by editing config, not rewriting logic.
 
 ## Licence and credits
 
-Every third-party asset is CC0 or CC-BY and logged in [CREDITS.md](CREDITS.md), which doubles as an asset SBOM. Art and interaction audio are from [Kenney](https://kenney.nl) (CC0). The fonts (Saira Condensed, IBM Plex Mono) are under the SIL Open Font License.
+See [CREDITS.md](CREDITS.md) for the original artwork and renders, CC0 and CC-BY assets, recording sources and attribution. The fonts (Saira Condensed, IBM Plex Mono) are under the SIL Open Font License.

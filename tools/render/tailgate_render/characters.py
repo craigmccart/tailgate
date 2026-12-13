@@ -4,19 +4,28 @@ What the packs contain (checked 1 November 2026): Animated Characters
 Protagonists, Survivors and Retro all ship the same characterMedium.fbx rig
 (58 bones, 804 vertices, one "skin" material that takes a texture from the
 Skins folder) and three animation files each: idle, jump and run. There is
-no walk cycle in any of them. The walk sheet therefore uses the run cycle,
-which at a walking step rate reads as a brisk walk from above; the manifest
-says so on each sheet.
+no walk in any of them, so the walk is synthesised from the run: each frame,
+every bone's rotation is eased back toward the standing pose (limbs by
+WALK_LIMB_AMPLITUDE, spine, chest and neck by WALK_SPINE_AMPLITUDE) and the
+root's up and down bounce is scaled by WALK_ROOT_BOUNCE. That shortens the
+stride, takes out the forward lean and keeps the arms swinging against the
+legs. The run itself is kept as its own sheet for chase and run speeds.
+
+The standing pose is the first frame of the pack's idle, not the rig's bind
+pose: the mesh is bound in a T-pose, so easing toward the bind pose lifts the
+arms half way to horizontal (tried on 3 December 2026; the arms stuck out
+sideways and the frame outgrew the cell).
 
 One rig, texture swaps. Every character here is the Retro pack's rig with a
 different skin: guard, two staff and a hi-vis worker are the humanMaleA and
 humanFemaleA skins, recoloured in a small numpy step (the uniform, a pale
 shirt, the vest) and written to tools/render/work/skins/.
 
-Each sheet is one row of frames. Every frame is the same cell size, worked
-out from the union of the animation's bounding boxes, and the rig's origin
-sits at the same place in every cell, so the game can rotate about the cell
-centre. The character faces +x (screen right) at rotation 0.
+Each sheet is one row of frames. Every frame of every sheet is the same
+CHARACTER_CELL_PX square cell, so swapping idle, walk and run never moves the
+physics body; a frame that would not fit stops the render with an error. The
+rig's origin sits at the cell centre, so the game can rotate about it. The
+character faces +x (screen right) at rotation 0.
 """
 
 from __future__ import annotations
@@ -26,7 +35,7 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 from . import config, manifest, studio
 from .jobs import kit_source, output_paths
@@ -91,6 +100,14 @@ def recolour_skin(source: Path, variant: str, target: Path) -> Path:
         # Epaulette-style pale band at the top of the shirt block (shoulders).
         rows, cols = _region(rgba, 0.0, 0.47, 0.59, 0.52)
         rgba[rows, cols, :3] = rgba[rows, cols, :3] * 0.4 + 0.6 * np.array([0.75, 0.78, 0.82], dtype=np.float32)
+    elif variant == "player":
+        # Survivors-pack skin (survivorMaleB) left as drawn, except its dark
+        # oxblood wristband, which shows on the lower arm from above. Red is
+        # reserved for detection, so any strongly red texel becomes charcoal.
+        # Skin tones (red about 1.6 times green) are left alone.
+        r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+        red = (r > 2.0 * g) & (r > 2.0 * b)
+        rgba[red, :3] = np.array([0.16, 0.16, 0.17], dtype=np.float32)
     elif variant == "staff_b":
         _tint_region(rgba, shirt, (0.68, 0.78, 0.9))  # pale blue shirt
         _tint_region(rgba, trousers, (0.3, 0.3, 0.33))
@@ -194,6 +211,61 @@ def _retarget_pose(source: bpy.types.Object, target: bpy.types.Object) -> None:
         target_bone.matrix_basis = _rest_relative(target_bone).inverted() @ local
 
 
+# Bone groups for the walk synthesis, by name in Kenney's characterMedium rig.
+_WALK_LIMB_BONES = frozenset(
+    f"{side}{part}"
+    for side in ("Left", "Right")
+    for part in ("UpLeg", "Leg", "Foot", "Toes", "Shoulder", "Arm", "ForeArm", "Hand")
+)
+_WALK_SPINE_BONES = frozenset(("Spine", "Chest", "UpperChest", "Neck"))
+_WALK_ROOT_BONE = "HipsCtrl"
+
+
+def _ease_toward(pose_bone: bpy.types.PoseBone, standing: Quaternion, amplitude: float) -> None:
+    """Keep `amplitude` of a bone's rotation away from the standing pose (slerp)."""
+    location, rotation, scale = pose_bone.matrix_basis.decompose()
+    if standing.dot(rotation) < 0.0:
+        rotation.negate()
+    eased = standing.slerp(rotation, amplitude)
+    pose_bone.matrix_basis = Matrix.LocRotScale(location, eased, scale)
+
+
+def _standing_pose(folder: Path, idle_spec: dict, target: bpy.types.Object) -> dict[str, Quaternion]:
+    """The idle's first frame, retargeted onto the rig: each bone's rotation."""
+    objects, actions = _import_fbx(folder / idle_spec["file"])
+    action = next((a for a in actions if idle_spec["action_contains"].lower() in a.name.lower()), None)
+    if action is None:
+        raise RuntimeError(f"no action containing {idle_spec['action_contains']!r} in {idle_spec['file']}")
+    source = next(obj for obj in objects if obj.type == "ARMATURE")
+    _assign_action(source, action)
+    bpy.context.scene.frame_set(int(action.frame_range[0]))
+    _retarget_pose(source, target)
+    standing = {bone.name: bone.matrix_basis.to_quaternion() for bone in target.pose.bones}
+    studio.remove_objects(objects)
+    return standing
+
+
+def _root_height(target: bpy.types.Object) -> float:
+    """The root bone's height in armature space (z is up in the rig)."""
+    bone = target.pose.bones[_WALK_ROOT_BONE]
+    return (_rest_relative(bone) @ bone.matrix_basis).translation.z
+
+
+def _synthesise_walk(target: bpy.types.Object, standing: dict[str, Quaternion], mean_root_height: float) -> None:
+    """Turn the retargeted run pose on the rig into a walk pose, in place."""
+    for pose_bone in target.pose.bones:
+        if pose_bone.name in _WALK_LIMB_BONES:
+            _ease_toward(pose_bone, standing[pose_bone.name], config.WALK_LIMB_AMPLITUDE)
+        elif pose_bone.name in _WALK_SPINE_BONES:
+            _ease_toward(pose_bone, standing[pose_bone.name], config.WALK_SPINE_AMPLITUDE)
+    root = target.pose.bones[_WALK_ROOT_BONE]
+    rest_rel = _rest_relative(root)
+    local = rest_rel @ root.matrix_basis
+    height = local.translation.z
+    local.translation.z = mean_root_height + config.WALK_ROOT_BOUNCE * (height - mean_root_height)
+    root.matrix_basis = rest_rel.inverted() @ local
+
+
 def _evaluated_bounds(mesh_obj: bpy.types.Object) -> tuple[Vector, Vector]:
     depsgraph = bpy.context.evaluated_depsgraph_get()
     evaluated = mesh_obj.evaluated_get(depsgraph)
@@ -251,8 +323,12 @@ def _assemble_sheet(frame_paths: list[Path], cell: tuple[int, int], target: Path
 
 
 def render_character(item: dict, quality: dict):
-    """Yields one record per animation sheet (walk, idle)."""
+    """Yields one record per animation sheet the item lists (idle, walk, run)."""
     catalogue_animations = _animations_from_catalogue()
+    wanted = item.get("animations", ["idle", "walk"])
+    missing = [name for name in wanted if name not in catalogue_animations]
+    if missing:
+        raise RuntimeError(f"{item['id']}: animations {missing} are not in character_animations")
     kit = item["kit"]
     folder = kit_dir(kit)
     skin_source = folder / "Skins" / (item["skin"] + ".png")
@@ -261,7 +337,11 @@ def render_character(item: dict, quality: dict):
     else:
         skin_path = skin_source
 
-    for animation_name, spec in catalogue_animations.items():
+    for animation_name in wanted:
+        spec = catalogue_animations[animation_name]
+        synth = spec.get("synth")
+        if synth not in (None, "walk"):
+            raise RuntimeError(f"{item['id']} {animation_name}: unknown synth {synth!r}")
         scene = studio.reset_scene()
         rig_objects, _ = _import_fbx(folder / "Model" / "characterMedium.fbx")
         armature = next(obj for obj in rig_objects if obj.type == "ARMATURE")
@@ -282,23 +362,38 @@ def render_character(item: dict, quality: dict):
         scale = config.KIT_METRES_PER_UNIT["animated-characters"] * config.CHARACTER_WORLD_SCALE * item.get("scale", 1.0)
         _mount(armature, Matrix.Rotation(math.radians(_FACING_FIX_DEG + item.get("rotation_deg", 0.0)), 4, "Z") @ Matrix.Scale(scale, 4))
 
+        frames = _frame_list(action, spec["frames"])
+        mean_root_height = 0.0
+        standing: dict[str, Quaternion] = {}
+        if synth == "walk":
+            standing = _standing_pose(folder, catalogue_animations["idle"], armature)
+            for frame in frames:
+                scene.frame_set(frame)
+                _retarget_pose(source_armature, armature)
+                mean_root_height += _root_height(armature) / len(frames)
+
         def pose_frame(frame: int) -> None:
             scene.frame_set(frame)
             _retarget_pose(source_armature, armature)
+            if synth == "walk":
+                _synthesise_walk(armature, standing, mean_root_height)
             bpy.context.view_layer.update()
 
-        frames = _frame_list(action, spec["frames"])
-        # Pass 1: the cell that holds every frame, centred on the rig origin.
+        # Pass 1: every frame must fit the one shared cell, centred on the rig origin.
+        cell_px = config.CHARACTER_CELL_PX
+        cell_m = cell_px / config.PX_PER_METRE
         reach = 0.0
         for frame in frames:
             pose_frame(frame)
             low, high = _evaluated_bounds(mesh_obj)
             reach = max(reach, abs(low.x), abs(high.x), abs(low.y), abs(high.y))
-        cell_m = 2 * (reach + config.PROP_MARGIN_M)
-        cell_px = int(math.ceil(cell_m * config.PX_PER_METRE / 4.0) * 4)
-        cell_m = cell_px / config.PX_PER_METRE
+        needed_px = int(math.ceil(2 * (reach + config.PROP_MARGIN_M) * config.PX_PER_METRE))
+        if needed_px > cell_px:
+            raise RuntimeError(
+                f"{item['id']} {animation_name}: a frame needs a {needed_px} px cell but CHARACTER_CELL_PX is {cell_px}"
+            )
         studio.frame_metres(scene, cell_m, cell_m)
-        print(f"[characters] {item['id']} {animation_name}: {len(frames)} frames of {cell_px}x{cell_px} px from {action.name}")
+        print(f"[characters] {item['id']} {animation_name}: {len(frames)} frames of {cell_px}x{cell_px} px from {action.name} (needs {needed_px} px)")
 
         # Pass 2: render every frame twice.
         work = config.WORK_DIR / "frames" / item["id"] / animation_name
@@ -325,8 +420,8 @@ def render_character(item: dict, quality: dict):
             "frames": len(frames),
             "game_frame_px": round(cell_px / config.RENDER_PX_PER_GAME_PX, 1),
             "animation": animation_name,
-            "source_animation": f"{spec['file']} ({action.name})",
-            "fps_suggested": 12 if animation_name == "walk" else 6,
+            "source_animation": f"{spec['file']} ({action.name})" + (_WALK_SYNTH_NOTE if synth == "walk" else ""),
+            "fps_suggested": 6 if animation_name == "idle" else 12,
             "loop": True,
             "origin": "centre",
             "facing": "+x",
@@ -335,8 +430,23 @@ def render_character(item: dict, quality: dict):
             "replaces_existing": item.get("replaces", False),
             "skin": item["skin"] + (f" recoloured ({item['recolour']})" if item.get("recolour") else ""),
             "source": kit_source(kit, f"Model/characterMedium.fbx + {spec['file']} + Skins/{item['skin']}.png"),
-            "notes": (item.get("notes", "") + " " + ("Walk uses the pack's run cycle: no walk exists in any Kenney animated pack." if animation_name == "walk" else "")).strip(),
+            "notes": (item.get("notes", "") + " " + _sheet_note(animation_name, synth)).strip(),
         }
+
+
+_WALK_SYNTH_NOTE = (
+    f", synthesised walk: limbs keep {config.WALK_LIMB_AMPLITUDE} and spine, chest and neck keep "
+    f"{config.WALK_SPINE_AMPLITUDE} of each bone's rotation away from the standing pose "
+    f"(Animations/idle.fbx, first frame), root bounce x {config.WALK_ROOT_BOUNCE}"
+)
+
+
+def _sheet_note(animation_name: str, synth: str | None) -> str:
+    if synth == "walk":
+        return "Walk synthesised from the pack's run (no Kenney animated pack has a walk): shorter stride, upright body, arms swinging against the legs."
+    if animation_name == "run":
+        return "The pack's run, kept for chase and run speeds."
+    return ""
 
 
 def _animations_from_catalogue() -> dict:

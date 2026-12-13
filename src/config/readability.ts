@@ -8,15 +8,6 @@
 export const READABILITY = {
   /** The wall-mounted state lamp above every door. */
   doorLamp: {
-    /** Soft glow radius around the lamp, the part visible across the map. */
-    glowRadiusPx: 16,
-    /** The solid shape at the lamp's centre: circle open, square shut. */
-    coreRadiusPx: 5,
-    /** Glow strength: the wide outer wash and the tighter inner pool. */
-    glowAlphaOuter: 0.16,
-    glowAlphaInner: 0.3,
-    /** The inner pool's radius as a fraction of the outer glow. */
-    innerGlowScale: 0.6,
     /** How far above the doorway the lamp sits. */
     lampRisePx: 10,
     /** How far above the doorway the door's name sits. */

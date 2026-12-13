@@ -1,5 +1,6 @@
 import type { Rect } from '../systems/occlusion';
-import type { LightRect, ZoneRect } from './BuildingMap';
+import type { LightRect, WallRect, ZoneRect } from './BuildingMap';
+import { readWallMaterial } from './wallFaces';
 
 /**
  * Pure reader for the Tiled map JSON, with no Phaser in it, so tests and tools
@@ -34,7 +35,7 @@ interface TiledMap {
 export interface MapData {
   zones: ZoneRect[];
   lights: LightRect[];
-  walls: Rect[];
+  walls: WallRect[];
   doors: Rect[];
   widthPx: number;
   heightPx: number;
@@ -65,7 +66,10 @@ export function parseMapData(raw: string): MapData {
       kind: o.type ?? o.class ?? 'pool',
       ...rect(o),
     })),
-    walls: objects('walls').map(rect),
+    walls: objects('walls').map((o) => {
+      const material = readWallMaterial(o.properties?.find((p) => p.name === 'material')?.value);
+      return { ...rect(o), ...(material ? { material } : {}) };
+    }),
     doors: objects('doors').map(rect),
     widthPx: map.width * map.tilewidth,
     heightPx: map.height * map.tileheight,

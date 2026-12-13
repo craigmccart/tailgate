@@ -28,11 +28,7 @@ export const ART = {
 
   /** Code-drawn ellipse drop shadows under every character. */
   shadow: {
-    /** Shadow size relative to the sprite's display width. */
-    widthFactor: 0.78,
-    heightFactor: 0.34,
-    /** How far below the sprite centre the shadow sits, relative to width. */
-    offsetFactor: 0.30,
+    /** Size and offset are per character, in src/config/characters.ts. */
     alpha: 0.25,
     /** Above cones (26), below staff (39): grounded under every actor. */
     depth: 38,
@@ -118,10 +114,5 @@ export const ART = {
     /** Blink period for the status pip, ms. Gentle, not strobing. */
     pipBlinkMs: 900,
     screenGlowAlpha: 0.08,
-  },
-
-  /** The hi-vis worn look: an amber cast over the player sprite. */
-  hivis: {
-    tint: 0xffd27a,
   },
 } as const;

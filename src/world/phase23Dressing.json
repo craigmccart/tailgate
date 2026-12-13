@@ -1,0 +1,4386 @@
+{
+  "building-c": {
+    "props": [
+      {
+        "id": 200,
+        "name": "prop_desk",
+        "x": 860,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 201,
+        "name": "prop_desk",
+        "x": 1040,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 202,
+        "name": "prop_desk",
+        "x": 1220,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 203,
+        "name": "prop_desk",
+        "x": 1400,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 204,
+        "name": "prop_desk_small",
+        "x": 860,
+        "y": 790,
+        "rotation": 0
+      },
+      {
+        "id": 205,
+        "name": "prop_desk_small",
+        "x": 1040,
+        "y": 790,
+        "rotation": 0
+      },
+      {
+        "id": 206,
+        "name": "prop_desk_small",
+        "x": 1220,
+        "y": 790,
+        "rotation": 0
+      },
+      {
+        "id": 207,
+        "name": "prop_desk_small",
+        "x": 1400,
+        "y": 790,
+        "rotation": 0
+      },
+      {
+        "id": 210,
+        "name": "prop_counter",
+        "x": 1120,
+        "y": 1090,
+        "rotation": 0
+      },
+      {
+        "id": 211,
+        "name": "prop_counter_alt",
+        "x": 1240,
+        "y": 1090,
+        "rotation": 0
+      },
+      {
+        "id": 212,
+        "name": "prop_cabinet",
+        "x": 1440,
+        "y": 1090,
+        "rotation": 0
+      },
+      {
+        "id": 220,
+        "name": "prop_counter",
+        "x": 400,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 221,
+        "name": "prop_counter_alt",
+        "x": 470,
+        "y": 600,
+        "rotation": 0
+      },
+      {
+        "id": 222,
+        "name": "prop_cabinet",
+        "x": 400,
+        "y": 720,
+        "rotation": 0
+      },
+      {
+        "id": 223,
+        "name": "prop_bin",
+        "x": 600,
+        "y": 740,
+        "rotation": 0
+      },
+      {
+        "id": 230,
+        "name": "prop_cabinet",
+        "x": 300,
+        "y": 980,
+        "rotation": 0
+      },
+      {
+        "id": 231,
+        "name": "prop_server_alt",
+        "x": 300,
+        "y": 1120,
+        "rotation": 0
+      },
+      {
+        "id": 232,
+        "name": "prop_bin",
+        "x": 430,
+        "y": 1180,
+        "rotation": 0
+      },
+      {
+        "id": 240,
+        "name": "prop_shelf",
+        "x": 1800,
+        "y": 940,
+        "rotation": 0
+      },
+      {
+        "id": 241,
+        "name": "prop_shelf_alt",
+        "x": 1900,
+        "y": 940,
+        "rotation": 0
+      },
+      {
+        "id": 242,
+        "name": "prop_shelf",
+        "x": 2000,
+        "y": 940,
+        "rotation": 0
+      },
+      {
+        "id": 243,
+        "name": "prop_shelf_alt",
+        "x": 2100,
+        "y": 940,
+        "rotation": 0
+      },
+      {
+        "id": 244,
+        "name": "prop_crate",
+        "x": 1800,
+        "y": 1120,
+        "rotation": 0
+      },
+      {
+        "id": 245,
+        "name": "prop_bin",
+        "x": 1900,
+        "y": 1120,
+        "rotation": 0
+      },
+      {
+        "id": 246,
+        "name": "prop_crate",
+        "x": 2000,
+        "y": 1120,
+        "rotation": 0
+      },
+      {
+        "id": 247,
+        "name": "prop_fence",
+        "x": 2270,
+        "y": 1000,
+        "rotation": 0
+      },
+      {
+        "id": 248,
+        "name": "prop_fence",
+        "x": 2270,
+        "y": 1080,
+        "rotation": 0
+      },
+      {
+        "id": 250,
+        "name": "prop_desk",
+        "x": 1800,
+        "y": 470,
+        "rotation": 0
+      },
+      {
+        "id": 251,
+        "name": "prop_server",
+        "x": 1960,
+        "y": 460,
+        "rotation": 0
+      },
+      {
+        "id": 252,
+        "name": "prop_desk_small",
+        "x": 1800,
+        "y": 640,
+        "rotation": 0
+      },
+      {
+        "id": 260,
+        "name": "prop_server",
+        "x": 2140,
+        "y": 450,
+        "rotation": 0
+      },
+      {
+        "id": 261,
+        "name": "prop_server_alt",
+        "x": 2210,
+        "y": 450,
+        "rotation": 0
+      },
+      {
+        "id": 262,
+        "name": "prop_server",
+        "x": 2280,
+        "y": 450,
+        "rotation": 0
+      },
+      {
+        "id": 263,
+        "name": "prop_server_alt",
+        "x": 2140,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 264,
+        "name": "prop_server",
+        "x": 2210,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 265,
+        "name": "prop_server_alt",
+        "x": 2280,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 266,
+        "name": "prop_server",
+        "x": 2140,
+        "y": 670,
+        "rotation": 0
+      },
+      {
+        "id": 267,
+        "name": "prop_server_alt",
+        "x": 2210,
+        "y": 670,
+        "rotation": 0
+      },
+      {
+        "id": 268,
+        "name": "prop_server",
+        "x": 2280,
+        "y": 670,
+        "rotation": 0
+      },
+      {
+        "id": 604,
+        "name": "env_chair",
+        "x": 860,
+        "y": 648,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 605,
+        "name": "env_chair",
+        "x": 1040,
+        "y": 648,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 606,
+        "name": "env_chair",
+        "x": 1220,
+        "y": 648,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 607,
+        "name": "env_chair",
+        "x": 1400,
+        "y": 648,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 608,
+        "name": "env_monitor",
+        "x": 860,
+        "y": 586,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 609,
+        "name": "env_monitor",
+        "x": 1040,
+        "y": 586,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 610,
+        "name": "env_monitor",
+        "x": 1220,
+        "y": 586,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 611,
+        "name": "env_monitor",
+        "x": 1400,
+        "y": 586,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 612,
+        "name": "env_copier",
+        "x": 1490,
+        "y": 1150,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 613,
+        "name": "env_bollard",
+        "x": 1080,
+        "y": 1310,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 614,
+        "name": "env_bollard",
+        "x": 1480,
+        "y": 1310,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 615,
+        "name": "env_trolley",
+        "x": 1820,
+        "y": 1080,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.9
+          }
+        ]
+      },
+      {
+        "id": 616,
+        "name": "env_pallet_alt",
+        "x": 2200,
+        "y": 1080,
+        "rotation": 8,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.27
+          }
+        ]
+      },
+      {
+        "id": 617,
+        "name": "env_dock_buffer",
+        "x": 1840,
+        "y": 1210,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 618,
+        "name": "env_dock_buffer",
+        "x": 2170,
+        "y": 1210,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 619,
+        "name": "env_sign_panel",
+        "x": 1080,
+        "y": 1040,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "VISITOR"
+          }
+        ]
+      },
+      {
+        "id": 620,
+        "name": "env_fire_exit",
+        "x": 340,
+        "y": 1190,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 621,
+        "name": "env_fire_exit",
+        "x": 2020,
+        "y": 800,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 622,
+        "name": "env_barrier",
+        "x": 2210,
+        "y": 1315,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.52
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.85
+          }
+        ]
+      },
+      {
+        "id": 645,
+        "name": "env_sign_panel",
+        "x": 1065,
+        "y": 988,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "RECEPTION"
+          }
+        ]
+      },
+      {
+        "id": 646,
+        "name": "env_sign_panel",
+        "x": 1745,
+        "y": 650,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "SECURITY"
+          }
+        ]
+      },
+      {
+        "id": 647,
+        "name": "env_sign_panel",
+        "x": 2125,
+        "y": 650,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "SERVER ROOM"
+          }
+        ]
+      },
+      {
+        "id": 648,
+        "name": "env_sign_panel",
+        "x": 2175,
+        "y": 520,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "RACK 4"
+          }
+        ]
+      }
+    ],
+    "decals": [
+      {
+        "id": 623,
+        "name": "env_sign_panel",
+        "x": 500,
+        "y": 1340,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "V-01"
+          }
+        ]
+      },
+      {
+        "id": 624,
+        "name": "env_sign_panel",
+        "x": 700,
+        "y": 1340,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "V-02"
+          }
+        ]
+      },
+      {
+        "id": 625,
+        "name": "env_sign_panel",
+        "x": 900,
+        "y": 1340,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "V-03"
+          }
+        ]
+      },
+      {
+        "id": 626,
+        "name": "env_kerb",
+        "x": 380,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 627,
+        "name": "env_kerb",
+        "x": 540,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 628,
+        "name": "env_kerb",
+        "x": 700,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 629,
+        "name": "env_kerb",
+        "x": 860,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 630,
+        "name": "env_kerb",
+        "x": 1020,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 631,
+        "name": "env_kerb",
+        "x": 1540,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 632,
+        "name": "env_kerb",
+        "x": 1700,
+        "y": 1278,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 633,
+        "name": "env_cable_channel",
+        "x": 1070,
+        "y": 1370,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "id": 634,
+        "name": "env_cable_channel",
+        "x": 1170,
+        "y": 1370,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "id": 635,
+        "name": "env_cable_channel",
+        "x": 1390,
+        "y": 1370,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "id": 636,
+        "name": "env_cable_channel",
+        "x": 1490,
+        "y": 1370,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.45
+          }
+        ]
+      },
+      {
+        "id": 637,
+        "name": "env_cable_channel",
+        "x": 1280,
+        "y": 1285,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 638,
+        "name": "env_drain",
+        "x": 450,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 639,
+        "name": "env_drain",
+        "x": 1650,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 640,
+        "name": "env_cable_channel",
+        "x": 740,
+        "y": 960,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 641,
+        "name": "env_cable_channel",
+        "x": 1690,
+        "y": 790,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 642,
+        "name": "env_cable_channel",
+        "x": 2045,
+        "y": 790,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      }
+    ]
+  },
+  "data-centre": {
+    "props": [
+      {
+        "id": 43,
+        "name": "prop_server",
+        "x": 276,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 44,
+        "name": "prop_server_alt",
+        "x": 308,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 45,
+        "name": "prop_server",
+        "x": 340,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 46,
+        "name": "prop_server_alt",
+        "x": 372,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 47,
+        "name": "prop_server",
+        "x": 404,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 48,
+        "name": "prop_server_alt",
+        "x": 436,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 49,
+        "name": "prop_server",
+        "x": 468,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 50,
+        "name": "prop_server_alt",
+        "x": 500,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 51,
+        "name": "prop_server",
+        "x": 532,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 52,
+        "name": "prop_server_alt",
+        "x": 564,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 53,
+        "name": "prop_server",
+        "x": 596,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 54,
+        "name": "prop_server_alt",
+        "x": 628,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 55,
+        "name": "prop_server",
+        "x": 660,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 56,
+        "name": "prop_server_alt",
+        "x": 692,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 57,
+        "name": "prop_server",
+        "x": 724,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 58,
+        "name": "prop_server_alt",
+        "x": 756,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 59,
+        "name": "prop_server",
+        "x": 788,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 60,
+        "name": "prop_server_alt",
+        "x": 820,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 61,
+        "name": "prop_server",
+        "x": 852,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 62,
+        "name": "prop_server_alt",
+        "x": 884,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 63,
+        "name": "prop_server",
+        "x": 916,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 64,
+        "name": "prop_server_alt",
+        "x": 948,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 65,
+        "name": "prop_server",
+        "x": 980,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 66,
+        "name": "prop_server_alt",
+        "x": 1012,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 67,
+        "name": "prop_server",
+        "x": 1044,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 68,
+        "name": "prop_server_alt",
+        "x": 1316,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 69,
+        "name": "prop_server",
+        "x": 1348,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 70,
+        "name": "prop_server_alt",
+        "x": 1380,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 71,
+        "name": "prop_server",
+        "x": 1412,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 72,
+        "name": "prop_server_alt",
+        "x": 1444,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 73,
+        "name": "prop_server",
+        "x": 1476,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 74,
+        "name": "prop_server_alt",
+        "x": 1508,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 75,
+        "name": "prop_server",
+        "x": 1540,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 76,
+        "name": "prop_server_alt",
+        "x": 1572,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 77,
+        "name": "prop_server",
+        "x": 1604,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 78,
+        "name": "prop_server_alt",
+        "x": 1636,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 79,
+        "name": "prop_server",
+        "x": 1668,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 80,
+        "name": "prop_server_alt",
+        "x": 1700,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 81,
+        "name": "prop_server",
+        "x": 1732,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 82,
+        "name": "prop_server_alt",
+        "x": 1764,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 83,
+        "name": "prop_server",
+        "x": 1796,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 84,
+        "name": "prop_server_alt",
+        "x": 1828,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 85,
+        "name": "prop_server",
+        "x": 1860,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 86,
+        "name": "prop_server_alt",
+        "x": 1892,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 87,
+        "name": "prop_server",
+        "x": 1924,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 88,
+        "name": "prop_server_alt",
+        "x": 1956,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 89,
+        "name": "prop_server",
+        "x": 1988,
+        "y": 350,
+        "rotation": 0
+      },
+      {
+        "id": 90,
+        "name": "prop_server",
+        "x": 276,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 91,
+        "name": "prop_server_alt",
+        "x": 308,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 92,
+        "name": "prop_server",
+        "x": 340,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 93,
+        "name": "prop_server_alt",
+        "x": 372,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 94,
+        "name": "prop_server",
+        "x": 404,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 95,
+        "name": "prop_server_alt",
+        "x": 436,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 96,
+        "name": "prop_server",
+        "x": 468,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 97,
+        "name": "prop_server_alt",
+        "x": 500,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 98,
+        "name": "prop_server",
+        "x": 532,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 99,
+        "name": "prop_server_alt",
+        "x": 564,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 100,
+        "name": "prop_server",
+        "x": 596,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 101,
+        "name": "prop_server_alt",
+        "x": 628,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 102,
+        "name": "prop_server",
+        "x": 660,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 103,
+        "name": "prop_server_alt",
+        "x": 692,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 104,
+        "name": "prop_server",
+        "x": 724,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 105,
+        "name": "prop_server_alt",
+        "x": 756,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 106,
+        "name": "prop_server",
+        "x": 788,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 107,
+        "name": "prop_server_alt",
+        "x": 820,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 108,
+        "name": "prop_server",
+        "x": 852,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 109,
+        "name": "prop_server_alt",
+        "x": 884,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 110,
+        "name": "prop_server",
+        "x": 916,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 111,
+        "name": "prop_server_alt",
+        "x": 948,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 112,
+        "name": "prop_server",
+        "x": 980,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 113,
+        "name": "prop_server_alt",
+        "x": 1012,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 114,
+        "name": "prop_server",
+        "x": 1044,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 115,
+        "name": "prop_server_alt",
+        "x": 1316,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 116,
+        "name": "prop_server",
+        "x": 1348,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 117,
+        "name": "prop_server_alt",
+        "x": 1380,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 118,
+        "name": "prop_server",
+        "x": 1412,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 119,
+        "name": "prop_server_alt",
+        "x": 1444,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 120,
+        "name": "prop_server",
+        "x": 1476,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 121,
+        "name": "prop_server_alt",
+        "x": 1508,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 122,
+        "name": "prop_server",
+        "x": 1540,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 123,
+        "name": "prop_server_alt",
+        "x": 1572,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 124,
+        "name": "prop_server",
+        "x": 1604,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 125,
+        "name": "prop_server_alt",
+        "x": 1636,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 126,
+        "name": "prop_server",
+        "x": 1668,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 127,
+        "name": "prop_server_alt",
+        "x": 1700,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 128,
+        "name": "prop_server",
+        "x": 1732,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 129,
+        "name": "prop_server_alt",
+        "x": 1764,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 130,
+        "name": "prop_server",
+        "x": 1796,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 131,
+        "name": "prop_server_alt",
+        "x": 1828,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 132,
+        "name": "prop_server",
+        "x": 1860,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 133,
+        "name": "prop_server_alt",
+        "x": 1892,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 134,
+        "name": "prop_server",
+        "x": 1924,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 135,
+        "name": "prop_server_alt",
+        "x": 1956,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 136,
+        "name": "prop_server",
+        "x": 1988,
+        "y": 480,
+        "rotation": 0
+      },
+      {
+        "id": 137,
+        "name": "prop_server",
+        "x": 276,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 138,
+        "name": "prop_server_alt",
+        "x": 308,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 139,
+        "name": "prop_server",
+        "x": 340,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 140,
+        "name": "prop_server_alt",
+        "x": 372,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 141,
+        "name": "prop_server",
+        "x": 404,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 142,
+        "name": "prop_server_alt",
+        "x": 436,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 143,
+        "name": "prop_server",
+        "x": 468,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 144,
+        "name": "prop_server_alt",
+        "x": 500,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 145,
+        "name": "prop_server",
+        "x": 532,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 146,
+        "name": "prop_server_alt",
+        "x": 564,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 147,
+        "name": "prop_server",
+        "x": 596,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 148,
+        "name": "prop_server_alt",
+        "x": 628,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 149,
+        "name": "prop_server",
+        "x": 660,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 150,
+        "name": "prop_server_alt",
+        "x": 692,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 151,
+        "name": "prop_server",
+        "x": 724,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 152,
+        "name": "prop_server_alt",
+        "x": 756,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 153,
+        "name": "prop_server",
+        "x": 788,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 154,
+        "name": "prop_server_alt",
+        "x": 820,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 155,
+        "name": "prop_server",
+        "x": 852,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 156,
+        "name": "prop_server_alt",
+        "x": 884,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 157,
+        "name": "prop_server",
+        "x": 916,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 158,
+        "name": "prop_server_alt",
+        "x": 948,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 159,
+        "name": "prop_server",
+        "x": 980,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 160,
+        "name": "prop_server_alt",
+        "x": 1012,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 161,
+        "name": "prop_server",
+        "x": 1044,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 162,
+        "name": "prop_server_alt",
+        "x": 1316,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 163,
+        "name": "prop_server",
+        "x": 1348,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 164,
+        "name": "prop_server_alt",
+        "x": 1380,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 165,
+        "name": "prop_server",
+        "x": 1412,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 166,
+        "name": "prop_server_alt",
+        "x": 1444,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 167,
+        "name": "prop_server",
+        "x": 1476,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 168,
+        "name": "prop_server_alt",
+        "x": 1508,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 169,
+        "name": "prop_server",
+        "x": 1540,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 170,
+        "name": "prop_server_alt",
+        "x": 1572,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 171,
+        "name": "prop_server",
+        "x": 1604,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 172,
+        "name": "prop_server_alt",
+        "x": 1636,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 173,
+        "name": "prop_server",
+        "x": 1668,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 174,
+        "name": "prop_server_alt",
+        "x": 1700,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 175,
+        "name": "prop_server",
+        "x": 1732,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 176,
+        "name": "prop_server_alt",
+        "x": 1764,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 177,
+        "name": "prop_server",
+        "x": 1796,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 178,
+        "name": "prop_server_alt",
+        "x": 1828,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 179,
+        "name": "prop_server",
+        "x": 1860,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 180,
+        "name": "prop_server_alt",
+        "x": 1892,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 181,
+        "name": "prop_server",
+        "x": 1924,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 182,
+        "name": "prop_server_alt",
+        "x": 1956,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 183,
+        "name": "prop_server",
+        "x": 1988,
+        "y": 610,
+        "rotation": 0
+      },
+      {
+        "id": 184,
+        "name": "prop_server",
+        "x": 2170,
+        "y": 340,
+        "rotation": 0
+      },
+      {
+        "id": 185,
+        "name": "prop_server",
+        "x": 2202,
+        "y": 340,
+        "rotation": 0
+      },
+      {
+        "id": 186,
+        "name": "prop_server",
+        "x": 2234,
+        "y": 340,
+        "rotation": 0
+      },
+      {
+        "id": 187,
+        "name": "prop_server",
+        "x": 2266,
+        "y": 340,
+        "rotation": 0
+      },
+      {
+        "id": 188,
+        "name": "prop_server",
+        "x": 2298,
+        "y": 340,
+        "rotation": 0
+      },
+      {
+        "id": 189,
+        "name": "prop_server",
+        "x": 2170,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 190,
+        "name": "prop_server",
+        "x": 2202,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 191,
+        "name": "prop_server",
+        "x": 2234,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 192,
+        "name": "prop_server",
+        "x": 2266,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 193,
+        "name": "prop_server",
+        "x": 2298,
+        "y": 560,
+        "rotation": 0
+      },
+      {
+        "id": 194,
+        "name": "prop_counter",
+        "x": 1240,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 195,
+        "name": "prop_counter_alt",
+        "x": 1272,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 196,
+        "name": "prop_desk",
+        "x": 1330,
+        "y": 1050,
+        "rotation": 0
+      },
+      {
+        "id": 197,
+        "name": "prop_desk",
+        "x": 760,
+        "y": 1030,
+        "rotation": 0
+      },
+      {
+        "id": 198,
+        "name": "prop_cabinet",
+        "x": 620,
+        "y": 1000,
+        "rotation": 0
+      },
+      {
+        "id": 199,
+        "name": "prop_crate",
+        "x": 200,
+        "y": 1040,
+        "rotation": 0
+      },
+      {
+        "id": 200,
+        "name": "prop_crate",
+        "x": 232,
+        "y": 1040,
+        "rotation": 0
+      },
+      {
+        "id": 201,
+        "name": "prop_bin",
+        "x": 480,
+        "y": 1180,
+        "rotation": 0
+      },
+      {
+        "id": 202,
+        "name": "prop_shelf",
+        "x": 300,
+        "y": 1000,
+        "rotation": 0
+      },
+      {
+        "id": 203,
+        "name": "prop_crate",
+        "x": 1520,
+        "y": 1100,
+        "rotation": 0
+      },
+      {
+        "id": 204,
+        "name": "prop_crate",
+        "x": 1552,
+        "y": 1100,
+        "rotation": 0
+      },
+      {
+        "id": 205,
+        "name": "prop_crate",
+        "x": 1520,
+        "y": 1132,
+        "rotation": 0
+      },
+      {
+        "id": 206,
+        "name": "prop_fence",
+        "x": 1800,
+        "y": 1000,
+        "rotation": 0
+      },
+      {
+        "id": 230,
+        "name": "env_rack_endcap",
+        "x": 220,
+        "y": 350,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "A-01"
+          }
+        ]
+      },
+      {
+        "id": 231,
+        "name": "env_rack_endcap",
+        "x": 1080,
+        "y": 350,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 232,
+        "name": "env_rack_endcap",
+        "x": 220,
+        "y": 480,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "A-02"
+          }
+        ]
+      },
+      {
+        "id": 233,
+        "name": "env_rack_endcap",
+        "x": 1080,
+        "y": 480,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 234,
+        "name": "env_rack_endcap",
+        "x": 220,
+        "y": 610,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "A-03"
+          }
+        ]
+      },
+      {
+        "id": 235,
+        "name": "env_rack_endcap",
+        "x": 1080,
+        "y": 610,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 236,
+        "name": "env_rack_endcap",
+        "x": 1260,
+        "y": 350,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "B-01"
+          }
+        ]
+      },
+      {
+        "id": 237,
+        "name": "env_rack_endcap",
+        "x": 2040,
+        "y": 350,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 238,
+        "name": "env_rack_endcap",
+        "x": 1260,
+        "y": 480,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "B-02"
+          }
+        ]
+      },
+      {
+        "id": 239,
+        "name": "env_rack_endcap",
+        "x": 2040,
+        "y": 480,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 240,
+        "name": "env_rack_endcap",
+        "x": 1260,
+        "y": 610,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "B-03"
+          }
+        ]
+      },
+      {
+        "id": 241,
+        "name": "env_rack_endcap",
+        "x": 2040,
+        "y": 610,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 242,
+        "name": "env_sign_panel",
+        "x": 2210,
+        "y": 300,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "CAGE"
+          }
+        ]
+      },
+      {
+        "id": 243,
+        "name": "env_monitor",
+        "x": 700,
+        "y": 1050,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 244,
+        "name": "env_copier",
+        "x": 900,
+        "y": 1160,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 245,
+        "name": "env_bollard",
+        "x": 1110,
+        "y": 1320,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 246,
+        "name": "env_bollard",
+        "x": 1290,
+        "y": 1320,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 247,
+        "name": "env_fire_exit",
+        "x": 1040,
+        "y": 1190,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 248,
+        "name": "env_pallet_alt",
+        "x": 1650,
+        "y": 1100,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 249,
+        "name": "env_trolley",
+        "x": 1740,
+        "y": 1100,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.9
+          }
+        ]
+      }
+    ],
+    "decals": [
+      {
+        "id": 250,
+        "name": "env_vent",
+        "x": 420,
+        "y": 420,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 251,
+        "name": "env_vent",
+        "x": 800,
+        "y": 420,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 252,
+        "name": "env_vent",
+        "x": 420,
+        "y": 550,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 253,
+        "name": "env_vent",
+        "x": 800,
+        "y": 550,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 254,
+        "name": "env_vent",
+        "x": 1480,
+        "y": 420,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 255,
+        "name": "env_vent",
+        "x": 1840,
+        "y": 420,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 256,
+        "name": "env_vent",
+        "x": 1480,
+        "y": 550,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 257,
+        "name": "env_vent",
+        "x": 1840,
+        "y": 550,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.58
+          }
+        ]
+      },
+      {
+        "id": 258,
+        "name": "env_cable_channel",
+        "x": 500,
+        "y": 730,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 259,
+        "name": "env_cable_channel",
+        "x": 900,
+        "y": 730,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 260,
+        "name": "env_cable_channel",
+        "x": 1440,
+        "y": 730,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 261,
+        "name": "env_cable_channel",
+        "x": 1840,
+        "y": 730,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 262,
+        "name": "env_cable_channel",
+        "x": 1200,
+        "y": 1340,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 263,
+        "name": "env_cable_channel",
+        "x": 1200,
+        "y": 1180,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.46
+          }
+        ]
+      },
+      {
+        "id": 264,
+        "name": "env_cable_channel",
+        "x": 1200,
+        "y": 1020,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 265,
+        "name": "env_cable_channel",
+        "x": 1200,
+        "y": 870,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.38
+          }
+        ]
+      },
+      {
+        "id": 266,
+        "name": "env_kerb",
+        "x": 1000,
+        "y": 1268,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 267,
+        "name": "env_kerb",
+        "x": 1400,
+        "y": 1268,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 268,
+        "name": "env_drain",
+        "x": 700,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 269,
+        "name": "env_drain",
+        "x": 1700,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 270,
+        "name": "env_cable_channel",
+        "x": 1080,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 271,
+        "name": "env_cable_channel",
+        "x": 1320,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 272,
+        "name": "env_kerb",
+        "x": 1200,
+        "y": 1480,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.9
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.36
+          }
+        ]
+      }
+    ]
+  },
+  "warehouse": {
+    "props": [
+      {
+        "id": 38,
+        "name": "prop_crate",
+        "x": 716,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 39,
+        "name": "prop_shelf",
+        "x": 748,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 40,
+        "name": "prop_shelf",
+        "x": 780,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 41,
+        "name": "prop_crate",
+        "x": 812,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 42,
+        "name": "prop_shelf",
+        "x": 844,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 43,
+        "name": "prop_shelf",
+        "x": 876,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 44,
+        "name": "prop_crate",
+        "x": 908,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 45,
+        "name": "prop_shelf",
+        "x": 940,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 46,
+        "name": "prop_shelf",
+        "x": 972,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 47,
+        "name": "prop_crate",
+        "x": 1004,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 48,
+        "name": "prop_shelf",
+        "x": 1036,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 49,
+        "name": "prop_shelf",
+        "x": 1068,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 50,
+        "name": "prop_crate",
+        "x": 1100,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 51,
+        "name": "prop_shelf",
+        "x": 1132,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 52,
+        "name": "prop_shelf",
+        "x": 1164,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 53,
+        "name": "prop_crate",
+        "x": 1196,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 54,
+        "name": "prop_shelf",
+        "x": 1416,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 55,
+        "name": "prop_shelf",
+        "x": 1448,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 56,
+        "name": "prop_crate",
+        "x": 1480,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 57,
+        "name": "prop_shelf",
+        "x": 1512,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 58,
+        "name": "prop_shelf",
+        "x": 1544,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 59,
+        "name": "prop_crate",
+        "x": 1576,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 60,
+        "name": "prop_shelf",
+        "x": 1608,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 61,
+        "name": "prop_shelf",
+        "x": 1640,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 62,
+        "name": "prop_crate",
+        "x": 1672,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 63,
+        "name": "prop_shelf",
+        "x": 1704,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 64,
+        "name": "prop_shelf",
+        "x": 1736,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 65,
+        "name": "prop_crate",
+        "x": 1768,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 66,
+        "name": "prop_shelf",
+        "x": 1800,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 67,
+        "name": "prop_shelf",
+        "x": 1832,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 68,
+        "name": "prop_crate",
+        "x": 1864,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 69,
+        "name": "prop_shelf",
+        "x": 1896,
+        "y": 570,
+        "rotation": 0
+      },
+      {
+        "id": 70,
+        "name": "prop_shelf",
+        "x": 416,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 71,
+        "name": "prop_crate",
+        "x": 448,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 72,
+        "name": "prop_shelf",
+        "x": 480,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 73,
+        "name": "prop_shelf",
+        "x": 512,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 74,
+        "name": "prop_crate",
+        "x": 544,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 75,
+        "name": "prop_shelf",
+        "x": 576,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 76,
+        "name": "prop_shelf",
+        "x": 608,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 77,
+        "name": "prop_crate",
+        "x": 640,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 78,
+        "name": "prop_shelf",
+        "x": 672,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 79,
+        "name": "prop_shelf",
+        "x": 704,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 80,
+        "name": "prop_crate",
+        "x": 736,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 81,
+        "name": "prop_shelf",
+        "x": 768,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 82,
+        "name": "prop_shelf",
+        "x": 800,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 83,
+        "name": "prop_crate",
+        "x": 832,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 84,
+        "name": "prop_shelf",
+        "x": 864,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 85,
+        "name": "prop_shelf",
+        "x": 896,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 86,
+        "name": "prop_crate",
+        "x": 1116,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 87,
+        "name": "prop_shelf",
+        "x": 1148,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 88,
+        "name": "prop_shelf",
+        "x": 1180,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 89,
+        "name": "prop_crate",
+        "x": 1212,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 90,
+        "name": "prop_shelf",
+        "x": 1244,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 91,
+        "name": "prop_shelf",
+        "x": 1276,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 92,
+        "name": "prop_crate",
+        "x": 1308,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 93,
+        "name": "prop_shelf",
+        "x": 1340,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 94,
+        "name": "prop_shelf",
+        "x": 1372,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 95,
+        "name": "prop_crate",
+        "x": 1404,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 96,
+        "name": "prop_shelf",
+        "x": 1436,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 97,
+        "name": "prop_shelf",
+        "x": 1468,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 98,
+        "name": "prop_crate",
+        "x": 1500,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 99,
+        "name": "prop_shelf",
+        "x": 1532,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 100,
+        "name": "prop_shelf",
+        "x": 1564,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 101,
+        "name": "prop_crate",
+        "x": 1596,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 102,
+        "name": "prop_shelf",
+        "x": 1816,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 103,
+        "name": "prop_shelf",
+        "x": 1848,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 104,
+        "name": "prop_crate",
+        "x": 1880,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 105,
+        "name": "prop_shelf",
+        "x": 1912,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 106,
+        "name": "prop_shelf",
+        "x": 1944,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 107,
+        "name": "prop_crate",
+        "x": 1976,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 108,
+        "name": "prop_shelf",
+        "x": 2008,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 109,
+        "name": "prop_shelf",
+        "x": 2040,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 110,
+        "name": "prop_crate",
+        "x": 2072,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 111,
+        "name": "prop_shelf",
+        "x": 2104,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 112,
+        "name": "prop_shelf",
+        "x": 2136,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 113,
+        "name": "prop_crate",
+        "x": 2168,
+        "y": 770,
+        "rotation": 0
+      },
+      {
+        "id": 114,
+        "name": "prop_cabinet",
+        "x": 200,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 115,
+        "name": "prop_cabinet",
+        "x": 232,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 116,
+        "name": "prop_counter",
+        "x": 320,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 117,
+        "name": "prop_bin",
+        "x": 900,
+        "y": 1180,
+        "rotation": 0
+      },
+      {
+        "id": 118,
+        "name": "prop_shelf_alt",
+        "x": 500,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 119,
+        "name": "prop_counter_alt",
+        "x": 1240,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 120,
+        "name": "prop_desk_small",
+        "x": 1310,
+        "y": 1010,
+        "rotation": 0
+      },
+      {
+        "id": 121,
+        "name": "prop_crate",
+        "x": 1550,
+        "y": 1060,
+        "rotation": 0
+      },
+      {
+        "id": 122,
+        "name": "prop_crate",
+        "x": 1582,
+        "y": 1060,
+        "rotation": 0
+      },
+      {
+        "id": 123,
+        "name": "prop_crate",
+        "x": 1550,
+        "y": 1092,
+        "rotation": 0
+      },
+      {
+        "id": 124,
+        "name": "prop_crate",
+        "x": 2050,
+        "y": 1100,
+        "rotation": 0
+      },
+      {
+        "id": 125,
+        "name": "prop_fence",
+        "x": 1700,
+        "y": 1000,
+        "rotation": 0
+      },
+      {
+        "id": 126,
+        "name": "prop_desk",
+        "x": 2100,
+        "y": 370,
+        "rotation": 0
+      },
+      {
+        "id": 127,
+        "name": "prop_desk",
+        "x": 2250,
+        "y": 370,
+        "rotation": 0
+      },
+      {
+        "id": 128,
+        "name": "prop_cabinet",
+        "x": 2310,
+        "y": 300,
+        "rotation": 0
+      },
+      {
+        "id": 129,
+        "name": "prop_server",
+        "x": 310,
+        "y": 390,
+        "rotation": 0
+      },
+      {
+        "id": 130,
+        "name": "prop_server_alt",
+        "x": 342,
+        "y": 390,
+        "rotation": 0
+      },
+      {
+        "id": 131,
+        "name": "prop_server",
+        "x": 374,
+        "y": 390,
+        "rotation": 0
+      },
+      {
+        "id": 132,
+        "name": "prop_shelf",
+        "x": 200,
+        "y": 300,
+        "rotation": 0
+      },
+      {
+        "id": 152,
+        "name": "env_pallet_alt",
+        "x": 500,
+        "y": 850,
+        "rotation": 8,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 153,
+        "name": "env_pallet_alt",
+        "x": 940,
+        "y": 690,
+        "rotation": -5,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 154,
+        "name": "env_pallet_alt",
+        "x": 1320,
+        "y": 860,
+        "rotation": 12,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 155,
+        "name": "env_pallet_alt",
+        "x": 2040,
+        "y": 850,
+        "rotation": -8,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 156,
+        "name": "env_trolley",
+        "x": 1510,
+        "y": 1080,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.9
+          }
+        ]
+      },
+      {
+        "id": 157,
+        "name": "env_dock_buffer",
+        "x": 1810,
+        "y": 1210,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 158,
+        "name": "env_dock_buffer",
+        "x": 2050,
+        "y": 1210,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.24
+          }
+        ]
+      },
+      {
+        "id": 159,
+        "name": "env_barrier",
+        "x": 1490,
+        "y": 1295,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.52
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.85
+          }
+        ]
+      },
+      {
+        "id": 160,
+        "name": "env_barrier",
+        "x": 2180,
+        "y": 1295,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.52
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.85
+          }
+        ]
+      },
+      {
+        "id": 161,
+        "name": "env_bollard",
+        "x": 1110,
+        "y": 1320,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 162,
+        "name": "env_bollard",
+        "x": 1290,
+        "y": 1320,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.25
+          }
+        ]
+      },
+      {
+        "id": 163,
+        "name": "env_sign_panel",
+        "x": 1580,
+        "y": 1030,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.23
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "BAY 01"
+          }
+        ]
+      },
+      {
+        "id": 164,
+        "name": "env_sign_panel",
+        "x": 1880,
+        "y": 1030,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.23
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "BAY 02"
+          }
+        ]
+      },
+      {
+        "id": 165,
+        "name": "env_sign_panel",
+        "x": 2180,
+        "y": 1030,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.23
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "BAY 03"
+          }
+        ]
+      },
+      {
+        "id": 166,
+        "name": "env_fire_exit",
+        "x": 680,
+        "y": 1190,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 167,
+        "name": "env_chair",
+        "x": 2100,
+        "y": 410,
+        "rotation": 180,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      },
+      {
+        "id": 168,
+        "name": "env_monitor",
+        "x": 2100,
+        "y": 356,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "id": 169,
+        "name": "env_copier",
+        "x": 2290,
+        "y": 620,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.22
+          }
+        ]
+      }
+    ],
+    "decals": [
+      {
+        "id": 170,
+        "name": "env_cable_channel",
+        "x": 650,
+        "y": 690,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 171,
+        "name": "env_cable_channel",
+        "x": 1050,
+        "y": 690,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 172,
+        "name": "env_cable_channel",
+        "x": 1450,
+        "y": 690,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 173,
+        "name": "env_cable_channel",
+        "x": 1850,
+        "y": 690,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.4
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 174,
+        "name": "env_cable_channel",
+        "x": 350,
+        "y": 880,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 175,
+        "name": "env_cable_channel",
+        "x": 750,
+        "y": 880,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 176,
+        "name": "env_cable_channel",
+        "x": 1150,
+        "y": 880,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 177,
+        "name": "env_cable_channel",
+        "x": 1550,
+        "y": 880,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 178,
+        "name": "env_cable_channel",
+        "x": 1950,
+        "y": 880,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.34
+          }
+        ]
+      },
+      {
+        "id": 179,
+        "name": "env_kerb",
+        "x": 1490,
+        "y": 1268,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 180,
+        "name": "env_kerb",
+        "x": 1660,
+        "y": 1268,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 181,
+        "name": "env_kerb",
+        "x": 2130,
+        "y": 1268,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.72
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 182,
+        "name": "env_drain",
+        "x": 850,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 183,
+        "name": "env_drain",
+        "x": 1370,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 184,
+        "name": "env_drain",
+        "x": 2250,
+        "y": 1265,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.55
+          }
+        ]
+      },
+      {
+        "id": 185,
+        "name": "env_vent",
+        "x": 600,
+        "y": 830,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 186,
+        "name": "env_vent",
+        "x": 1300,
+        "y": 830,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 187,
+        "name": "env_vent",
+        "x": 2000,
+        "y": 830,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.34
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      },
+      {
+        "id": 188,
+        "name": "env_cable_channel",
+        "x": 820,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 189,
+        "name": "env_cable_channel",
+        "x": 1020,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 190,
+        "name": "env_cable_channel",
+        "x": 1380,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 191,
+        "name": "env_cable_channel",
+        "x": 1580,
+        "y": 1420,
+        "rotation": 90,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.65
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.42
+          }
+        ]
+      },
+      {
+        "id": 192,
+        "name": "env_sign_panel",
+        "x": 920,
+        "y": 1500,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.23
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.48
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "PARK 01"
+          }
+        ]
+      },
+      {
+        "id": 193,
+        "name": "env_sign_panel",
+        "x": 1480,
+        "y": 1500,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.23
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.48
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "value": "PARK 02"
+          }
+        ]
+      },
+      {
+        "id": 194,
+        "name": "env_kerb",
+        "x": 1200,
+        "y": 1480,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.9
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.36
+          }
+        ]
+      },
+      {
+        "id": 195,
+        "name": "env_drain",
+        "x": 1200,
+        "y": 1350,
+        "rotation": 0,
+        "properties": [
+          {
+            "name": "scale",
+            "type": "float",
+            "value": 0.38
+          },
+          {
+            "name": "alpha",
+            "type": "float",
+            "value": 0.52
+          }
+        ]
+      }
+    ]
+  }
+}
