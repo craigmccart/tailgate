@@ -59,6 +59,7 @@
     {
       "id": "data-centre",
       "weather": "clear",
+      "exitRelease": { "door": "cage", "zone": "cage", "x": 2133, "y": 514, "rangePx": 72, "openMs": 5000 },
       "kit": "Handheld asset scanner and camera",
       "exfilDetail": "BOTH RACK TAGS SAVED",
       "requiresCompletion": "building-c",
@@ -67,7 +68,7 @@
         "reception": { "x": 1100, "y": 1160, "label": "INSIDE RECEPTION" },
         "shutter": { "x": 2100, "y": 1160, "label": "INSIDE THE LOADING BAY" }
       },
-      "closingNotice": "BOTH TAGS SAVED. RETURN TO THE CAR PARK.",
+      "closingNotice": "BOTH CUSTOMER RACK TAGS SAVED.",
       "photoNotes": { "workstation": "MONITORING DESK. NOBODY MONITORING IT.", "stickynote": "PASSWORD FILED UNDER THE KEYBOARD." },
       "playable": true,
       "name": "DATA CENTRE",
@@ -99,7 +100,7 @@
           "The building runs dark and the CCTV coverage is near-total. Treat darkness as cover and camera arcs as weather.",
           "The NOC console loops a feed so its camera swears old footage is live. Charges are few, spend them where a camera guards the only way through.",
           "The breaker kills one camera circuit, briefly. The others keep watching.",
-          "The hosting cage is restricted at all hours. No cover story survives inside it."
+          "Scan both racks to enable the exit switch inside the cage. Tap A or E beside the gate."
         ],
         "assessment": "Confirm whether CCTV and the badge readers keep an unbadged visitor out of the cage. Report every control that did not."
       },

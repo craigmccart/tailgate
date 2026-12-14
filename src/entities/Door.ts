@@ -3,7 +3,8 @@ import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { nextOpeningMs, openTimeLeft } from '../systems/shift';
 import { DOORS } from '../config/doors';
-import { FONTS, PALETTE } from '../config/palette';
+import type { InsideRelease } from '../systems/insideRelease';
+import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { READABILITY } from '../config/readability';
 import type { DoorKind, DoorRect } from '../world/BuildingMap';
 
@@ -18,8 +19,8 @@ const CLOSED_COLOUR: Record<DoorKind, number> = {
 /**
  * One door filling a gap in the building's outer wall. Closed, it is a solid
  * barrier you collide with; open, the barrier and its collision switch off so
- * anyone can pass. Badge doors open only when staff badge through (then stay
- * open for the tailgate window); smokers' and shutter doors open on their own
+ * anyone can pass. Badge doors accept staff badges and a configured inside
+ * release. The smokers' and shutter doors open on their own
  * repeating schedules.
  *
  * Each door has a backlit status sign. The door's name fades in above the
@@ -38,7 +39,10 @@ export class Door {
   private readonly lamp: Phaser.GameObjects.Text;
   private readonly label: Phaser.GameObjects.Text;
 
-  constructor(scene: Phaser.Scene, rect: DoorRect) {
+  private readonly switchLight?: Phaser.GameObjects.Rectangle;
+  private readonly switchLabel?: Phaser.GameObjects.Text;
+
+  constructor(scene: Phaser.Scene, rect: DoorRect, readonly release?: InsideRelease) {
     this.rect = rect;
     this.panel = scene.add.graphics().setDepth(12);
     this.drawPanel();
@@ -71,6 +75,15 @@ export class Door {
       .setOrigin(0.5)
       .setDepth(26)
       .setAlpha(0);
+    if (release) {
+      const { x, y } = release.panel;
+      scene.add.rectangle(x, y, 14, 19, PALETTE_HEX.base).setStrokeStyle(1, PALETTE_HEX.text).setDepth(26);
+      this.switchLight = scene.add.rectangle(x, y, 8, 11, PALETTE_HEX.sheet).setDepth(27);
+      this.switchLabel = scene.add.text(x + 12, y, 'EXIT SWITCH', {
+        fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.amber, backgroundColor: PALETTE.base,
+        padding: { x: 5, y: 3 },
+      }).setOrigin(0, 0.5).setDepth(27).setResolution(2).setVisible(false);
+    }
     this.applyOpen(false);
   }
 
@@ -126,7 +139,7 @@ export class Door {
   }
 
   /**
-   * Recomputes open/closed for this frame. In lockdown the badge doors deny all
+   * Recomputes open/closed for this frame. In lockdown the readers deny badges
    * and the smokers' door stays sealed; only the loading-dock shutter keeps its
    * delivery schedule, so it is the one way out. The player's position drives
    * the label fade: the further away they are, the stronger the door's name.
@@ -140,7 +153,12 @@ export class Door {
         break;
       case 'badge':
       default:
-        shouldOpen = !lockdown && now < this.tailgateCloseAt;
+        shouldOpen = !!this.release?.open || (!lockdown && now < this.tailgateCloseAt);
+        if (this.release) {
+          const { inside, open, inReach } = this.release;
+          this.switchLight?.setFillStyle(open ? 0x94efbb : inside ? PALETTE_HEX.amber : PALETTE_HEX.sheet);
+          this.switchLabel?.setVisible(inside && !open).setText(inReach ? 'EXIT   A OR E' : 'EXIT SWITCH');
+        }
         break;
     }
     this.crossingDeadline = holdForCrossing(now, shouldOpen, crossing && this.isOpenNow, this.crossingDeadline);
@@ -151,7 +169,7 @@ export class Door {
 
     if (!shouldOpen) {
       const sealed = lockdown && this.kind !== 'shutter';
-      const status = sealed ? 'LOCKDOWN' : this.kind === 'badge' ? 'BADGE ONLY'
+      const status = this.release?.inside ? 'EXIT SWITCH' : sealed ? 'LOCKDOWN' : this.kind === 'badge' ? 'BADGE ONLY'
         : `OPENS IN ${Math.ceil(nextOpeningMs(this.kind, now) / 1000)}s`;
       this.lamp.setText(status);
     }

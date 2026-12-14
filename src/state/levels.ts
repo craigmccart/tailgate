@@ -39,6 +39,7 @@ export interface LevelDef {
   requiredPhotos?: number;
   weather?: 'rain' | 'clear' | 'snow';
   kit?: string;
+  exitRelease?: { door: string; zone: string; x: number; y: number; rangePx: number; openMs: number };
   practiceSign?: { x: number; y: number; leaveRadiusPx: number; listener: { x: number; y: number } };
   exfilDetail?: string;
   name: string;
