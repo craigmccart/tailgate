@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FONTS, PALETTE } from '../config/palette';
 import { CAMERAS } from '../config/cameras';
 import { Camera, type CameraState } from '../entities/Camera';
 import type { WallRect } from '../world/BuildingMap';
@@ -42,9 +43,14 @@ export interface CamerasData {
   console?: ConsoleDef;
 }
 
+function cameraNumber(index: number): string {
+  return 'CAM ' + String(index + 1).padStart(2, '0');
+}
+
 /** One feed line for the multiplexer UI. */
 export interface FeedInfo {
   id: string;
+  number: string;
   x: number;
   y: number;
   /** False while the breaker has this camera dark. */
@@ -94,6 +100,7 @@ interface BreakerRuntime {
  */
 export class CameraSystem {
   private readonly cameras: Camera[];
+  private readonly tags: Phaser.GameObjects.Text[];
   private readonly breaker: BreakerRuntime | undefined;
   private breakerWasKilled = false;
   /** The scene-clock ts from the most recent update(), used by debugLines(). */
@@ -114,6 +121,11 @@ export class CameraSystem {
           walls
         )
     );
+    this.tags = this.cameras.map((camera, index) =>
+      scene.add.text(camera.x, camera.y - 21, cameraNumber(index), {
+        fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.text, backgroundColor: PALETTE.base,
+        padding: { x: 5, y: 2 },
+      }).setOrigin(0.5, 1).setResolution(2).setDepth(27));
     this.breaker = data?.breaker
       ? { def: data.breaker, killUntilMs: 0, cooldownUntilMs: 0 }
       : undefined;
@@ -194,10 +206,20 @@ export class CameraSystem {
     }
   }
 
+  /** A feed can show several lenses. Highlight just the one being controlled. */
+  selectFeed(id?: string): void {
+    this.tags.forEach((tag, index) => {
+      const selected = this.cameras[index].id === id;
+      tag.setColor(selected ? PALETTE.base : PALETTE.text)
+        .setBackgroundColor(selected ? PALETTE.amber : PALETTE.base);
+    });
+  }
+
   /** One line per camera for the multiplexer, in authored order. */
   feedInfos(now: number): FeedInfo[] {
-    return this.cameras.map((camera) => ({
+    return this.cameras.map((camera, index) => ({
       id: camera.id,
+      number: cameraNumber(index),
       x: camera.x,
       y: camera.y,
       alive: camera.alive,

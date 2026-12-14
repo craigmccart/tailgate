@@ -12,6 +12,8 @@ export interface MenuAction {
   labelOffset?: number;
   label: string;
   onSelect: () => void;
+  /** Single-button selectors can change the target without leaving the button. */
+  adjust?: (dir: -1 | 1) => void;
 }
 
 /**
@@ -299,9 +301,9 @@ export class MenuController {
     }
   }
 
-  private adjust(dir: number): void {
+  adjust(dir: number): void {
     const item = this.items[this.index];
-    if (item.kind === 'value') {
+    if (item.adjust) {
       item.adjust(dir < 0 ? -1 : 1);
       this.refresh();
     }
@@ -312,6 +314,7 @@ export class MenuController {
     const { top, rowHeight } = this.style;
     this.caret.setY(top + this.index * rowHeight);
     this.labels.forEach((label, i) => {
+      label.setText(this.items[i].label);
       if (this.style.buttons) {
         const selected = i === this.index;
         this.buttonFills[i].setFillStyle(selected ? 0xffb000 : 0x151a21, selected ? 1 : 0.8);
