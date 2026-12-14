@@ -40,12 +40,12 @@ export const AUDIO = {
     peakGain: 0.22,
   },
 
-  /** A restrained shutter confirmation, distinct from every security cue. */
-  photograph: {
-    cutoffHz: 4200,
-    peakGain: 0.16,
-    durationMs: 45,
-  },
+  /** One camera shutter. A bright snap, then a lower mechanical return. */
+  photograph: [
+    { delayMs: 0, cutoffHz: 5900, q: 0.85, peakGain: 0.42, attackMs: 1, decayMs: 70 },
+    { delayMs: 11, cutoffHz: 1750, q: 1.9, peakGain: 0.32, attackMs: 1, decayMs: 80 },
+    { delayMs: 76, cutoffHz: 2900, q: 1.2, peakGain: 0.4, attackMs: 1, decayMs: 96 },
+  ],
 
   /** Which floor surface each zone reads as, by ZoneRect name. */
   zoneSurface: {

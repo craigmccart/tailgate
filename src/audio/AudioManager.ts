@@ -3,7 +3,7 @@ import { RoomTone } from './roomTone';
 import { CHARACTER_GAIT } from '../config/characters';
 import Phaser from 'phaser';
 import { AUDIO, type AmbienceBed, type Surface } from '../config/audio';
-import { makeNoiseBuffer, playClick, playToneBurst } from './synth';
+import { makeNoiseBuffer, playClick, playFilteredNoiseBurst, playToneBurst } from './synth';
 import { zoneAt } from './zoneAt';
 import type { ZoneRect, WallRect } from '../world/BuildingMap';
 import type { SpeedState } from '../input/InputState';
@@ -648,12 +648,14 @@ export class AudioManager {
     }
   }
 
-  /** Plays one subtle procedural shutter click when photographic evidence is saved. */
+  /** A completed photo triggers one shutter on the effects mix. */
   playPhotographCue(): void {
     if (!graph || graph.ctx.state !== 'running') {
       return;
     }
-    playClick(graph.ctx, graph.buses.foley.gain, graph.noiseBuffer, AUDIO.photograph);
+    for (const part of AUDIO.photograph) {
+      playFilteredNoiseBurst(graph.ctx, graph.buses.foley.gain, graph.noiseBuffer, part);
+    }
   }
 
   /** Plays one player footstep for the given floor surface. */
