@@ -373,6 +373,8 @@ Recorded sources converted to mono Ogg Vorbis, trimmed, levelled and filtered. A
 
 ### Visitor kiosk
 
+- public/tailgate-launch.jpg | https://github.com/craigmccart/tailgate/blob/main/public/assets/arrival.png | Craig McCart | Own launch artwork using the rainy exterior and project fonts credited here
+
 - public/assets/arrival.png | https://chatgpt.com/ (original rainy exterior created through Craig's own account for Tailgate) | Craig McCart | Own work, used with permission
 
 ### Game screenshots
