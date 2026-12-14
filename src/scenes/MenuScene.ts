@@ -1,107 +1,109 @@
 import Phaser from 'phaser';
 import { OPERATIVE } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
-import { getActiveLevelId, getLevels, initLevelRegistry } from '../state/levels';
+import { getActiveLevelId, initLevelRegistry } from '../state/levels';
 import { hasSavedProgress } from '../state/progress';
 import { MenuController } from '../ui/MenuController';
 import { badgeIssued } from '../ui/operative';
 import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
+import { motionAllowed } from './SiteViewScene';
 
-const ROWS = { x: 215, top: 306, rowHeight: 41, width: 250, labelSize: 18 };
+const ROWS = { x: 192, top: 296, rowHeight: 51, width: 260, labelSize: 21, buttons: true };
 
-/** The visitor terminal sits over a separate, non-interactive view of the office. */
+/** Permanent typography and controls stay sharp over the independently scaled site image. */
 export class MenuScene extends Phaser.Scene {
   private menu!: MenuController;
-  private selection!: Phaser.GameObjects.Rectangle;
-  constructor() { super('menu'); }
+  private rain!: Phaser.GameObjects.Graphics;
+  private elapsed = 0;
+  private arrow!: Phaser.GameObjects.Graphics;
+  private controls!: Phaser.GameObjects.Container;
+  private padHeld = false;
 
+  constructor() { super('menu'); }
   preload(): void {
     this.load.json('levels', 'data/levels.json');
+    this.load.image('arrival', 'assets/arrival.png');
     loadOperativePortrait(this);
   }
 
   create(): void {
     fitUiCamera(this);
     initLevelRegistry(this.cache.json.get('levels'));
-    this.scene.launch('site-view', { kiosk: true });
-    this.events.once('shutdown', () => this.scene.stop('site-view'));
     const issued = badgeIssued(getActiveLevelId(), hasSavedProgress());
     const { amber, text, base } = PALETTE_HEX;
-    const label = (x: number, y: number, value: string, size = 12, accent = false) =>
-      this.add.text(x, y, value, { fontFamily: FONTS.mono, fontSize: size + 'px',
-        color: accent ? PALETTE.amber : PALETTE.text }).setOrigin(0, 0.5);
+    this.add.image(480, 270, 'arrival').setDisplaySize(960, 540);
+    this.rain = this.add.graphics();
+    const label = (x: number, y: number, value: string, size: number, display = false) =>
+      this.add.text(x, y, value, { fontFamily: display ? FONTS.display : FONTS.mono,
+        fontSize: size + 'px', color: PALETTE.text }).setOrigin(0, 0.5);
 
-    // Fade the site image into the left edge of the terminal.
-    if (!this.textures.exists('kiosk-falloff')) {
-      const strip = this.textures.createCanvas('kiosk-falloff', 960, 4);
-      if (strip) {
-        const ctx = strip.context;
-        const wash = ctx.createLinearGradient(0, 0, 960, 0);
-        wash.addColorStop(0, '#0e1116');
-        wash.addColorStop(0.34, '#0e1116fa');
-        wash.addColorStop(0.59, '#0e111623');
-        wash.addColorStop(1, '#0e111620');
-        ctx.fillStyle = wash;
-        ctx.fillRect(0, 0, 960, 4);
-        strip.refresh();
-      }
-    }
-    this.add.image(480, 270, 'kiosk-falloff').setDisplaySize(960, 540);
-    this.add.rectangle(480, 23, 960, 46, base);
-    this.add.rectangle(480, 46, 960, 1, text, 0.22);
-    for (let i = 0; i < 3; i++) {
-      this.add.rectangle(52 + i * 7, 23, 4, 15, amber).setRotation(0.32);
-    }
-    label(84, 23, 'MERIDIAN   /   VISITOR SIGN-IN', 12);
-    label(737, 23, 'AFTER HOURS    18:40', 12, true);
-    this.add.text(46, 130, 'TAILGATE', { fontFamily: FONTS.display, fontSize: '100px',
-      color: PALETTE.amber }).setOrigin(0, 0.5);
-    label(52, 197, 'PHYSICAL SECURITY ASSESSMENT', 14);
-    this.add.rectangle(52, 231, 307, 1, text, 0.3).setOrigin(0);
-    label(52, 252, OPERATIVE.badgeName + '   /   BADGE  ' + (issued ? OPERATIVE.badgeId : 'NONE ISSUED'));
-    this.selection = this.add.rectangle(204, ROWS.top, 304, 38, amber, 0.11).setStrokeStyle(1, amber, 0.75);
+    const logo = this.add.graphics().fillStyle(amber);
+    logo.fillRect(63, 43, 4, 21).fillRect(70, 43, 4, 15).fillRect(77, 43, 4, 9);
+    label(94, 54, 'Meridian Business Park', 16, true);
+    label(63, 163, 'TAILGATE', 94, true).setLetterSpacing(1).setColor('#F2F3F3');
+    label(65, 228, 'Get in. Plant the device. Get out.', 18, true);
+
     this.menu = new MenuController(this, [
-      { kind: 'action', label: 'SELECT ENGAGEMENT', onSelect: () => fadeToScene(this, 'contracts') },
-      { kind: 'action', label: 'SETTINGS', onSelect: () => {
+      { kind: 'action', label: 'Select engagement', onSelect: () => fadeToScene(this, 'contracts') },
+      { kind: 'action', label: 'Settings', onSelect: () => {
         this.scene.launch('settings', { returnScene: 'menu' });
         this.scene.pause();
       } },
     ], ROWS);
+    this.arrow = this.add.graphics().setDepth(6).lineStyle(2, base);
+    this.arrow.lineBetween(0, 0, 16, 0).lineBetween(10, -6, 16, 0).lineBetween(10, 6, 16, 0);
+    this.arrow.setPosition(285, ROWS.top);
 
-    // Frame the actual map behind the kiosk like an access-control monitor.
-    const corners = this.add.graphics().lineStyle(2, text, 0.73);
-    for (const x of [478, 920]) for (const y of [75, 420]) {
-      corners.lineBetween(x, y, x + (x === 478 ? 20 : -20), y);
-      corners.lineBetween(x, y, x, y + (y === 75 ? 20 : -20));
-    }
-    this.add.rectangle(615, 107, 240, 31, base, 0.91);
-    label(508, 107, 'CAM 03    /    ' + getLevels()[0].name, 13);
-    if (issued) {
-      this.add.rectangle(768, 350, 266, 112, base, 0.96).setStrokeStyle(1, text, 0.55);
-      drawOperativePhoto(this, { ...OPERATIVE.photo.kiosk, cx: 682, cy: 350 });
-      label(738, 322, 'VISITOR', 12, true);
-      label(738, 350, OPERATIVE.badgeName, 18);
-      label(738, 380, OPERATIVE.badgeId);
-    }
-    this.add.rectangle(480, 491, 960, 98, base);
-    this.add.rectangle(480, 442, 960, 1, text, 0.3);
-    const controls = [
-      ['MOVE', 'Left stick  /  WASD'], ['CREEP', 'Light push  /  Shift'],
-      ['RUN', 'Full push  /  C'], ['INTERACT', 'A  /  E'],
-      ['THROW COIN', 'R-stick + RT  /  Click'],
+    // The visitor strip persists across sessions once a job has been assessed.
+    this.add.rectangle(62, 405, 260, 1, text, 0.32).setOrigin(0);
+    if (issued) drawOperativePhoto(this, { ...OPERATIVE.photo.kiosk, cx: 84, cy: 453, w: 44, h: 55 });
+    const x = issued ? 120 : 63;
+    label(x, 434, issued ? 'Visitor pass   /   ' + OPERATIVE.badgeId : 'Visitor sign-in', 12);
+    label(x, 463, OPERATIVE.badgeName + (issued ? '' : '    /    Badge pending'), 16, true);
+    const help = label(63, 507, 'Controls   X / Tab', 12).setInteractive({ useHandCursor: true });
+    this.controls = this.add.container(0, 0).setDepth(10).setVisible(false);
+    const sheet = this.add.rectangle(480, 270, 960, 540, base, 0.94).setInteractive();
+    this.controls.add(sheet);
+    this.controls.add(label(232, 90, 'Controls', 38, true));
+    const rows = [
+      ['Move', 'Left stick', 'WASD'],
+      ['Creep', 'Light push', 'Shift'],
+      ['Run', 'Full push', 'C'],
+      ['Interact', 'A', 'E'],
+      ['Throw a coin', 'Right stick + RT', 'Aim + click'],
+      ['Pause', 'Start', 'Esc'],
     ];
-    controls.forEach(([action, input], i) => {
-      const x = [52, 244, 442, 610, 738][i];
-      label(x, 474, action, 12, true);
-      label(x, 499, input, 12);
+    rows.forEach((row, i) => row.forEach((part, j) => {
+      this.controls.add(label([232, 415, 630][j], 158 + 43 * i, part, j ? 15 : 20, !j));
+    }));
+    this.controls.add(label(232, 447, 'B / Esc / Click to return', 15).setColor(PALETTE.amber));
+    sheet.on('pointerdown', () => this.controls.setVisible(false));
+    help.on('pointerdown', () => this.controls.setVisible(true));
+    this.input.keyboard?.on('keydown-TAB', (event: KeyboardEvent) => {
+      event.preventDefault();
+      if (!event.repeat) this.controls.setVisible(!this.controls.visible);
     });
-    fadeIn(this);
+    this.input.keyboard?.on('keydown-ESC', () => this.controls.setVisible(false));
+    this.padHeld = false;
+    fadeIn(this, 550);
   }
 
-  update(): void {
-    this.menu.update(this.input.gamepad?.getPad(0));
-    this.selection.y = ROWS.top + ROWS.rowHeight * this.menu.selectedIndex;
+  update(_time: number, delta: number): void {
+    const pad = this.input.gamepad?.getPad(0);
+    const pressed = !!(pad?.X || pad?.B);
+    if (pressed && !this.padHeld) this.controls.setVisible(!!pad?.X && !this.controls.visible);
+    this.padHeld = pressed;
+    if (!this.controls.visible) this.menu.update(pad);
+    this.arrow.y = ROWS.top + this.menu.selectedIndex * ROWS.rowHeight;
+    this.rain.clear();
+    if (!motionAllowed() || this.controls.visible) return;
+    this.elapsed += delta;
+    for (let i = 0; i < 65; i++) {
+      const y = (i * 131 + this.elapsed * (0.27 + (i % 5) * 0.028)) % 568 - 18;
+      const x = 390 + (i * 113) % 600 - y * 0.08;
+      this.rain.lineStyle(0.65, PALETTE_HEX.text, 0.13).lineBetween(x, y, x - 1, y + 12);
+    }
   }
 }
