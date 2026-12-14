@@ -1,3 +1,5 @@
+import { OBJECTIVES } from '../config/objectives';
+
 export interface Position { x: number; y: number }
 export interface SiteGeometry {
   widthInPixels: number;
@@ -25,6 +27,7 @@ export function surveyCamera(map: SiteGeometry, progress: number, motion: boolea
 export function bearingTo(from: Position, to: Position): string {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  if (Math.hypot(dx, dy) < 58) return 'HERE';
-  return ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8];
+  if (Math.hypot(dx, dy) <= OBJECTIVES.interactRangePx) return 'IN REACH';
+  const directions = ['EAST', 'SOUTH-EAST', 'SOUTH', 'SOUTH-WEST', 'WEST', 'NORTH-WEST', 'NORTH', 'NORTH-EAST'];
+  return 'HEAD ' + directions[(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8];
 }

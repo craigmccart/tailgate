@@ -15,10 +15,11 @@ export interface HudFrame {
   bolts: number;
   /** Building alert status line, e.g. "CALM". */
   site: string;
+  lockdownSeconds: number;
   /** How lit the player is, 0 dark to 1 lit. */
   exposure: number;
   /** The current objective heading and the venue-specific line under it. */
-  objective: { heading: string; detail: string; practice?: string };
+  objective: { heading: string; detail: string; direction?: string; practice?: string };
   evidence: { done: number; total: number; required: number };
   disguise: 'none' | 'worn' | 'blown';
   /** Looped camera feeds still running, for the countdown chip. */
@@ -143,8 +144,9 @@ export class FieldHud {
   private updateLeft(frame: HudFrame, scale: number): void {
     const { marginPx, padX, padY, rowPx, leftWidthPx } = HUD.chip;
     const exposureWord = FieldHud.exposureWord(frame.exposure);
+    const countdown = frame.lockdownSeconds > 0 ? '  ' + frame.lockdownSeconds + 's' : '';
     const lines = [
-      `SITE      ${frame.site}`,
+      `SITE      ${frame.site}` + countdown,
       `PACE      ${HUD.pace[frame.pace]}`,
       `EXPOSURE  ${exposureWord}`,
       `COINS     ${frame.bolts} LEFT`,
@@ -190,7 +192,10 @@ export class FieldHud {
       : done < required ? 'OFFICE PHOTO REQUIRED   ' + done + '/' + required
         : done < total ? 'PHOTO SAVED   /   SECOND OPTIONAL' : 'BOTH PHOTOS SAVED';
     const vest = frame.disguise === 'none' ? '' : '   /   HI-VIS ' + frame.disguise.toUpperCase();
-    this.rightText.setText([frame.objective.detail, frame.objective.practice ?? evidence + vest]);
+    const lines = [frame.objective.detail];
+    if (frame.objective.direction) lines.push(frame.objective.direction);
+    lines.push(frame.objective.practice ?? evidence + vest);
+    this.rightText.setText(lines);
     const width = Math.max(this.title.displayWidth, this.rightText.displayWidth, 215) + padX * 2;
     const band = 29 * scale;
     const right = UI_WIDTH + this.extra - marginPx;

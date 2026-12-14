@@ -61,6 +61,7 @@ import {
   getMission,
   raiseAlert,
   decayAlert,
+  lockdownRemainingMs,
   touchAlert,
   setCheckpoint,
   useHijackCharge,
@@ -745,7 +746,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     // The objective prompt wins, then the console, then a pickup, then the
     // breaker. The multiplexer overlay owns the screen while it is open.
-    const consoleLine = this.updateConsole(interactPressed);
+    const consoleLine = this.updateConsole(interactPressed, now);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
       this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
@@ -929,12 +930,12 @@ export class BuildingScene extends Phaser.Scene {
     this.scene.pause();
   }
 
-  /**
-   * The security console prompt and interact. Returns the HUD line, or null
-   * when out of range or the console is already open. Lockdown refuses
-   * service; the multiplexer overlay opens on a fresh interact press.
-   */
-  private updateConsole(interactPressed: boolean): string | null {
+  /** The console and site readout share the same deadline. */
+  private lockdownSeconds(now: number): number {
+    return Math.ceil(lockdownRemainingMs(now, DETECTION.alert.level2DecayMs) / 1000);
+  }
+
+  private updateConsole(interactPressed: boolean, now: number): string | null {
     const def = this.consoleDef;
     if (!def || this.consoleOpen) {
       return null;
@@ -946,10 +947,7 @@ export class BuildingScene extends Phaser.Scene {
       return null;
     }
     if (getMission().alertLevel >= HIJACK.lockoutAlertLevel) {
-      // Tell the player the lock is temporary. Lockdown stands down once the
-      // site has been quiet for a while (DETECTION.alert.level2DecayMs), and
-      // without saying so the console reads as permanently broken.
-      return 'CONSOLE LOCKED: SITE ON LOCKDOWN. STAY OUT OF SIGHT AND IT WILL STAND DOWN.';
+      return 'LOCKDOWN   /   CONSOLE REOPENS IN ' + this.lockdownSeconds(now) + 's';
     }
     if (interactPressed) {
       this.openConsole();
@@ -1605,7 +1603,7 @@ export class BuildingScene extends Phaser.Scene {
         : target?.kind === 'plant'
           ? { heading: HUD.objective.plant, detail: plantTarget }
           : { heading: HUD.objective.exfil, detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
-    if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
+    if (target && !this.practice?.active) objective.direction = bearingTo(this.player, target);
     if (this.practice?.active) {
       const step = this.practice.step;
       if (step === 'move') {
@@ -1627,6 +1625,7 @@ export class BuildingScene extends Phaser.Scene {
       noiseMaxPx: MOVEMENT.noiseRadii.run,
       bolts: this.throwController.remaining,
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
+      lockdownSeconds: this.lockdownSeconds(now),
       exposure: lightAtPlayer,
       objective,
       evidence,

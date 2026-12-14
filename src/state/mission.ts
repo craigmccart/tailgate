@@ -23,12 +23,8 @@ interface MissionState {
   levelId: string | null;
   /** Building alert level: 0 calm, 1 cautious, 2 lockdown. */
   alertLevel: number;
-  /**
-   * Scene-clock timestamp of the last incident at the current level, used by
-   * both decay steps. Named for level 1 because that was the only level that
-   * decayed before Phase 20; it now times the lockdown stand-down too.
-   */
-  level1SetAt: number;
+  /** Start of this lockdown sweep or the latest trouble while cautious. */
+  alertTimerStartedAt: number;
   /** The last checkpoint, or null to start at the van. */
   checkpoint: Checkpoint | null;
   /** True once the rogue device is planted on rack 4. */
@@ -46,7 +42,7 @@ function freshMission(levelId: string | null): MissionState {
   return {
     levelId,
     alertLevel: 0,
-    level1SetAt: 0,
+    alertTimerStartedAt: 0,
     checkpoint: null,
     planted: false,
     photographed: [],
@@ -92,35 +88,30 @@ export function addPhotographed(id: string): void {
 
 /** Raises the alert one level (radio event). Level 2 is the ceiling. */
 export function raiseAlert(nowMs: number): number {
-  state.alertLevel = Math.min(2, state.alertLevel + 1);
-  state.level1SetAt = nowMs;
+  if (state.alertLevel === 2) return state.alertLevel;
+  state.alertLevel++;
+  state.alertTimerStartedAt = nowMs;
   return state.alertLevel;
 }
 
-/** Marks fresh trouble at the current raised level, restarting the decay clock. */
+// A pursuit delays the return to calm, but cannot keep the console locked.
 export function touchAlert(nowMs: number): void {
-  if (state.alertLevel > 0) {
-    state.level1SetAt = nowMs;
-  }
+  if (state.alertLevel === 1) state.alertTimerStartedAt = nowMs;
 }
 
-/**
- * Steps the alert down one level once the site has been quiet long enough.
- *
- * Lockdown stands down to cautious, and cautious then decays to calm on its
- * own clock, so a bad moment always has a route back if the player hides and
- * waits. Before Phase 20 lockdown was permanent, which took the security
- * console away for the whole engagement (see DETECTION.alert.level2DecayMs).
- * Each step restarts the clock, so standing down from lockdown does not also
- * clear cautious in the same instant.
- */
+export function lockdownRemainingMs(nowMs: number, durationMs: number): number {
+  if (state.alertLevel !== 2) return 0;
+  return Math.max(0, durationMs - Math.max(0, nowMs - state.alertTimerStartedAt));
+}
+
+/** End the timed sweep first. Cautious then needs its own quiet period. */
 export function decayAlert(nowMs: number, level1DecayMs: number, level2DecayMs: number): void {
-  if (state.alertLevel === 2 && nowMs - state.level1SetAt >= level2DecayMs) {
+  if (state.alertLevel === 2 && lockdownRemainingMs(nowMs, level2DecayMs) === 0) {
     state.alertLevel = 1;
-    state.level1SetAt = nowMs;
+    state.alertTimerStartedAt = nowMs;
     return;
   }
-  if (state.alertLevel === 1 && nowMs - state.level1SetAt >= level1DecayMs) {
+  if (state.alertLevel === 1 && nowMs - state.alertTimerStartedAt >= level1DecayMs) {
     state.alertLevel = 0;
   }
 }
