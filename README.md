@@ -79,13 +79,13 @@ Guards wear their state on their heads. A thin arc over a guard fills as they st
 
 After detention, press A or Enter, or click, to restart. Your first checkpoint is just inside your chosen entrance, clear of the staff queue. Installing the probe sets the next checkpoint. Guards caught outside return through a nearby entrance, or via the shutter in lockdown. Timed entrances show how long until they reopen.
 
-The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The compass direction next to the objective guides you. Each site runs two guards on separate rounds.
+The HUD is a pair of field-readout chips. Top left: the site alert state, your pace with a noise bar, how lit you are (HIDDEN, DIM or LIT, with a bar) and the number of coins left. Top right: the current objective, the evidence count and the hi-vis state when you are wearing one. The direction below the objective reads HEAD WEST, for example, or IN REACH when close enough. Each site runs two guards on separate rounds.
 
 ## Field kit
 
 Two tools sit alongside the classic tailgating, distraction and breaker tricks:
 
-- **CCTV multiplexer.** Reach the security office console and you can view every camera feed and spend a limited charge to loop one camera blind for 18 seconds. Use left and right to match the number above the lens, then A or Enter to loop it. CAM 02 covers the rack in Building C. Other live cameras and guards still see you. The console locks out once the site alert rises far enough, and any hijack you pull off gets a mention in the Engagement Report.
+- **CCTV multiplexer.** Reach the security office console and you can view every camera feed and spend a limited charge to loop one camera blind for 18 seconds. Use left and right to match the number above the lens, then A or Enter to loop it. CAM 02 covers the rack in Building C. Other live cameras and guards still see you. Lockdown closes the console for 30 seconds. Check the countdown beside LOCKDOWN or at the console. It reopens as soon as the site drops to CAUTIOUS. The Engagement Report records any loops you used.
 - **Hi-vis disguise.** Wear it and guards at a distance are slower to get suspicious of you. It buys nothing up close, does nothing in restricted zones or once the site alert is up, and it burns for the rest of the run the moment a guard goes to full alert while you are wearing it.
 
 ## Tech stack

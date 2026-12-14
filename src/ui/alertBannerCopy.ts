@@ -16,7 +16,7 @@ export function alertBannerCopy(level: number, previous: number): BannerCopy {
   if (level >= 2) {
     return {
       heading: 'SITE LOCKDOWN',
-      detail: 'BADGE DOORS SEALED. GUARDS SWEEPING THE FLOOR.',
+      detail: 'BADGE DOORS AND CCTV CONSOLE LOCKED.',
       tone: 'lockdown',
     };
   }
@@ -24,7 +24,7 @@ export function alertBannerCopy(level: number, previous: number): BannerCopy {
     if (previous >= 2) {
       return {
         heading: 'LOCKDOWN LIFTED',
-        detail: 'SITE STILL CAUTIOUS. BADGE DOORS BACK IN SERVICE.',
+        detail: 'CCTV CONSOLE AND BADGE DOORS BACK IN SERVICE.',
         tone: 'cautious',
       };
     }

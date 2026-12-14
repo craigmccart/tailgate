@@ -57,7 +57,7 @@ State machine: PATROL, CURIOUS, SEARCHING, ALERT, SWEEP, back to PATROL.
 
 - **Level 0, calm.** Normal routines.
 - **Level 1, cautious.** Guards walk faster and add extra patrol nodes. Decays back to calm after 60 seconds without incident.
-- **Level 2, lockdown.** Badge doors deny everyone, guards sweep the floor, exfil only via the loading dock or fire exit. Does not decay.
+- **Level 2, lockdown.** Badge doors and the CCTV console lock for a 30-second sweep. The site then returns to cautious. Repeat alarms during a sweep do not extend it. The HUD and console show the remaining time.
 
 ## The level: Meridian Business Park, Building C
 

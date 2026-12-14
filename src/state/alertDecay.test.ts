@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { decayAlert, getMission, raiseAlert, resetMission, touchAlert } from './mission';
+import { DETECTION } from '../config/detection';
+import { decayAlert, getMission, lockdownRemainingMs, raiseAlert, resetMission, touchAlert } from './mission';
 
 /**
  * The alert ladder has to be able to come back down. Phase 20 playtest: a
@@ -7,15 +8,14 @@ import { decayAlert, getMission, raiseAlert, resetMission, touchAlert } from './
  * engagement, because the security console refuses to serve at lockdown. These
  * guard the stand-down path so nobody restores the dead end by accident.
  */
-const LEVEL_1_DECAY_MS = 60000;
-const LEVEL_2_DECAY_MS = 120000;
+const { level1DecayMs: LEVEL_1_DECAY_MS, level2DecayMs: LEVEL_2_DECAY_MS } = DETECTION.alert;
 
 describe('building alert decay', () => {
   beforeEach(() => {
     resetMission('building-c');
   });
 
-  it('stands lockdown down to cautious once the site has been quiet long enough', () => {
+  it('steps down to cautious when the sweep ends', () => {
     raiseAlert(0);
     raiseAlert(0);
     expect(getMission().alertLevel).toBe(2);
@@ -25,7 +25,7 @@ describe('building alert decay', () => {
     expect(getMission().alertLevel).toBe(1);
   });
 
-  it('holds lockdown while the quiet period is still running', () => {
+  it('holds lockdown while the sweep is running', () => {
     raiseAlert(0);
     raiseAlert(0);
 
@@ -54,17 +54,36 @@ describe('building alert decay', () => {
     expect(getMission().alertLevel).toBe(0);
   });
 
-  it('restarts the lockdown clock when there is fresh trouble', () => {
+  it('keeps one 30 second deadline through repeated alarms and an alert guard', () => {
     raiseAlert(0);
-    raiseAlert(0);
-
-    // Trouble at 100s, so the stand-down clock runs from there, not from 0.
-    touchAlert(100000);
-    decayAlert(LEVEL_2_DECAY_MS, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
-    expect(getMission().alertLevel).toBe(2);
-
-    decayAlert(100000 + LEVEL_2_DECAY_MS, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
+    raiseAlert(5000);
+    expect(lockdownRemainingMs(5000, LEVEL_2_DECAY_MS)).toBe(30000);
+    for (let now = 6000; now < 35000; now += 1000) {
+      touchAlert(now);
+      raiseAlert(now);
+      decayAlert(now, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
+      expect(lockdownRemainingMs(now, LEVEL_2_DECAY_MS)).toBe(35000 - now);
+    }
+    decayAlert(35000, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
     expect(getMission().alertLevel).toBe(1);
+    expect(lockdownRemainingMs(35000, LEVEL_2_DECAY_MS)).toBe(0);
+  });
+
+  it('allows a separate lockdown after the first sweep ends', () => {
+    raiseAlert(0);
+    raiseAlert(0);
+    decayAlert(LEVEL_2_DECAY_MS, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
+    raiseAlert(40000);
+    expect(lockdownRemainingMs(41000, LEVEL_2_DECAY_MS)).toBe(LEVEL_2_DECAY_MS - 1000);
+  });
+
+  it('still delays the return to calm during an active pursuit', () => {
+    raiseAlert(0);
+    touchAlert(50000);
+    decayAlert(LEVEL_1_DECAY_MS, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
+    expect(getMission().alertLevel).toBe(1);
+    decayAlert(50000 + LEVEL_1_DECAY_MS, LEVEL_1_DECAY_MS, LEVEL_2_DECAY_MS);
+    expect(getMission().alertLevel).toBe(0);
   });
 
   it('leaves a calm site alone', () => {
