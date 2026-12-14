@@ -1,8 +1,9 @@
+import { atExit, type Exit, missionGoals, photoSubject } from './missionGoals';
 import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { JUICE } from '../config/juice';
 import { OBJECTIVES } from '../config/objectives';
-import { PALETTE_HEX } from '../config/palette';
+import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { addPhotographed, getMission, setPlanted } from '../state/mission';
 import { recordPlanted, recordSecondary } from '../state/runStats';
 import type { ObjectivePoint } from '../world/BuildingMap';
@@ -11,9 +12,10 @@ import type { ObjectivePoint } from '../world/BuildingMap';
 export interface ObjectiveTick {
   /** The device was planted this frame. */
   plantedNow: boolean;
+  practiceNow: boolean;
   /** A secondary was photographed this frame (its id). */
   photographedNow: string | null;
-  /** The player reached the van with the device planted: mission over. */
+  /** The player reached the van with all requirements met. */
   exfilNow: boolean;
   /** The HUD prompt line to show, or null for none. */
   prompt: string | null;
@@ -25,6 +27,7 @@ export interface ObjectiveFrame {
   dtMs: number;
   playerX: number;
   playerY: number;
+  practiceTarget?: ObjectivePoint;
   /** True while the interact control (E / pad A) is held. */
   interactHeld: boolean;
   /** True if the player moved this frame (moving cancels a hold). */
@@ -45,53 +48,49 @@ export interface ObjectiveFrame {
 export class ObjectiveSystem {
   private readonly progress: Phaser.GameObjects.Graphics;
   private readonly points: ObjectivePoint[];
-  private readonly exfil: Phaser.Math.Vector2;
+  private readonly exfil: Exit;
 
   /** Id of the objective currently being held, or null. */
   private holdingId: string | null = null;
   private holdMs = 0;
   private exfilFired = false;
 
-  constructor(scene: Phaser.Scene, points: ObjectivePoint[], exfil: Phaser.Math.Vector2) {
+  private readonly photoLabels = new Map<string, Phaser.GameObjects.Text>();
+
+  constructor(scene: Phaser.Scene, points: ObjectivePoint[], exfil: Exit,
+    private readonly requiredPhotos = 0) {
     this.points = points;
     this.exfil = exfil;
     this.progress = scene.add.graphics().setDepth(60);
+    if (requiredPhotos && getMission().photographed.length < requiredPhotos) {
+      for (const point of points) {
+        if (point.kind !== 'photo' || getMission().photographed.includes(point.id)) continue;
+        const tag = scene.add.text(point.x + 20, point.y - 60, photoSubject(point.id), {
+          fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.amber, backgroundColor: PALETTE.base,
+          padding: { x: 6, y: 3 },
+        }).setOrigin(0, 1).setResolution(2).setDepth(27);
+        this.photoLabels.set(point.id, tag);
+      }
+    }
   }
 
-  /**
-   * The primary objective right now, for the HUD and the border marker: the
-   * plant point until the device is in, then the van. Null once exfil fired.
-   */
-  currentTarget(): { x: number; y: number; kind: 'plant' | 'exfil' } | null {
-    if (this.exfilFired) {
-      return null;
-    }
-    const mission = getMission();
-    if (mission.planted) {
-      return { x: this.exfil.x, y: this.exfil.y, kind: 'exfil' };
-    }
-    const plant = this.points.find((point) => point.kind === 'plant');
-    return plant ? { x: plant.x, y: plant.y, kind: 'plant' } : null;
-  }
-
-  /** Secondary objectives photographed so far, and how many the level has. */
-  secondaryProgress(): { done: number; total: number } {
-    const mission = getMission();
-    const photos = this.points.filter((point) => point.kind !== 'plant');
-    const done = photos.filter((point) => mission.photographed.includes(point.id)).length;
-    return { done, total: photos.length };
+  guidance(player: { x: number; y: number }) {
+    const { ready, target, evidence } = missionGoals(this.points, this.requiredPhotos, getMission(), player);
+    const { x, y, width = 0, height = 0 } = this.exfil;
+    return { target: ready ? { x: x + width / 2, y: y + height / 2, kind: 'exfil' } : target, evidence };
   }
 
   update(frame: ObjectiveFrame): ObjectiveTick {
     const tick: ObjectiveTick = {
       plantedNow: false,
+      practiceNow: false,
       photographedNow: null,
       exfilNow: false,
       prompt: null,
     };
 
     const mission = getMission();
-    const nearest = this.nearestIncomplete(frame.playerX, frame.playerY);
+    const nearest = frame.practiceTarget ?? this.nearestIncomplete(frame.playerX, frame.playerY);
 
     // The hold: progress while every condition stays clean, cancel otherwise.
     if (nearest && frame.interactHeld) {
@@ -122,31 +121,41 @@ export class ObjectiveSystem {
       if (nearest) {
         tick.prompt =
           nearest.kind === 'plant' ? '[A / E] HOLD TO INSTALL NETWORK PROBE' :
-            nearest.id === 'workstation' ? '[A / E] PHOTOGRAPH UNLOCKED SCREEN' : '[A / E] PHOTOGRAPH PASSWORD NOTE';
+            nearest.kind === 'practice' ? 'STAND STILL AND HOLD A / E TO PHOTOGRAPH THE SIGN' :
+            '[A / E] HOLD TO PHOTOGRAPH ' + photoSubject(nearest.id);
       }
     }
 
-    // Exfil: back at the van with the device planted ends the mission.
-    if (mission.planted && !this.exfilFired) {
-      const dist = Phaser.Math.Distance.Between(frame.playerX, frame.playerY, this.exfil.x, this.exfil.y);
-      if (dist <= OBJECTIVES.exfilRangePx) {
+    // Returning early must not print a report or unlock the next jobs.
+    if (mission.planted && !this.exfilFired &&
+        atExit(this.exfil, frame.playerX, frame.playerY, OBJECTIVES.exfilRangePx)) {
+      if (missionGoals(this.points, this.requiredPhotos, mission, this.exfil).ready) {
         this.exfilFired = true;
         tick.exfilNow = true;
+      } else {
+        tick.prompt = 'BEFORE LEAVING, TAKE AN OFFICE PHOTO.';
       }
     }
-
 
     return tick;
   }
 
   private complete(point: ObjectivePoint, tick: ObjectiveTick): void {
     this.cancelHold();
-    if (point.kind === 'plant') {
+    if (point.kind === 'practice') {
+      tick.practiceNow = true;
+    } else if (point.kind === 'plant') {
       setPlanted();
       recordPlanted();
       tick.plantedNow = true;
     } else {
       addPhotographed(point.id);
+      this.photoLabels.get(point.id)?.destroy();
+      this.photoLabels.delete(point.id);
+      if (getMission().photographed.length >= this.requiredPhotos) {
+        for (const tag of this.photoLabels.values()) tag.destroy();
+        this.photoLabels.clear();
+      }
       recordSecondary(point.id);
       tick.photographedNow = point.id;
     }

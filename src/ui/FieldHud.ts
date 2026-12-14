@@ -18,8 +18,8 @@ export interface HudFrame {
   /** How lit the player is, 0 dark to 1 lit. */
   exposure: number;
   /** The current objective heading and the venue-specific line under it. */
-  objective: { heading: string; detail: string };
-  evidence: { done: number; total: number };
+  objective: { heading: string; detail: string; practice?: string };
+  evidence: { done: number; total: number; required: number };
   disguise: 'none' | 'worn' | 'blown';
   /** Looped camera feeds still running, for the countdown chip. */
   loops: { id: string; secondsLeft: number }[];
@@ -185,9 +185,12 @@ export class FieldHud {
     const { marginPx, padX, padY } = HUD.chip;
     const scale = getSettings().hudScale;
     this.title.setText(frame.objective.heading).setScale(scale);
-    const evidence = `${HUD.objective.evidence}  ${frame.evidence.done} OF ${frame.evidence.total}`;
+    const { done, total, required } = frame.evidence;
+    const evidence = required === 0 ? HUD.objective.evidence + '  ' + done + ' OF ' + total
+      : done < required ? 'OFFICE PHOTO REQUIRED   ' + done + '/' + required
+        : done < total ? 'PHOTO SAVED   /   SECOND OPTIONAL' : 'BOTH PHOTOS SAVED';
     const vest = frame.disguise === 'none' ? '' : '   /   HI-VIS ' + frame.disguise.toUpperCase();
-    this.rightText.setText([frame.objective.detail, evidence + vest]);
+    this.rightText.setText([frame.objective.detail, frame.objective.practice ?? evidence + vest]);
     const width = Math.max(this.title.displayWidth, this.rightText.displayWidth, 215) + padX * 2;
     const band = 29 * scale;
     const right = UI_WIDTH + this.extra - marginPx;
@@ -208,7 +211,7 @@ export class FieldHud {
       return;
     }
     this.loopText.setText(
-      frame.loops.map((l) => `CAM LOOP  ${l.id.toUpperCase()}  ${l.secondsLeft}s`)
+      frame.loops.map((l) => `LOOP  ${l.id.toUpperCase()}  ${l.secondsLeft}s`)
     );
     const chipY = marginPx + this.leftPanel.height + 6;
     this.loopPanel.setY(chipY);

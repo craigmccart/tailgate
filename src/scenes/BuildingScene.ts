@@ -81,6 +81,7 @@ import {
   recordSpotted,
   type IngressRoute,
 } from '../state/runStats';
+import { ArrivalPractice } from '../systems/ArrivalPractice';
 import { ObjectiveSystem } from '../systems/ObjectiveSystem';
 import { ThrowController } from '../systems/ThrowController';
 import type { AlertBanner } from '../ui/AlertBanner';
@@ -136,6 +137,7 @@ export class BuildingScene extends Phaser.Scene {
   private staff: Staff[] = [];
   private throwController!: ThrowController;
   private objectives!: ObjectiveSystem;
+  private practice?: ArrivalPractice;
   private cameraSystem!: CameraSystem;
   private lightModel!: LightModel;
   /** Each static light baked with its wall shadows, for the veil to draw. */
@@ -353,7 +355,10 @@ export class BuildingScene extends Phaser.Scene {
     this.spawnDoors(map);
     this.spawnStaff();
     this.wireDoorColliders();
-    this.objectives = new ObjectiveSystem(this, map.objectives, map.spawn.clone());
+    this.practice = this.level.practiceSign
+      ? new ArrivalPractice(this, this.level.id, this.level.practiceSign, !!checkpoint) : undefined;
+    const van = map.walls.find(wall => wall.name === 'van');
+    this.objectives = new ObjectiveSystem(this, map.objectives, van ?? map.spawn, this.level.requiredPhotos);
     this.cameraSystem = new CameraSystem(this, map.walls, camerasData);
     this.consoleOpen = false;
     this.feedCam = undefined;
@@ -390,7 +395,7 @@ export class BuildingScene extends Phaser.Scene {
     this.awareness = new GuardAwareness(this);
     this.throwController = new ThrowController(
       this,
-      (x, y) => this.onNoise(x, y),
+      (x, y, practice) => this.onNoise(x, y, practice),
       checkpoint?.bolts,
       () => this.audio.playFoley('bolt-throw', 0.13),
       (x, y) => this.playWorldFoley('metal-impact', x, y, 600)
@@ -643,6 +648,7 @@ export class BuildingScene extends Phaser.Scene {
       playerX: this.player.x,
       playerY: this.player.y,
       playerSpeed: intent.speed,
+      footstepRadius: this.player.noiseRadius,
       closedDoors,
       lightLevel: lightAtPlayer,
       disguised,
@@ -692,7 +698,9 @@ export class BuildingScene extends Phaser.Scene {
       this.playWorldFoley('camera-return', camTick.breakerPoint.x, camTick.breakerPoint.y, 600);
     }
 
+    if (this.practice?.active && !this.playerWasOutside) this.practice.finish();
     const objTick = this.objectives.update({
+      practiceTarget: this.practice?.update(this.player.x, this.player.y, !!pad?.X, this.player.noiseRadius),
       now,
       dtMs: delta,
       playerX: this.player.x,
@@ -702,10 +710,16 @@ export class BuildingScene extends Phaser.Scene {
       seenByGuard: this.guards.anyCanSeePlayer(),
       bumped: this.isBumped(),
     });
+    if (objTick.practiceNow) {
+      this.practice?.photoTaken();
+      this.audio.playPhotographCue();
+    }
     if (objTick.plantedNow) {
       this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
       this.fieldNote = {
-        line: 'PROBE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
+        line: this.objectives.guidance(this.player).target?.kind === 'photo'
+          ? 'PROBE IN. PHOTOGRAPH THE OFFICE SCREEN OR PASSWORD NOTE.'
+          : 'PROBE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
         until: now + 5100,
       };
       // Second checkpoint: immediately after planting the device.
@@ -734,7 +748,8 @@ export class BuildingScene extends Phaser.Scene {
     const consoleLine = this.updateConsole(interactPressed);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
-      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
+      this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
+        consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale);
 
@@ -743,7 +758,12 @@ export class BuildingScene extends Phaser.Scene {
       // or the first frame after it closes would throw a bolt at the cursor.
       this.throwController.discardQueued(pad);
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad, intent.direction, [...this.obstacles, ...closedDoors]);
+      const thrown = this.throwController.update(this, delta, this.player.x, this.player.y, pad,
+        intent.direction, [...this.obstacles, ...closedDoors], this.practice?.active);
+      if (thrown && this.practice?.active && this.practice.step === 'coin') {
+        this.practice.finish();
+        this.fieldNote = { line: 'PRACTICE COMPLETE. REAL COINS DRAW GUARDS TO THE SOUND.', until: now + 4000 };
+      }
     }
 
     this.audio.update({
@@ -784,7 +804,7 @@ export class BuildingScene extends Phaser.Scene {
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
     this.awareness.update(now, this.guards.guards, this.player, (guard) => this.radioProgress(guard, now));
     this.hintSystem.update(now, this.player.x, this.player.y,
-      this.consoleOpen || getMission().planted || now < this.fieldNote.until);
+      !!this.practice?.active || this.consoleOpen || getMission().planted || now < this.fieldNote.until);
 
     this.hud.update(this.buildHudFrame(now, intent.speed, lightAtPlayer, nearest));
     this.drawGuardDebug();
@@ -962,6 +982,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.scene.stop('hijack');
     this.scene.setVisible(true, 'fieldOverlay');
+    this.cameraSystem.selectFeed();
     this.destroyFeedView();
   }
 
@@ -998,6 +1019,7 @@ export class BuildingScene extends Phaser.Scene {
     if (!feed) {
       return;
     }
+    this.cameraSystem.selectFeed(cameraId);
     this.ensureFeedView();
     this.feedCam?.centerOn(feed.x, feed.y);
   }
@@ -1379,7 +1401,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** A coin landed: pull any guard within earshot to investigate the spot. */
-  private onNoise(x: number, y: number): void {
+  private onNoise(x: number, y: number, practice: boolean): void {
     // Draw the reach of the noise whether or not anyone is close enough to
     // hear it. A throw that lands out of earshot is still information: it
     // shows the player how far a bolt carries, which is what made bolts feel
@@ -1388,6 +1410,7 @@ export class BuildingScene extends Phaser.Scene {
       endRadiusPx: THROW.noiseRadiusPx,
       lifeMs: THROW.noiseRingLifeMs,
     });
+    if (practice) return;
     const reactions = this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
     this.fieldNote = { line: coinResponse(reactions), until: this.time.now + 2300 };
   }
@@ -1480,7 +1503,7 @@ export class BuildingScene extends Phaser.Scene {
     this.playerRing.clear();
     const moving = Math.hypot(playerVelocity.x, playerVelocity.y) > 1;
     if (radius > 0 && pace !== 'idle') {
-      this.playerRing.lineStyle(2, NOISE_RING_TINT, HUD.playerNoise.ringAlpha);
+      this.playerRing.lineStyle(2, NOISE_RING_TINT, this.practice?.active ? 0.86 : HUD.playerNoise.ringAlpha);
       this.playerRing.strokeCircle(this.player.x, this.player.y, radius);
       if (moving) {
         const stride = pace === 'run' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
@@ -1574,15 +1597,29 @@ export class BuildingScene extends Phaser.Scene {
     lightAtPlayer: number,
     nearest: Guard | undefined
   ): HudFrame {
-    const target = this.objectives.currentTarget();
+    const { target, evidence } = this.objectives.guidance(this.player);
     const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
     const objective: HudFrame['objective'] =
-      target?.kind === 'exfil'
-        ? { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail }
-        : target
+      target?.kind === 'photo'
+        ? { heading: 'TAKE ONE OFFICE PHOTO', detail: 'UNLOCKED SCREEN OR PASSWORD NOTE' }
+        : target?.kind === 'plant'
           ? { heading: HUD.objective.plant, detail: plantTarget }
-          : { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail };
+          : { heading: HUD.objective.exfil, detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
     if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
+    if (this.practice?.active) {
+      const step = this.practice.step;
+      if (step === 'move') {
+        objective.heading = '1 / 3   MOVE WITH LEFT STICK OR WASD';
+        objective.detail = 'LIGHT / SHIFT   SILENT\nWALK            SMALL RING\nFULL / C        LARGE RING';
+      } else if (step === 'photo') {
+        objective.heading = '2 / 3   PHOTOGRAPH THE SIGN';
+        objective.detail = 'STAND STILL AND HOLD A OR E';
+      } else {
+        objective.heading = '3 / 3   THROW A PRACTICE COIN';
+        objective.detail = 'AIM WITH RIGHT STICK OR MOUSE';
+      }
+      objective.practice = 'X OR Q   /   SKIP PRACTICE';
+    }
     const disguise = getMission().disguise;
     return {
       pace,
@@ -1592,12 +1629,12 @@ export class BuildingScene extends Phaser.Scene {
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
       exposure: lightAtPlayer,
       objective,
-      evidence: this.objectives.secondaryProgress(),
+      evidence,
       disguise: !disguise.worn ? 'none' : disguise.blown ? 'blown' : 'worn',
       loops: this.cameraSystem
         .feedInfos(now)
         .filter((f) => f.frozenRemainingMs > 0)
-        .map((f) => ({ id: f.id, secondsLeft: Math.ceil(f.frozenRemainingMs / 1000) })),
+        .map((f) => ({ id: f.number + '  ' + f.id.replace(/-/g, ' '), secondsLeft: Math.ceil(f.frozenRemainingMs / 1000) })),
       dev: import.meta.env.DEV
         ? { device: this.controller.activeDevice, lines: this.debugLines(nearest) }
         : null,

@@ -30,11 +30,11 @@ export class ThrowController {
   private pointerThrowQueued = false;
   /** When the window last regained focus, to swallow the refocus click. */
   private refocusedAt = 0;
-  private readonly onNoise: (x: number, y: number) => void;
+  private readonly onNoise: (x: number, y: number, practice: boolean) => void;
 
   constructor(
     scene: Phaser.Scene,
-    onNoise: (x: number, y: number) => void,
+    onNoise: (x: number, y: number, practice: boolean) => void,
     initialBolts: number = THROW.boltCount,
     private readonly onThrow: () => void = () => {},
     private readonly onImpact: (x: number, y: number) => void = () => {}
@@ -101,8 +101,9 @@ export class ThrowController {
     playerY: number,
     pad: Controller | undefined,
     direction: Phaser.Math.Vector2,
-    solids: readonly Rect[]
-  ): void {
+    solids: readonly Rect[],
+    practice = false
+  ): boolean {
     if (direction.lengthSq()) this.forward.copy(direction);
     const aiming = pad && pad.rightStick.length() >= THROW.aimDeadzone;
     const held = (pad?.R2 ?? 0) > 0.5;
@@ -138,14 +139,17 @@ export class ThrowController {
     const throwRequested = this.pointerThrowQueued || quickThrow;
     this.pointerThrowQueued = false;
 
-    if (throwRequested && this.boltsLeft > 0) {
+    const thrown = throwRequested && this.boltsLeft > 0;
+    if (thrown) {
       this.onThrow();
       this.coins.push(new Coin(scene, origin, landing, (x, y) => {
         this.onImpact(x, y);
-        this.onNoise(x, y);
+        this.onNoise(x, y, practice);
       }));
-      this.boltsLeft -= 1;
-      recordBoltThrown();
+      if (!practice) {
+        this.boltsLeft -= 1;
+        recordBoltThrown();
+      }
     }
 
     for (let i = this.coins.length - 1; i >= 0; i--) {
@@ -153,6 +157,7 @@ export class ThrowController {
         this.coins.splice(i, 1);
       }
     }
+    return thrown;
   }
 
   /**
