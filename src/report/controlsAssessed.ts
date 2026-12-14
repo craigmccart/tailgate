@@ -54,7 +54,7 @@ const BASIS = {
   breaker: 'Breaker thrown',
   disguiseWorn: 'Hi-vis worn on site',
   secondary: 'Photo evidence taken',
-  planted: 'Device planted',
+  planted: 'Site task completed',
   looped: 'Feed looped at console',
   powerCut: 'Power cut at breaker',
   evaded: 'Crossed live cover',

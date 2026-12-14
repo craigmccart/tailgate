@@ -40,10 +40,9 @@ export const HUD = {
 
   /** Objective copy. The target line under it comes from the level's venue data. */
   objective: {
-    plant: 'INSTALL YOUR NETWORK PROBE',
     exfil: 'RETURN TO THE VAN',
     exfilDetail: 'PROBE INSTALLED. GET OFF SITE.',
-    evidence: 'EVIDENCE',
+    evidence: 'OPTIONAL PHOTOS',
   },
 
   /**

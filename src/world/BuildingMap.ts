@@ -71,7 +71,7 @@ export interface EffectPoint {
 export interface ObjectivePoint {
   /** Objective id, e.g. "rack4", "workstation", "stickynote". */
   id: string;
-  /** What interacting does: "plant" or "photo". */
+  /** Site action authored in the objectives layer. */
   kind: string;
   x: number;
   y: number;

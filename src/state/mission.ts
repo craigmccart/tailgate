@@ -4,7 +4,7 @@
  * singleton like runStats. resetMission() starts a fresh engagement.
  *
  * Checkpoints per GAME_DESIGN: one on first entering the building, one
- * immediately after planting the device. A detain restarts at the last
+ * immediately after the last primary action. A detain restarts at the last
  * checkpoint with the alert state preserved.
  */
 
@@ -27,7 +27,9 @@ interface MissionState {
   alertTimerStartedAt: number;
   /** The last checkpoint, or null to start at the van. */
   checkpoint: Checkpoint | null;
-  /** True once the rogue device is planted on rack 4. */
+  /** Completed site actions survive a detention, including a parcel in hand. */
+  completedActions: string[];
+  /** Legacy completion flag used by checkpoints and the report on every site. */
   planted: boolean;
   /** Ids of photographed secondary objectives. */
   photographed: string[];
@@ -45,6 +47,7 @@ function freshMission(levelId: string | null): MissionState {
     alertTimerStartedAt: 0,
     checkpoint: null,
     planted: false,
+    completedActions: [],
     photographed: [],
     hijackChargesUsed: 0,
     disguise: { worn: false, blown: false },
@@ -59,6 +62,10 @@ export function getMission(): Readonly<MissionState> {
 
 export function setCheckpoint(cp: Checkpoint): void {
   state.checkpoint = cp;
+}
+
+export function recordAction(id: string): void {
+  if (!state.completedActions.includes(id)) state.completedActions.push(id);
 }
 
 export function setPlanted(): void {

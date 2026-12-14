@@ -37,6 +37,8 @@ export interface LevelDef {
   /** Contract whose report must be earned before this job can start. */
   requiresCompletion?: string;
   requiredPhotos?: number;
+  weather?: 'rain' | 'clear' | 'snow';
+  kit?: string;
   practiceSign?: { x: number; y: number; leaveRadiusPx: number; listener: { x: number; y: number } };
   exfilDetail?: string;
   name: string;

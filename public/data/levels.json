@@ -2,6 +2,8 @@
   "levels": [
     {
       "id": "building-c",
+      "weather": "rain",
+      "kit": "Network test probe and camera",
       "requiredPhotos": 1,
       "practiceSign": { "x": 432, "y": 1316, "leaveRadiusPx": 260, "listener": { "x": 316, "y": 1390 } },
       "exfilDetail": "VISITOR PARKING   /   BAY V-01",
@@ -56,19 +58,22 @@
     },
     {
       "id": "data-centre",
+      "weather": "clear",
+      "kit": "Handheld asset scanner and camera",
+      "exfilDetail": "BOTH RACK TAGS SAVED",
       "requiresCompletion": "building-c",
       "restartPoints": {
         "smokers": { "x": 405, "y": 1140, "label": "INSIDE THE FIRE DOOR" },
         "reception": { "x": 1100, "y": 1160, "label": "INSIDE RECEPTION" },
         "shutter": { "x": 2100, "y": 1160, "label": "INSIDE THE LOADING BAY" }
       },
-      "closingNotice": "HALL B PATROL. WAIT FOR THE ENGINEER AT THE GATE.",
+      "closingNotice": "BOTH TAGS SAVED. RETURN TO THE CAR PARK.",
       "photoNotes": { "workstation": "MONITORING DESK. NOBODY MONITORING IT.", "stickynote": "PASSWORD FILED UNDER THE KEYBOARD." },
       "playable": true,
       "name": "DATA CENTRE",
       "client": "HALVORSEN DATA SERVICES",
       "site": "MERIDIAN DC-2",
-      "scope": "FIT YOUR NETWORK TEST PROBE IN THE HOSTING CAGE. PHOTOGRAPH OPTIONAL EVIDENCE.",
+      "scope": "SCAN THE ASSET TAGS ON CUSTOMER RACKS A AND B IN THE HOSTING CAGE. EITHER ORDER. RETURN TO THE CAR PARK.",
       "ref": "ENG-2026-0522/D",
       "map": "maps/data-centre.json",
       "guards": "data/data-centre/guards.json",
@@ -77,7 +82,8 @@
       "controls": "data/data-centre/controls.json",
       "audio": { "profile": "data-centre", "detailCue": "relay-tick", "detailEveryMinMs": 5000, "detailEveryMaxMs": 11000 },
       "venue": {
-        "plantTarget": "the customer rack in the hosting cage",
+        "plantTarget": "customer racks A and B in the hosting cage",
+        "finding": "Consultant scanned both customer rack tags inside the restricted hosting cage",
         "smokersDoor": "Plant room fire door",
         "badgeGate": "the lobby speed gate",
         "shutter": "Loading bay roller shutter",
@@ -85,7 +91,7 @@
       },
       "briefing": {
         "roe": [
-          "No forced entry. No interference with customer hosting beyond the agreed device.",
+          "Read the asset tags only. Leave all customer equipment connected and untouched.",
           "If challenged, present the letter of authorisation and withdraw.",
           "A site lockdown ends the covert approach. Avoid triggering one."
         ],
@@ -101,24 +107,27 @@
         { "id": "lobby", "x": 1200, "y": 1120, "radiusPx": 160, "text": "CAMERAS OWN THESE CORRIDORS. DARKNESS IS COVER, USE IT." },
         { "id": "noc", "x": 780, "y": 1150, "radiusPx": 150, "text": "THE NOC MULTIPLEXER. LOOP A FEED BEFORE YOU CROSS ITS CAMERA." },
         { "id": "breaker", "x": 240, "y": 1100, "radiusPx": 140, "text": "THE BREAKER KILLS ONE CIRCUIT. THE OTHER CAMERAS KEEP WATCHING." },
-        { "id": "cage", "x": 2100, "y": 520, "radiusPx": 170, "text": "THE HOSTING CAGE IS RESTRICTED. NOBODY BELONGS IN THERE, INCLUDING YOU." }
+        { "id": "cage", "x": 2100, "y": 520, "radiusPx": 170, "text": "SCAN BOTH ROWS. HOLD A OR E NEXT TO EACH MARKED RACK." }
       ]
     },
     {
       "id": "warehouse",
+      "weather": "snow",
+      "kit": "Parcel collection slip and camera",
+      "exfilDetail": "TEST PARCEL DELIVERED TO BAY 02",
       "requiresCompletion": "building-c",
       "restartPoints": {
         "smokers": { "x": 845, "y": 1120, "label": "INSIDE THE FIRE DOOR" },
         "reception": { "x": 1100, "y": 1140, "label": "INSIDE RECEPTION" },
         "shutter": { "x": 1780, "y": 1140, "label": "INSIDE THE LOADING BAY" }
       },
-      "closingNotice": "DISPATCH PATROL. WATCH THE SHUTTER.",
+      "closingNotice": "DELIVERY LOGGED. RETURN TO THE CAR PARK.",
       "photoNotes": { "workstation": "DISPATCH SCREEN. STILL SIGNED IN.", "stickynote": "PASSWORD ON A NOTE. STOCK COUNT COMPLETE." },
       "playable": true,
       "name": "DISTRIBUTION WAREHOUSE",
       "client": "TRENT VALLEY DISTRIBUTION",
       "site": "UNIT 9, TRENT VALLEY PARK",
-      "scope": "FIT YOUR NETWORK TEST PROBE ON THE COMMS RACK. PHOTOGRAPH OPTIONAL EVIDENCE.",
+      "scope": "COLLECT THE SEALED TEST PARCEL IN THE SECURE CAGE. DELIVER IT TO BAY 02 IN DISPATCH AND RETURN TO THE CAR PARK.",
       "ref": "ENG-2026-0640/W",
       "map": "maps/warehouse.json",
       "guards": "data/warehouse/guards.json",
@@ -127,7 +136,8 @@
       "controls": "data/warehouse/controls.json",
       "audio": { "profile": "warehouse", "detailCue": "settling-metal", "detailEveryMinMs": 7000, "detailEveryMaxMs": 15000 },
       "venue": {
-        "plantTarget": "the comms rack in the secure cage",
+        "plantTarget": "secure cage, then dispatch bay 02",
+        "finding": "Consultant moved a sealed test parcel from the secure cage to dispatch bay 02",
         "smokersDoor": "Break room fire door",
         "badgeGate": "the clock-in gate",
         "shutter": "Dispatch roller shutter",
@@ -135,7 +145,7 @@
       },
       "briefing": {
         "roe": [
-          "No forced entry. No contact with goods in transit.",
+          "Handle only the marked test parcel. Leave customer goods untouched.",
           "If challenged, present the letter of authorisation and withdraw.",
           "Keep clear of vehicle routes on the dispatch apron."
         ],
@@ -150,7 +160,7 @@
       "hints": [
         { "id": "locker", "x": 300, "y": 1100, "radiusPx": 150, "text": "CONTRACTOR HI-VIS. AT A DISTANCE, A VEST IS A REASON TO BE HERE." },
         { "id": "dock", "x": 1500, "y": 1050, "radiusPx": 150, "text": "A SPARE VEST ON THE DOCK. EYES SLIDE PAST HI-VIS OUT HERE." },
-        { "id": "cage", "x": 536, "y": 470, "radiusPx": 170, "text": "THE SECURE CAGE. THE VEST STOPS WORKING PAST THAT DOOR." },
+        { "id": "cage", "x": 536, "y": 470, "radiusPx": 170, "text": "COLLECT THE SEALED TEST PARCEL. THE VEST STOPS WORKING IN THE CAGE." },
         { "id": "office", "x": 1876, "y": 500, "radiusPx": 160, "text": "THE OFFICE IS RESTRICTED. HI-VIS FOOLS NOBODY IN THERE." }
       ]
     }

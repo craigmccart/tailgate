@@ -1,6 +1,7 @@
 import { readController, type Controller } from '../input/controller';
 import { coinResponse } from '../systems/coin';
-import { bearingTo } from '../systems/survey';
+import { actionFor } from '../systems/missionGoals';
+import { objectiveBearing } from '../systems/survey';
 import Phaser from 'phaser';
 import {
   AudioManager,
@@ -338,7 +339,7 @@ export class BuildingScene extends Phaser.Scene {
     this.bakeCache = new LightBakeCache(this, this.lightModel.sources, map.walls, map.doors);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.bakeCache.destroy());
     // Wet tarmac wherever a lamp's light reaches the outdoor ground.
-    drawWetSheen(this, map.zones, this.lightModel.sources);
+    if (this.level.weather === 'rain') drawWetSheen(this, map.zones, this.lightModel.sources);
     // LED glows on the server racks, above the darkness so they shine in the dark.
     addRackGlows(this, this.lightModel.sources);
 
@@ -376,7 +377,7 @@ export class BuildingScene extends Phaser.Scene {
     this.spawnHivisPickups(map);
     // Atmosphere: dust in the pool lights, steam and haze from the map data,
     // and rain over the exterior zones (switched by SCREEN EFFECTS in update).
-    this.ambient = new AmbientParticles(this, map.lights, map.effects, map.zones);
+    this.ambient = new AmbientParticles(this, map.lights, map.effects, map.zones, this.level.weather);
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
@@ -543,7 +544,7 @@ export class BuildingScene extends Phaser.Scene {
       return; // the HUD scene is still starting; it attaches within a frame
     }
     // Rain is motion, so it follows SCREEN EFFECTS, even on frozen frames.
-    this.ambient.setRainEnabled(getSettings().screenEffects);
+    this.ambient.setWeatherEnabled(getSettings().screenEffects);
     // So do the dust motes, kettle steam and rack haze.
     this.ambient.setAtmosphereEnabled(getSettings().screenEffects);
     if (this.gridKey && Phaser.Input.Keyboard.JustDown(this.gridKey)) {
@@ -716,21 +717,25 @@ export class BuildingScene extends Phaser.Scene {
       this.practice?.photoTaken();
       this.audio.playPhotographCue();
     }
-    if (objTick.plantedNow) {
-      this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
-      this.fieldNote = {
-        line: this.objectives.guidance(this.player).target?.kind === 'photo'
-          ? 'PROBE IN. PHOTOGRAPH THE OFFICE SCREEN OR PASSWORD NOTE.'
-          : 'PROBE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
-        until: now + 5100,
-      };
-      // Second checkpoint: immediately after planting the device.
-      setCheckpoint({
-        x: this.player.x,
-        y: this.player.y,
-        bolts: this.throwController.remaining,
-        label: 'PLANT SITE',
-      });
+    if (objTick.actionNow) {
+      const { kind, id } = objTick.actionNow;
+      if (kind === 'scan') this.audio.playConsoleCue('freeze');
+      else this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
+      const next = this.objectives.guidance(this.player).target;
+      const notice = this.level.closingNotice ?? 'RETURN TO THE CAR PARK.';
+      const line = kind === 'plant'
+        ? 'PROBE IN. ' + (next?.kind === 'photo' ? 'PHOTOGRAPH THE OFFICE SCREEN OR PASSWORD NOTE.' : notice)
+        : kind === 'collect' ? 'PARCEL COLLECTED. TAKE IT TO BAY 02 IN DISPATCH.'
+          : next?.kind === 'scan' ? id.toUpperCase() + ' SAVED. NOW SCAN ' + next.id.toUpperCase() + '.' : notice;
+      this.fieldNote = { line, until: now + 4200 };
+      if (objTick.plantedNow) {
+        setCheckpoint({
+          x: this.player.x,
+          y: this.player.y,
+          bolts: this.throwController.remaining,
+          label: kind === 'plant' ? 'RACK 4' : id.toUpperCase(),
+        });
+      }
     }
     if (objTick.photographedNow) {
       this.audio.playPhotographCue();
@@ -794,6 +799,7 @@ export class BuildingScene extends Phaser.Scene {
       closedDoorRects: closedDoors,
       alertLevel: getMission().alertLevel,
       venueAudio: this.level.audio,
+      raining: this.level.weather === 'rain',
     });
 
     this.edgeMarkers.update(
@@ -1596,16 +1602,24 @@ export class BuildingScene extends Phaser.Scene {
     lightAtPlayer: number,
     nearest: Guard | undefined
   ): HudFrame {
-    const { target, evidence } = this.objectives.guidance(this.player);
-    const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
-    const objective: HudFrame['objective'] =
-      target?.kind === 'photo'
-        ? { heading: 'TAKE ONE OFFICE PHOTO', detail: 'UNLOCKED SCREEN OR PASSWORD NOTE',
-          instruction: 'HOLD A OR E FOR 1 SECOND' }
-        : target?.kind === 'plant'
-          ? { heading: HUD.objective.plant, detail: plantTarget }
-          : { heading: HUD.objective.exfil, detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
-    if (target && !this.practice?.active) objective.direction = bearingTo(this.player, target, this.beamOccluders);
+    const { target, evidence, actionCount, returnToVan } = this.objectives.guidance(this.player);
+    const objective: HudFrame['objective'] = { heading: HUD.objective.exfil,
+      detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
+    if (target?.kind === 'photo') {
+      objective.heading = 'TAKE ONE OFFICE PHOTO';
+      objective.detail = 'UNLOCKED SCREEN OR PASSWORD NOTE';
+      objective.instruction = 'HOLD A OR E FOR 1 SECOND';
+    } else if (target && target.kind !== 'exfil') {
+      const action = actionFor(target);
+      objective.heading = action.verb;
+      objective.detail = action.detail || (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
+      if (target.kind === 'scan') {
+        objective.heading += '   ' + getMission().completedActions.length + '/' + actionCount;
+      }
+      if (target.kind !== 'plant') objective.instruction = 'HOLD A OR E FOR ' + action.ms / 1000 + 's';
+    }
+    if (target?.kind === 'exfil' && !returnToVan) objective.heading = 'RETURN TO THE CAR PARK';
+    if (target && !this.practice?.active) objective.direction = objectiveBearing(this.player, target, this.beamOccluders);
     if (this.practice?.active) {
       const step = this.practice.step;
       if (step === 'move') {
