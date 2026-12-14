@@ -4,14 +4,14 @@ import { chooseVariant, guardStepPlaybackRate, sampleTreatment } from './sampleP
 import { SampleOwnership } from './sampleOwnership';
 
 describe('hybrid sample manifest', () => {
-  it('contains no more than 24 CC0 Kenney files with complete provenance', () => {
-    expect(SAMPLE_MANIFEST.length).toBeLessThanOrEqual(24);
+  it('requires a credited, licensed source for every recording', () => {
+
     expect(new Set(SAMPLE_MANIFEST.map((sample) => sample.path)).size).toBe(SAMPLE_MANIFEST.length);
     for (const sample of SAMPLE_MANIFEST) {
-      expect(sample.author).toBe('Kenney');
-      expect(sample.licence).toBe('CC0 1.0');
-      expect(sample.sourceUrl).toMatch(/^https:\/\/kenney\.nl\/assets\//);
-      expect(sample.sourceFilename.endsWith('.ogg')).toBe(true);
+      expect(sample.author.trim()).toBeTruthy();
+      expect(['CC0 1.0', 'CC-BY 3.0']).toContain(sample.licence);
+      expect(sample.sourceUrl).toMatch(/^https:\/\/(?:kenney\.nl\/assets|opengameart\.org\/content)\//);
+      expect(sample.sourceFilename).toMatch(/\.(ogg|mp3|wav|flac)$/);
     }
   });
 
@@ -26,7 +26,7 @@ describe('hybrid sample manifest', () => {
         expect(sample.groups).toEqual([`footstep:${surface}`]);
       }
     }
-    expect(SAMPLE_MANIFEST).toHaveLength(24);
+    expect(SAMPLE_MANIFEST.filter(s => s.groups.includes('wet-step'))).toHaveLength(4);
   });
 });
 

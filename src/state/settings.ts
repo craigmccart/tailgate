@@ -13,6 +13,9 @@ interface Settings {
   screenShake: boolean;
   /** Master audio volume, 0 to 1. */
   masterVolume: number;
+  effectsVolume: number;
+  ambienceVolume: number;
+  musicVolume: number;
   /** Global mute. */
   muted: boolean;
   /** Multiplier on HUD text size, for the accessibility menu. */
@@ -51,6 +54,9 @@ const STORAGE_KEY = 'tailgate.settings';
 const settings: Settings = {
   screenShake: true,
   masterVolume: 0.8,
+  effectsVolume: 1,
+  ambienceVolume: 0.85,
+  musicVolume: 0.65,
   muted: false,
   hudScale: 1,
   extraBrightness: 0,
@@ -143,5 +149,17 @@ export function setAssistMode(on: boolean): void {
 
 export function setRenderScale(v: number): void {
   settings.renderScale = normaliseRenderScale(v);
+  persist();
+}
+
+export const MIX_CONTROLS = ['effectsVolume', 'ambienceVolume', 'musicVolume'] as const;
+type MixSetting = typeof MIX_CONTROLS[number];
+export function mixVolume(value: number): number {
+  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+}
+for (const key of MIX_CONTROLS) settings[key] = mixVolume(settings[key]);
+
+export function setMixVolume(key: MixSetting, value: number): void {
+  settings[key] = mixVolume(value);
   persist();
 }
