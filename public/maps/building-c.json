@@ -213,8 +213,8 @@
       "y": 0,
       "objects": [
         { "id": 450, "name": "rack4", "type": "plant", "x": 2175, "y": 560, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
-        { "id": 451, "name": "workstation", "type": "photo", "x": 1040, "y": 636, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
-        { "id": 452, "name": "stickynote", "type": "photo", "x": 1440, "y": 636, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
+        { "id": 451, "name": "workstation", "type": "photo", "x": 1040, "y": 600, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 452, "name": "stickynote", "type": "photo", "x": 1400, "y": 600, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
       ]
     },
     {

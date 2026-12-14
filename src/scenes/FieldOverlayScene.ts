@@ -76,7 +76,10 @@ export class FieldOverlayScene extends Phaser.Scene {
         fontFamily: FONTS.mono,
         fontSize: '15px',
         color: PALETTE.amber,
+        backgroundColor: PALETTE.base,
+        padding: { x: 10, y: 4 },
       })
+      .setVisible(false)
       .setOrigin(0.5)
       .setDepth(1000);
 

@@ -701,6 +701,7 @@ export class BuildingScene extends Phaser.Scene {
 
     if (this.practice?.active && !this.playerWasOutside) this.practice.finish();
     const objTick = this.objectives.update({
+      walls: this.beamOccluders,
       practiceTarget: this.practice?.update(this.player.x, this.player.y, !!pad?.X, this.player.noiseRadius),
       now,
       dtMs: delta,
@@ -752,7 +753,7 @@ export class BuildingScene extends Phaser.Scene {
       this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
         consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
-    this.promptText.setScale(getSettings().hudScale);
+    this.promptText.setScale(getSettings().hudScale).setVisible(!!this.promptText.text);
 
     if (this.consoleOpen) {
       // Clicks made on the multiplexer belong to the multiplexer: drop them,
@@ -1599,11 +1600,12 @@ export class BuildingScene extends Phaser.Scene {
     const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
     const objective: HudFrame['objective'] =
       target?.kind === 'photo'
-        ? { heading: 'TAKE ONE OFFICE PHOTO', detail: 'UNLOCKED SCREEN OR PASSWORD NOTE' }
+        ? { heading: 'TAKE ONE OFFICE PHOTO', detail: 'UNLOCKED SCREEN OR PASSWORD NOTE',
+          instruction: 'HOLD A OR E FOR 1 SECOND' }
         : target?.kind === 'plant'
           ? { heading: HUD.objective.plant, detail: plantTarget }
           : { heading: HUD.objective.exfil, detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
-    if (target && !this.practice?.active) objective.direction = bearingTo(this.player, target);
+    if (target && !this.practice?.active) objective.direction = bearingTo(this.player, target, this.beamOccluders);
     if (this.practice?.active) {
       const step = this.practice.step;
       if (step === 'move') {
@@ -1616,7 +1618,7 @@ export class BuildingScene extends Phaser.Scene {
         objective.heading = '3 / 3   THROW A PRACTICE COIN';
         objective.detail = 'AIM WITH RIGHT STICK OR MOUSE';
       }
-      objective.practice = 'X OR Q   /   SKIP PRACTICE';
+      objective.instruction = 'X OR Q   /   SKIP PRACTICE';
     }
     const disguise = getMission().disguise;
     return {

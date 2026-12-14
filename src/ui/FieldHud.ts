@@ -19,7 +19,7 @@ export interface HudFrame {
   /** How lit the player is, 0 dark to 1 lit. */
   exposure: number;
   /** The current objective heading and the venue-specific line under it. */
-  objective: { heading: string; detail: string; direction?: string; practice?: string };
+  objective: { heading: string; detail: string; direction?: string; instruction?: string };
   evidence: { done: number; total: number; required: number };
   disguise: 'none' | 'worn' | 'blown';
   /** Looped camera feeds still running, for the countdown chip. */
@@ -194,7 +194,7 @@ export class FieldHud {
     const vest = frame.disguise === 'none' ? '' : '   /   HI-VIS ' + frame.disguise.toUpperCase();
     const lines = [frame.objective.detail];
     if (frame.objective.direction) lines.push(frame.objective.direction);
-    lines.push(frame.objective.practice ?? evidence + vest);
+    lines.push((frame.objective.instruction ?? evidence) + vest);
     this.rightText.setText(lines);
     const width = Math.max(this.title.displayWidth, this.rightText.displayWidth, 215) + padX * 2;
     const band = 29 * scale;

@@ -1,4 +1,5 @@
-import { atExit, type Exit, missionGoals, photoSubject } from './missionGoals';
+import type { Rect } from './occlusion';
+import { atExit, inReach, type Exit, missionGoals, photoSubject } from './missionGoals';
 import { getSettings } from '../state/settings';
 import Phaser from 'phaser';
 import { JUICE } from '../config/juice';
@@ -27,6 +28,7 @@ export interface ObjectiveFrame {
   dtMs: number;
   playerX: number;
   playerY: number;
+  walls: readonly Rect[];
   practiceTarget?: ObjectivePoint;
   /** True while the interact control (E / pad A) is held. */
   interactHeld: boolean;
@@ -62,15 +64,13 @@ export class ObjectiveSystem {
     this.points = points;
     this.exfil = exfil;
     this.progress = scene.add.graphics().setDepth(60);
-    if (requiredPhotos && getMission().photographed.length < requiredPhotos) {
-      for (const point of points) {
-        if (point.kind !== 'photo' || getMission().photographed.includes(point.id)) continue;
-        const tag = scene.add.text(point.x + 20, point.y - 60, photoSubject(point.id), {
-          fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.amber, backgroundColor: PALETTE.base,
-          padding: { x: 6, y: 3 },
-        }).setOrigin(0, 1).setResolution(2).setDepth(27);
-        this.photoLabels.set(point.id, tag);
-      }
+    for (const point of points) {
+      if (point.kind !== 'photo' || getMission().photographed.includes(point.id)) continue;
+      const tag = scene.add.text(point.x + 50, point.y - 23, photoSubject(point.id), {
+        fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.amber, backgroundColor: PALETTE.base,
+        padding: { x: 6, y: 3 },
+      }).setOrigin(0.5, 1).setResolution(2).setDepth(27).setVisible(false);
+      this.photoLabels.set(point.id, tag);
     }
   }
 
@@ -90,7 +90,7 @@ export class ObjectiveSystem {
     };
 
     const mission = getMission();
-    const nearest = frame.practiceTarget ?? this.nearestIncomplete(frame.playerX, frame.playerY);
+    const nearest = frame.practiceTarget ?? this.nearestIncomplete(frame);
 
     // The hold: progress while every condition stays clean, cancel otherwise.
     if (nearest && frame.interactHeld) {
@@ -122,7 +122,7 @@ export class ObjectiveSystem {
         tick.prompt =
           nearest.kind === 'plant' ? '[A / E] HOLD TO INSTALL NETWORK PROBE' :
             nearest.kind === 'practice' ? 'STAND STILL AND HOLD A / E TO PHOTOGRAPH THE SIGN' :
-            '[A / E] HOLD TO PHOTOGRAPH ' + photoSubject(nearest.id);
+            'STAND STILL AND HOLD A OR E TO PHOTOGRAPH ' + photoSubject(nearest.id);
       }
     }
 
@@ -152,10 +152,6 @@ export class ObjectiveSystem {
       addPhotographed(point.id);
       this.photoLabels.get(point.id)?.destroy();
       this.photoLabels.delete(point.id);
-      if (getMission().photographed.length >= this.requiredPhotos) {
-        for (const tag of this.photoLabels.values()) tag.destroy();
-        this.photoLabels.clear();
-      }
       recordSecondary(point.id);
       tick.photographedNow = point.id;
     }
@@ -168,18 +164,23 @@ export class ObjectiveSystem {
   }
 
   /** The nearest not-yet-completed objective within interact range, or null. */
-  private nearestIncomplete(px: number, py: number): ObjectivePoint | null {
+  private nearestIncomplete(frame: ObjectiveFrame): ObjectivePoint | null {
     const mission = getMission();
+    const player = { x: frame.playerX, y: frame.playerY };
     let best: ObjectivePoint | null = null;
-    let bestDist: number = OBJECTIVES.interactRangePx;
+    let bestDist = Infinity;
     for (const point of this.points) {
-      const done =
-        point.kind === 'plant' ? mission.planted : mission.photographed.includes(point.id);
-      if (done) {
-        continue;
+      if (point.kind === 'plant' ? mission.planted : mission.photographed.includes(point.id)) continue;
+      const reachable = inReach(player, point, frame.walls);
+      const tag = this.photoLabels.get(point.id);
+      if (tag) {
+        const optional = mission.photographed.length >= this.requiredPhotos;
+        tag.setVisible(!optional || reachable);
+        tag.setText(photoSubject(point.id) + (reachable ? '\nHOLD A OR E  1s' : '\nMOVE CLOSER'));
       }
-      const dist = Phaser.Math.Distance.Between(px, py, point.x, point.y);
-      if (dist <= bestDist) {
+      if (!reachable) continue;
+      const dist = Math.hypot(point.x - player.x, point.y - player.y);
+      if (dist < bestDist) {
         best = point;
         bestDist = dist;
       }

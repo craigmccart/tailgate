@@ -5,7 +5,7 @@ import dataCentreMapRaw from '../../public/maps/data-centre.json?raw';
 import warehouseMapRaw from '../../public/maps/warehouse.json?raw';
 import { HIJACK } from '../config/hijack';
 import { OBJECTIVES } from '../config/objectives';
-import type { Rect } from '../systems/occlusion';
+import { segmentBlocked, type Rect } from '../systems/occlusion';
 import { parseMapData } from '../world/mapData';
 
 /**
@@ -96,7 +96,10 @@ function reachableWithin(site: SiteId, closedDoor: string | null, point: string,
     const c = index % cols;
     const r = (index - c) / cols;
     if (Math.hypot(centre(c) - target.x, centre(r) - target.y) <= reachPx) {
-      return true;
+      // The larger photo radius can extend through a wall, but the lens cannot.
+      if (point !== 'workstation' || !segmentBlocked(centre(c), centre(r), target.x, target.y, blockers)) {
+        return true;
+      }
     }
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const nc = c + dc;
@@ -113,10 +116,10 @@ function reachableWithin(site: SiteId, closedDoor: string | null, point: string,
 
 const CASES = [
   { site: 'data-centre', door: 'noc', point: 'console', rangePx: HIJACK.console.interactRangePx, control: 'noc-door' },
-  { site: 'data-centre', door: 'noc', point: 'workstation', rangePx: OBJECTIVES.interactRangePx, control: 'noc-door' },
+  { site: 'data-centre', door: 'noc', point: 'workstation', rangePx: OBJECTIVES.photoRangePx, control: 'noc-door' },
   { site: 'data-centre', door: 'cage', point: 'rack4', rangePx: OBJECTIVES.interactRangePx, control: 'cage-door' },
   { site: 'warehouse', door: 'cage', point: 'rack4', rangePx: OBJECTIVES.interactRangePx, control: 'cage-door' },
-  { site: 'warehouse', door: 'office', point: 'workstation', rangePx: OBJECTIVES.interactRangePx, control: 'office-door' },
+  { site: 'warehouse', door: 'office', point: 'workstation', rangePx: OBJECTIVES.photoRangePx, control: 'office-door' },
 ] as const;
 
 describe('only way in', () => {
