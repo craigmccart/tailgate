@@ -43,9 +43,9 @@ export class MenuScene extends Phaser.Scene {
 
     const logo = this.add.graphics().fillStyle(amber);
     logo.fillRect(63, 43, 4, 21).fillRect(70, 43, 4, 15).fillRect(77, 43, 4, 9);
-    label(94, 54, 'Meridian Business Park', 16, true);
+    label(94, 54, 'Physical security assessments', 16, true);
     label(63, 163, 'TAILGATE', 94, true).setLetterSpacing(1).setColor('#F2F3F3');
-    label(65, 228, 'Get in. Install the probe. Get out.', 18, true);
+    label(65, 228, 'How far can a visitor get?', 18, true);
 
     this.menu = new MenuController(this, [
       { kind: 'action', label: 'Select engagement', onSelect: () => fadeToScene(this, 'contracts') },
@@ -79,7 +79,7 @@ export class MenuScene extends Phaser.Scene {
       ['Creep', 'Light push', 'Shift'],
       ['Run', 'Full push', 'C'],
       ['Interact', 'A', 'E'],
-      ['Throw a coin', 'Right stick + RT', 'Space / click'],
+      ['Throw a coin', 'RT', 'Space / left click'],
       ['Pause', 'Start', 'Esc'],
     ];
     rows.forEach((row, i) => row.forEach((part, j) => {
