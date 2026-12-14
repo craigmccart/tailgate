@@ -31,6 +31,8 @@ export class HijackScene extends Phaser.Scene {
   private menu!: MenuController;
   private feeds: FeedInfo[] = [];
   private feedIndex = 0;
+  private cameraName!: Phaser.GameObjects.Text;
+  private cameraNumber!: Phaser.GameObjects.Text;
   private feedLabel!: Phaser.GameObjects.Text;
   private feedStatus!: Phaser.GameObjects.Text;
   private chargesText!: Phaser.GameObjects.Text;
@@ -66,25 +68,22 @@ export class HijackScene extends Phaser.Scene {
       })
       .setOrigin(1, 0);
     this.chargesText = this.add
-      .text(790, 284, '', { fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.text })
+      .text(790, 272, '', { fontFamily: FONTS.mono, fontSize: '12px', color: PALETTE.text })
       .setOrigin(0.5);
     this.statusLine = this.add
       .text(480, 58, '', { fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.text })
       .setOrigin(0.5);
 
+    const selected = () => this.feeds[this.feedIndex]?.number ?? 'NO SIGNAL';
     this.menu = new MenuController(
       this,
-      [
-        {
-          kind: 'value',
-          label: 'Camera',
-          repeatable: false,
-          getDisplay: () => this.feedDisplay(),
-          adjust: (dir) => this.cycleFeed(dir),
-        },
-        { kind: 'action', label: 'Loop this feed', onSelect: () => this.loopFeed() },
-      ],
-      { x: 793, top: 344, rowHeight: 52, width: 208, labelSize: 17, valueSize: 16 },
+      [{
+        kind: 'action',
+        get label() { return 'Loop ' + selected(); },
+        adjust: dir => this.cycleFeed(dir),
+        onSelect: () => this.loopFeed(),
+      }],
+      { x: 793, top: 401, rowHeight: 56, width: 232, labelSize: 23, buttons: true },
       { onBack: () => this.building.hijackClose() }
     );
 
@@ -117,22 +116,13 @@ export class HijackScene extends Phaser.Scene {
     const info = this.building.hijackFeeds();
     this.feeds = info.feeds;
     const feed = this.feeds[this.feedIndex];
-    // Uppercase to match every other surface that names a camera (the loop
-    // chip and the DETAINED banner), so one camera has one name.
-    this.feedLabel.setText(
-      feed ? `CAM ${pad2(this.feedIndex + 1)} / ${feed.id.toUpperCase()}` : 'NO SIGNAL'
-    );
+    this.cameraName.setText(feed ? feed.id.replace(/-/g, ' ').toUpperCase() : 'NO SIGNAL');
+    this.cameraNumber.setText(feed?.number ?? 'OFFLINE');
+    this.feedLabel.setText(feed ? 'SELECTED   /   ' + feed.number + '   /   ' + (this.feedIndex + 1) + ' OF ' + this.feeds.length : 'NO SIGNAL');
     this.feedStatus.setText(feed ? feedStatusText(feed) : '');
     const colour = feed && feed.frozenRemainingMs > 0 ? PALETTE.amber : PALETTE.text;
     if (this.feedStatus.style.color !== colour) this.feedStatus.setColor(colour);
     this.chargesText.setText(`Charges remaining ${info.chargesRemaining}`);
-  }
-
-  private feedDisplay(): string {
-    if (this.feeds.length === 0) {
-      return 'NO SIGNAL';
-    }
-    return `${this.feedIndex + 1}/${this.feeds.length}`;
   }
 
   private cycleFeed(dir: -1 | 1): void {
@@ -152,7 +142,7 @@ export class HijackScene extends Phaser.Scene {
     const result = this.building.hijackFreeze(feed.id);
     const line =
       result === 'frozen'
-        ? 'Recording looped. Leave the console to move.'
+        ? feed.number + ' looped. Close the console to move.'
         : result === 'no-charges'
           ? 'NO LOOP CHARGES REMAINING'
           : result === 'offline'
@@ -184,12 +174,19 @@ export class HijackScene extends Phaser.Scene {
         fontSize: size + 'px', color: PALETTE.text, lineSpacing: 6 }).setOrigin(0, 0.5);
     label(38, 53, 'Security cameras', 39, true);
     label(923, 55, 'B / Esc    Close console', 14).setOrigin(1, 0.5);
-    label(678, 133, 'Loop a recording', 28, true).setColor(PALETTE.amber);
+    this.cameraName = label(677, 133, '', 26, true).setColor(PALETTE.amber);
     const seconds = Math.round(HIJACK.freezeDurationMs / 1000);
-    label(679, 211, `For ${seconds} seconds this camera\nwon’t spot you. Guards and\nother cameras still can.`, 14);
-    this.add.rectangle(792, 310, 235, 1, text, 0.35);
-    label(38, 503, 'Left / Right   Change camera', 12);
-    label(923, 503, 'Down then A / Enter   Loop', 12).setOrigin(1, 0.5);
+    label(678, 207, 'Only the highlighted camera\nignores you for ' + seconds + ' seconds.\nGuards and other live\ncameras can still spot you.', 14);
+    this.add.rectangle(792, 298, 235, 1, text, 0.35);
+    this.cameraNumber = label(793, 335, '', 20).setOrigin(0.5);
+    for (const dir of [-1, 1] as const) {
+      const x = 793 + dir * 94;
+      label(x, 335, dir < 0 ? '<' : '>', 22).setOrigin(0.5).setColor(PALETTE.amber);
+      this.add.zone(x, 335, 48, 48).setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => this.menu.adjust(dir));
+    }
+    label(38, 503, 'Left / Right   Select camera', 13);
+    label(923, 503, 'A / Enter   Loop selected camera', 13).setOrigin(1, 0.5);
     this.add.rectangle(480, 476, 884, 1, text, 0.25);
   }
 
@@ -270,10 +267,6 @@ export class HijackScene extends Phaser.Scene {
     ctx.putImageData(image, 0, 0);
     tex.refresh();
   }
-}
-
-function pad2(n: number): string {
-  return n.toString().padStart(2, '0');
 }
 
 /** The status readout beside the feed label, matching the camera's truth. */
