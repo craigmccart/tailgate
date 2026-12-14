@@ -37,13 +37,11 @@ export interface ObjectiveFrame {
 /**
  * The mission objectives: plant the rogue device on rack 4 (hold interact for
  * 3 seconds, uninterrupted), photograph the two secondaries (shorter holds),
- * then exfil to the van. Draws a pulsing amber marker on each incomplete
- * objective and a progress bar over the player during a hold. Interruptions
+ * then exfil to the van. Draws a progress bar over the player during a hold. Interruptions
  * (moving, being seen, being bumped, releasing the key) cancel the hold, which
  * can simply be retried.
  */
 export class ObjectiveSystem {
-  private readonly markers: Phaser.GameObjects.Graphics;
   private readonly progress: Phaser.GameObjects.Graphics;
   private readonly points: ObjectivePoint[];
   private readonly exfil: Phaser.Math.Vector2;
@@ -56,7 +54,6 @@ export class ObjectiveSystem {
   constructor(scene: Phaser.Scene, points: ObjectivePoint[], exfil: Phaser.Math.Vector2) {
     this.points = points;
     this.exfil = exfil;
-    this.markers = scene.add.graphics().setDepth(35);
     this.progress = scene.add.graphics().setDepth(60);
   }
 
@@ -121,7 +118,8 @@ export class ObjectiveSystem {
       this.cancelHold();
       if (nearest) {
         tick.prompt =
-          nearest.kind === 'plant' ? '[E] HOLD TO PLANT DEVICE' : '[E] HOLD TO PHOTOGRAPH';
+          nearest.kind === 'plant' ? '[A / E] HOLD TO PLANT DEVICE' :
+            nearest.id === 'workstation' ? '[A / E] PHOTOGRAPH UNLOCKED SCREEN' : '[A / E] PHOTOGRAPH PASSWORD NOTE';
       } else if (mission.planted && !this.exfilFired) {
         tick.prompt = 'DEVICE PLANTED. RETURN TO THE VAN.';
       }
@@ -136,7 +134,7 @@ export class ObjectiveSystem {
       }
     }
 
-    this.drawMarkers(frame.now);
+
     return tick;
   }
 
@@ -177,35 +175,6 @@ export class ObjectiveSystem {
       }
     }
     return best;
-  }
-
-  /** Pulsing amber diamond on each incomplete objective; van marker post-plant. */
-  private drawMarkers(now: number): void {
-    this.markers.clear();
-    const mission = getMission();
-    const pulse = 0.5 + 0.4 * (0.5 + 0.5 * Math.sin(now / 300));
-    this.markers.lineStyle(2, 0xffb000, pulse);
-    for (const point of this.points) {
-      const done =
-        point.kind === 'plant' ? mission.planted : mission.photographed.includes(point.id);
-      if (done) {
-        continue;
-      }
-      this.drawDiamond(point.x, point.y - 26, 7);
-    }
-    if (mission.planted && !this.exfilFired) {
-      this.drawDiamond(this.exfil.x, this.exfil.y - 30, 9);
-    }
-  }
-
-  private drawDiamond(cx: number, cy: number, r: number): void {
-    this.markers.beginPath();
-    this.markers.moveTo(cx, cy - r);
-    this.markers.lineTo(cx + r, cy);
-    this.markers.lineTo(cx, cy + r);
-    this.markers.lineTo(cx - r, cy);
-    this.markers.closePath();
-    this.markers.strokePath();
   }
 
   /**

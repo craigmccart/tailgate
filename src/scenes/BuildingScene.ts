@@ -1,3 +1,5 @@
+import { coinResponse } from '../systems/coin';
+import { bearingTo } from '../systems/survey';
 import Phaser from 'phaser';
 import {
   AudioManager,
@@ -113,7 +115,7 @@ interface StaffData {
  * The gameplay scene. The player at the van, every guard in the level's
  * guards.json on their rounds, staff on theirs, and three gated ways in: a
  * badge gate you tailgate, a timed smokers' door and a timed loading-dock
- * shutter. The player can throw bolts to distract guards, and running
+ * shutter. The player can throw coins to distract guards, and running
  * footsteps make noise the guards hear.
  */
 export class BuildingScene extends Phaser.Scene {
@@ -153,6 +155,7 @@ export class BuildingScene extends Phaser.Scene {
   private followOffset = new Phaser.Math.Vector2(0, 0);
   /** The eased lean toward the mouse or right stick, added to the travel look-ahead. */
   private pointerOffset = new Phaser.Math.Vector2(0, 0);
+  private distraction = { line: '', until: 0 };
   private promptText!: Phaser.GameObjects.Text;
   private guardDebug!: Phaser.GameObjects.Graphics;
   private guardDebugOn = false;
@@ -275,6 +278,7 @@ export class BuildingScene extends Phaser.Scene {
     // Zoom the world camera before anything makes text, so door labels, guard
     // glyphs and floor labels are drawn at the zoom they are shown at.
     this.fitWorldCamera();
+    this.distraction = { line: '', until: 0 };
     this.detained = false;
     this.missionOver = false;
     this.appliedAlertLevel = -1;
@@ -694,7 +698,7 @@ export class BuildingScene extends Phaser.Scene {
     const consoleLine = this.updateConsole(interactPressed);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
-      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? '')
+      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.distraction.until ? this.distraction.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale);
 
@@ -703,7 +707,7 @@ export class BuildingScene extends Phaser.Scene {
       // or the first frame after it closes would throw a bolt at the cursor.
       this.throwController.discardQueued();
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad);
+      this.throwController.update(this, delta, this.player.x, this.player.y, pad, this.beamOccluders);
     }
 
     this.audio.update({
@@ -739,8 +743,7 @@ export class BuildingScene extends Phaser.Scene {
       uiZoomOf(this),
       this.player.x,
       this.player.y,
-      this.guards.guards,
-      this.objectives.currentTarget()
+      this.guards.guards
     );
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
     this.awareness.update(now, this.guards.guards, (guard) => this.radioProgress(guard, now));
@@ -1331,7 +1334,7 @@ export class BuildingScene extends Phaser.Scene {
     this.guards.hearNoise(this.player.x, this.player.y, this.player.noiseRadius);
   }
 
-  /** A bolt landed: pull any guard within earshot to investigate the spot. */
+  /** A coin landed: pull any guard within earshot to investigate the spot. */
   private onNoise(x: number, y: number): void {
     // Draw the reach of the noise whether or not anyone is close enough to
     // hear it. A throw that lands out of earshot is still information: it
@@ -1341,7 +1344,8 @@ export class BuildingScene extends Phaser.Scene {
       endRadiusPx: THROW.noiseRadiusPx,
       lifeMs: THROW.noiseRingLifeMs,
     });
-    this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
+    const reactions = this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
+    this.distraction = { line: coinResponse(reactions), until: this.time.now + 2300 };
   }
 
   /** If the player slips through an open badge door in a guard's sight, it reacts. */
@@ -1528,19 +1532,19 @@ export class BuildingScene extends Phaser.Scene {
   ): HudFrame {
     const target = this.objectives.currentTarget();
     const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
-    const objective =
+    const objective: HudFrame['objective'] =
       target?.kind === 'exfil'
         ? { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail }
         : target
           ? { heading: HUD.objective.plant, detail: plantTarget }
           : { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail };
+    if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
     const disguise = getMission().disguise;
     return {
       pace,
       noiseRadiusPx: this.player.noiseRadius,
       noiseMaxPx: MOVEMENT.noiseRadii.run,
       bolts: this.throwController.remaining,
-      boltsMax: THROW.boltCount,
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
       exposure: lightAtPlayer,
       objective,
