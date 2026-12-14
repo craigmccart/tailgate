@@ -4,7 +4,7 @@ import { ENGAGEMENT } from '../config/engagement';
 import { KIOSK } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getActiveLevel, getLevel, setActiveLevel, type LevelDef } from '../state/levels';
-import { markBriefingSeen } from '../state/progress';
+import { canStartContract, markBriefingSeen } from '../state/progress';
 import { MenuController } from '../ui/MenuController';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
@@ -233,6 +233,7 @@ export class BriefingScene extends Phaser.Scene {
 
   /** Signs the sheet and goes to site: a fresh run of this contract. */
   private proceed(): void {
+    if (!canStartContract(this.level)) return this.back();
     markBriefingSeen(this.level.id);
     setActiveLevel(this.level.id);
     fadeToScene(this, 'site-view');

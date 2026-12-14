@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { readController } from '../input/controller';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getLevels, setActiveLevel, type LevelDef } from '../state/levels';
-import { getLevelProgress, hasSeenBriefing, unlockLevel } from '../state/progress';
+import { canStartContract, getLevelProgress, hasSeenBriefing } from '../state/progress';
 import { MenuController, type MenuItem } from '../ui/MenuController';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { arrivalBackdrop, fitUiCamera, onUiResize } from '../ui/uiCamera';
@@ -36,7 +36,6 @@ export class ContractSelectScene extends Phaser.Scene {
     label(94, 47, 'Visitor sign-in   /   A. Reyes', 16, true);
     label(60, 102, 'Engagements', 54, true).setColor('#F2F3F3');
     this.levels = getLevels();
-    if (this.levels[0]) unlockLevel(this.levels[0].id);
     this.prevPadX = true;
     this.briefingKey = this.input.keyboard?.addKey('TAB');
     this.events.once('shutdown', () => this.input.keyboard?.removeCapture('TAB'));
@@ -44,18 +43,20 @@ export class ContractSelectScene extends Phaser.Scene {
     this.details = [];
     const items: MenuItem[] = this.levels.map((level, i) => {
       const progress = getLevelProgress(level.id);
-      const available = progress.unlocked && level.playable;
+      const available = canStartContract(level);
       const y = rows.top + i * rows.rowHeight;
-      const status = progress.bestRating
+      const needsReplay = progress.completions > 0 && (progress.bestPhotoCount ?? 0) < (level.requiredPhotos ?? 0);
+      const status = needsReplay ? 'NEW SCOPE' : progress.bestRating
         ? progress.bestRating + (progress.bestTimeSec === null ? '' : '  ' + formatTime(progress.bestTimeSec))
         : 'READY';
       const name = level.name.toLowerCase().replace(/\b./g, c => c.toUpperCase());
-      const detail = available ? level.client : 'Complete engagement ' + pad2(i) + ' to unlock';
+      const prerequisite = this.levels.find(job => job.id === level.requiresCompletion);
+      const detail = needsReplay ? 'Probe and one office photo required' : available ? level.client : prerequisite ? 'Complete ' + prerequisite.name + ' to unlock' : 'Unavailable';
       this.details.push(label(484, y - 11, available ? status : 'LOCKED', 12).setOrigin(1, 0.5),
         label(79, y + 16, detail, 12));
       return {
         kind: 'action', labelOffset: -11, disabled: !available,
-        label: pad2(i + 1) + '    ' + (available ? name : 'Awaiting countersignature'),
+        label: pad2(i + 1) + '    ' + name,
         onSelect: () => this.selectContract(level),
       };
     });
@@ -73,7 +74,7 @@ export class ContractSelectScene extends Phaser.Scene {
     this.paintSelection();
     const show = this.briefingKey && Phaser.Input.Keyboard.JustDown(this.briefingKey);
     const level = this.levels[this.menu.selectedIndex];
-    if (level && (show || (pad?.X && !this.prevPadX))) {
+    if (level && canStartContract(level) && (show || (pad?.X && !this.prevPadX))) {
       fadeToScene(this, 'briefing', { levelId: level.id });
     }
     this.prevPadX = !!pad?.X;
@@ -89,6 +90,7 @@ export class ContractSelectScene extends Phaser.Scene {
   }
 
   private selectContract(level: LevelDef): void {
+    if (!canStartContract(level)) return;
     // A contract's first run goes via its briefing sheet; afterwards the
     // schedule starts the site directly and the sheet stays on TAB / pad X.
     if (!hasSeenBriefing(level.id)) {
