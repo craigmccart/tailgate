@@ -56,6 +56,8 @@ describe('character sheets', () => {
       picker1: 'staff_hivis',
       picker2: 'staff_hivis',
       supervisor: 'staff_b',
+      'late-shift': 'staff_b',
+      courier: 'staff_hivis',
     });
   });
 });

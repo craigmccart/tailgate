@@ -6,12 +6,12 @@ import { CHARACTER_BODIES } from '../config/characters';
 import { bodyCircle, characterBodyFor, staffBodyRadiusPx } from './characterBody';
 
 const STAFF_FILES: readonly (readonly [string, string, Readonly<Record<string, number>>])[] = [
-  ['building-c', buildingCStaffRaw, { receptionist: 6.9564, clerk: 7.5888 }],
-  ['data-centre', dataCentreStaffRaw, { secops: 6.9564, engineer: 7.5888 }],
+  ['building-c', buildingCStaffRaw, { receptionist: 6.9564, clerk: 7.5888, 'late-shift': 7.5888, courier: 6.9564 }],
+  ['data-centre', dataCentreStaffRaw, { secops: 6.9564, engineer: 7.5888, 'late-shift': 7.5888, courier: 6.9564 }],
   [
     'warehouse',
     warehouseStaffRaw,
-    { clocker: 6.9564, picker1: 7.5888, picker2: 6.9564, supervisor: 7.5888 },
+    { clocker: 6.9564, picker1: 7.5888, picker2: 6.9564, supervisor: 7.5888, 'late-shift': 7.5888, courier: 7.5888 },
   ],
 ];
 
