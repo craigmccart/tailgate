@@ -236,6 +236,8 @@ The office stays rainy. At the data centre on a clear night, scan the asset tags
 
 Finish the probe, one office photo and the return to the van before both other engagements open together. Older saves retain ratings and times but need a completion with recorded evidence. A press that finishes printing the report cannot also leave it.
 
+After all three contracts are complete, a one-time sign-off shows each best rating and fastest time before the last report. Returning players with three completed contracts receive it at the kiosk.
+
 Done when the checks pass, the entrance checkpoints and objective routes are tested across all three jobs, and the preview is available for a physical controller check.
 
 ## v2 parking lot (still parked, do not build)

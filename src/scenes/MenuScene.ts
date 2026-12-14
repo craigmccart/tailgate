@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { OPERATIVE } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getActiveLevelId, initLevelRegistry } from '../state/levels';
-import { hasSavedProgress } from '../state/progress';
+import { hasSavedProgress, pendingCampaignAward } from '../state/progress';
 import { MenuController } from '../ui/MenuController';
 import { badgeIssued } from '../ui/operative';
 import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
@@ -33,6 +33,10 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     fitUiCamera(this);
     initLevelRegistry(this.cache.json.get('levels'));
+    if (pendingCampaignAward()) {
+      this.scene.start('campaign', { next: 'menu' });
+      return;
+    }
     const issued = badgeIssued(getActiveLevelId(), hasSavedProgress());
     const { amber, text, base } = PALETTE_HEX;
     arrivalBackdrop(this);

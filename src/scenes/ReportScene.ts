@@ -26,7 +26,7 @@ import {
 } from '../report/reportPages';
 import { getActiveLevel } from '../state/levels';
 import { getMission, resetMission } from '../state/mission';
-import { recordCompletion } from '../state/progress';
+import { pendingCampaignAward, recordCompletion } from '../state/progress';
 import { getRunStats, resetRunStats } from '../state/runStats';
 import { MenuController } from '../ui/MenuController';
 import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
@@ -132,7 +132,7 @@ export class ReportScene extends Phaser.Scene {
     }
   }
 
-  create(): void {
+  create(data: { alreadyRecorded?: boolean }): void {
     fitUiCamera(this);
     fadeIn(this);
     // Scene instances are reused across restarts, so nothing from the last
@@ -161,8 +161,12 @@ export class ReportScene extends Phaser.Scene {
 
     // Reaching the report is a completion at any rating: log the personal
     // best and make dependent contracts available.
-    if (mission.planted && stats.exfilAtMs !== null) {
+    if (!data?.alreadyRecorded && mission.planted && stats.exfilAtMs !== null) {
       recordCompletion(level.id, model.rating, Math.floor(stats.exfilAtMs / 1000), mission.photographed.length);
+      if (pendingCampaignAward()) {
+        this.scene.start('campaign', { next: 'report' });
+        return;
+      }
     }
 
     const centreX = UI_WIDTH / 2;

@@ -2,7 +2,7 @@
  * Completed contracts and personal bests persist between visits. Availability
  * follows the current schedule, even for saves with old cached unlock flags.
  */
-import { getLevel, type LevelDef } from './levels';
+import { getLevel, getLevels, type LevelDef } from './levels';
 import type { Rating } from '../report/generateReport';
 
 export interface LevelProgress {
@@ -18,6 +18,7 @@ export interface LevelProgress {
 interface ProgressState {
   version: 1;
   levels: Record<string, LevelProgress>;
+  campaignAcknowledged?: boolean;
   /** Contract ids whose briefing sheet has been read at least once. */
   briefingsSeen?: Record<string, boolean>;
   /** First-run hints already shown, keyed "levelId:hintId". */
@@ -43,6 +44,7 @@ try {
     const parsed = JSON.parse(raw) as Partial<ProgressState>;
     if (parsed.version === 1 && parsed.levels) {
       state.levels = parsed.levels;
+      state.campaignAcknowledged = parsed.campaignAcknowledged;
       state.briefingsSeen = parsed.briefingsSeen;
       state.hintsSeen = parsed.hintsSeen;
     }
@@ -76,6 +78,19 @@ export function getLevelProgress(levelId: string): Readonly<LevelProgress> {
       completions: 0,
     }
   );
+}
+
+export function pendingCampaignAward(): boolean {
+  const jobs = getLevels().filter(level => level.playable);
+  return !state.campaignAcknowledged && jobs.length > 0 && jobs.every(job => {
+    const progress = getLevelProgress(job.id);
+    return progress.completions > 0 && (progress.bestPhotoCount ?? 0) >= (job.requiredPhotos ?? 0);
+  });
+}
+
+export function acknowledgeCampaign(): void {
+  state.campaignAcknowledged = true;
+  persist();
 }
 
 export function canStartContract(level: Pick<LevelDef, 'playable' | 'requiresCompletion'>): boolean {
