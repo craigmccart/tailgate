@@ -6,7 +6,11 @@ A skippable camera tour shows you the target rack, three entrances and the van. 
 
 Complete Building C at any rating to unlock the data centre and warehouse together. Your best rating and time for each contract are saved between sessions.
 
-[Play the live release](https://playtailgate.vercel.app)
+[Play Tailgate](https://playtailgate.vercel.app/) · [Watch the launch trailer (26 seconds)](https://playtailgate.vercel.app/tailgate.mp4)
+
+[![Watch the Tailgate launch trailer. How far can a visitor get?](public/tailgate-launch.jpg)](https://playtailgate.vercel.app/tailgate.mp4)
+
+Play on a desktop or laptop with a keyboard or Xbox controller. On mobile, the game link opens the trailer with optional English captions.
 
 Full design document: [GAME_DESIGN.md](GAME_DESIGN.md).
 
