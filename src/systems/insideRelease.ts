@@ -2,7 +2,7 @@ import { CHARACTER_BODIES } from '../config/characters';
 import type { LevelDef } from '../state/levels';
 import { rectContains, type Rect } from './occlusion';
 
-type Switch = NonNullable<LevelDef['exitRelease']>;
+type Switch = NonNullable<LevelDef['exitReleases']>[number];
 type Position = { x: number; y: number };
 
 /** An inside release grants a single crossing. It never grants a badge. */
@@ -17,7 +17,8 @@ export class InsideRelease {
   update(now: number, player: Position, complete: boolean, pressed: boolean): void {
     const { x, y } = player;
     const { rangePx, openMs } = this.panel;
-    this.inside = complete && rectContains(this.room, x, y) && !rectContains(this.door, x, y);
+    const enabled = !this.panel.requiresScans || complete;
+    this.inside = enabled && rectContains(this.room, x, y) && !rectContains(this.door, x, y);
     this.inReach = this.inside && Math.hypot(x - this.panel.x, y - this.panel.y) <= rangePx;
     if (this.inReach && pressed) this.until = now + openMs;
 
@@ -27,12 +28,12 @@ export class InsideRelease {
     const dx = Math.max(this.door.x - x, 0, x - this.door.x - this.door.width);
     const dy = Math.max(this.door.y - y, 0, y - this.door.y - this.door.height);
     const crossing = Math.hypot(dx, dy) < radius;
-    if (!complete || (!crossing && (!this.inside || now >= this.until))) this.until = 0;
+    if (!enabled || (!crossing && (!this.inside || now >= this.until))) this.until = 0;
     this.open = this.until > 0;
   }
 
   get prompt(): string | null {
-    if (this.open) return 'GATE OPEN. LEAVE THE CAGE.';
-    return this.inReach ? 'PRESS A OR E TO OPEN THE CAGE GATE' : null;
+    if (this.open) return 'EXIT OPEN. WALK THROUGH.';
+    return this.inReach ? 'PRESS A OR E TO OPEN THE EXIT' : null;
   }
 }

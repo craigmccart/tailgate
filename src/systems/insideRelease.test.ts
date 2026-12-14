@@ -1,11 +1,15 @@
 import { expect, it } from 'vitest';
 import levels from '../../public/data/levels.json';
+import office from '../../public/maps/building-c.json';
+import warehouse from '../../public/maps/warehouse.json';
 import map from '../../public/maps/data-centre.json';
 import { InsideRelease } from './insideRelease';
 import { inReach } from './missionGoals';
 
-const switches = levels.levels.filter(level => level.exitRelease);
-const panel = switches[0].exitRelease!;
+const sites = [
+  { id: 'building-c', map: office }, { id: 'data-centre', map }, { id: 'warehouse', map: warehouse },
+];
+const panel = levels.levels.find(l => l.id === 'data-centre')!.exitReleases.find(p => p.door === 'cage')!;
 const object = (layer: string, name: string) =>
   map.layers.find(l => l.name === layer)!.objects.find(o => o.name === name)!;
 const door = object('doors', panel.door);
@@ -14,8 +18,34 @@ const atGate = { x: door.x + door.width + 35, y: door.y + door.height / 2 };
 const threshold = { x: door.x + door.width / 2, y: atGate.y };
 const outside = { x: door.x - 10, y: atGate.y };
 
-it('only equips the data centre cage and requires completion and a new press', () => {
-  expect(switches.map(level => level.id)).toEqual(['data-centre']);
+it.each(sites)('$id has exactly one inside button per badge door and none on timed doors', site => {
+  const switches = levels.levels.find(l => l.id === site.id)!.exitReleases;
+  const doors = site.map.layers.find(l => l.name === 'doors')!.objects.filter(o => o.type === 'badge');
+  const zones = site.map.layers.find(l => l.name === 'zones')!.objects;
+  expect(switches.map(p => p.door).sort()).toEqual(doors.map(d => d.name).sort());
+  for (const gate of doors) {
+    const button = switches.find(p => p.door === gate.name)!;
+    const zone = zones.find(z => z.name === button.zone)!;
+    const release = new InsideRelease(button, zone, gate);
+    const vertical = gate.height > gate.width;
+    const left = button.x < gate.x;
+    const inner = {
+      x: vertical ? (left ? gate.x - 22 : gate.x + gate.width + 22) : gate.x + gate.width / 2,
+      y: vertical ? gate.y + gate.height / 2 : gate.y - 22,
+    };
+    const outer = { x: 2 * gate.x + gate.width - inner.x, y: 2 * gate.y + gate.height - inner.y };
+    const needsScans = site.id === 'data-centre' && gate.name === 'cage';
+    release.update(0, inner, false, true);
+    expect(release.open, gate.name).toBe(!needsScans);
+    release.update(10, inner, true, true);
+    expect(release.open, gate.name).toBe(true);
+    release.update(20, outer, true, true);
+    expect(release.open, gate.name).toBe(false);
+    expect(release.prompt).toBeNull();
+  }
+});
+
+it('requires both scans and a new press in the hosting cage', () => {
   expect(door.type).toBe('badge');
   const release = new InsideRelease(panel, room, door);
   release.update(10, atGate, false, true);

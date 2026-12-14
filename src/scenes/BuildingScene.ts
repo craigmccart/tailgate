@@ -137,7 +137,6 @@ export class BuildingScene extends Phaser.Scene {
   /** What each guard is thinking, drawn over their head. */
   private awareness!: GuardAwareness;
   private doors: Door[] = [];
-  private exitRelease?: InsideRelease;
   private staff: Staff[] = [];
   private throwController!: ThrowController;
   private objectives!: ObjectiveSystem;
@@ -628,7 +627,9 @@ export class BuildingScene extends Phaser.Scene {
     if (this.consoleOpen && getMission().alertLevel >= HIJACK.lockoutAlertLevel) {
       this.closeConsole('denied');
     }
-    this.exitRelease?.update(now, this.player, getMission().planted, interactPressed && !this.consoleOpen);
+    for (const door of this.doors) {
+      door.release?.update(now, this.player, getMission().planted, interactPressed && !this.consoleOpen);
+    }
     this.updateDoorsAndStaff(now, delta);
     this.world.brushChairs(this.player.x, this.player.y, delta, getSettings().screenEffects);
     this.trackIngressAndCheckpoint();
@@ -758,9 +759,10 @@ export class BuildingScene extends Phaser.Scene {
     // The NOC desk and console ranges overlap. Honour the visible photo prompt.
     const consoleLine = objTick.prompt ? null : this.updateConsole(interactPressed, now);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
+    const exitPrompt = this.doors.find(door => door.release?.prompt)?.release?.prompt;
     this.promptText.setText(
       this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
-        this.exitRelease?.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
+        exitPrompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale).setVisible(!!this.promptText.text);
 
@@ -1320,15 +1322,11 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   private spawnDoors(map: BuildingMap): void {
-    const panel = this.level.exitRelease;
-    const room = map.zones.find(zone => zone.name === panel?.zone);
-    this.exitRelease = undefined;
     this.doors = map.doors.map(rect => {
-      if (panel && room && rect.kind === 'badge' && rect.id === panel.door) {
-        this.exitRelease = new InsideRelease(panel, room, rect);
-        return new Door(this, rect, this.exitRelease);
-      }
-      return new Door(this, rect);
+      const panel = this.level.exitReleases?.find(item => item.door === rect.id);
+      const room = map.zones.find(zone => zone.name === panel?.zone);
+      const release = panel && room && rect.kind === 'badge' ? new InsideRelease(panel, room, rect) : undefined;
+      return new Door(this, rect, release);
     });
   }
 
@@ -1440,7 +1438,7 @@ export class BuildingScene extends Phaser.Scene {
         continue;
       }
       for (const door of this.doors) {
-        if (door.kind === 'badge' && door.isOpen && door.contains(this.player.x, this.player.y)) {
+        if (door.kind === 'badge' && !door.release?.open && door.isOpen && door.contains(this.player.x, this.player.y)) {
           guard.investigatePoint(this.player.x, this.player.y);
           break;
         }
@@ -1632,11 +1630,12 @@ export class BuildingScene extends Phaser.Scene {
       if (target.kind !== 'plant') objective.instruction = 'HOLD A OR E FOR ' + action.ms / 1000 + 's';
     }
     if (target?.kind === 'exfil' && !returnToVan) objective.heading = 'RETURN TO THE CAR PARK';
-    if (target?.kind === 'exfil' && this.exitRelease?.inside && !this.exitRelease.open) {
+    const cage = this.doors.find(door => door.release?.panel.requiresScans)?.release;
+    if (target?.kind === 'exfil' && cage?.inside && !cage.open) {
       objective.heading = 'OPEN THE CAGE GATE';
       objective.detail = 'EXIT SWITCH INSIDE THE CAGE';
-      objective.instruction = this.exitRelease.inReach ? 'PRESS A OR E' : 'MOVE CLOSER';
-      objective.direction = objectiveBearing(this.player, this.exitRelease.panel, []);
+      objective.instruction = cage.inReach ? 'PRESS A OR E' : 'MOVE CLOSER';
+      objective.direction = objectiveBearing(this.player, cage.panel, []);
     } else if (target && !this.practice?.active) {
       objective.direction = objectiveBearing(this.player, target, this.beamOccluders);
     }
