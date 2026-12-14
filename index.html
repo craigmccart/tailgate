@@ -28,6 +28,25 @@
   </head>
   <body>
     <div id="game"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <template id="visitor">
+      <main class="pass">
+        <header><strong>TAILGATE</strong> Visitor pass</header>
+        <div class="trailer">
+          <video playsinline preload="none" poster="/tailgate-launch.jpg"
+            aria-label="Tailgate launch trailer" src="/tailgate.mp4">
+            <track kind="captions" srclang="en" label="English" src="/tailgate.vtt" />
+          </video>
+          <button type="button" aria-label="Watch trailer, 26 seconds">▶</button>
+        </div>
+        <div class="details">
+          <small>Three missions / Free to play</small>
+          <h1>Play on desktop</h1>
+          <p>Watch the trailer here. To play, open the link on a desktop or laptop and use a keyboard or Xbox controller.</p>
+          <button type="button">Copy game link</button>
+          <output aria-live="polite">playtailgate.vercel.app</output>
+        </div>
+      </main>
+    </template>
+    <script type="module" src="/src/entry.ts"></script>
   </body>
 </html>

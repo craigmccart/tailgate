@@ -1,0 +1,77 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at top, #223040, #0e1116 75%);
+  color: #c7cdd4;
+  font: 400 16px/1.55 system-ui, sans-serif;
+}
+.pass {
+  width: min(92vw, 580px);
+  margin: 4vh auto;
+  background: #141a22;
+  border: 1px solid #35404a;
+  border-top: 4px solid #ffb000;
+  box-shadow: 0 16px 50px #0005;
+}
+.pass header, .pass small, .pass output {
+  font: 400 13px/1.5 'IBM Plex Mono', monospace;
+}
+.pass header, .pass small {
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.pass header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 6%;
+}
+.pass strong, .pass h1, .pass button {
+  font: 600 26px/1.1 'Saira Condensed', sans-serif;
+  color: white;
+}
+.pass video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #0e1116;
+}
+.details { padding: 24px 6% 20px; }
+.pass small { color: #ffb000; }
+.pass h1 { font-size: 2.6rem; margin: 8px 0; }
+.pass p { margin: 0 0 22px; }
+.details button {
+  display: block;
+  width: 100%;
+  background: #ffb000;
+  color: #0e1116;
+  padding: 13px;
+  font-size: 22px;
+  border: 0;
+  border-radius: 3px;
+}
+.pass output {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.trailer { position: relative; }
+.trailer button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: radial-gradient(circle at 76% 50%, #ffb000 28px, #0e111699 29px 32px, transparent 33px);
+  color: #0e1116;
+  padding: 0 0 0 53%;
+  border: 0;
+  font: 22px sans-serif;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .pass { width: min(94vw, 144svh); }
+  .pass header { padding-block: 6px; }
+}
