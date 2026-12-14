@@ -18,7 +18,7 @@ You're a red teamer with a letter of authorisation in one pocket and a rogue dev
 
 Moment to moment (60-90 seconds): observe patrol timings, badge schedules and camera sweeps, pick a route, execute, survive the complication, adapt.
 
-Mission: ingress, cross reception and the office floor, reach the restricted corridor, install the probe and collect the evidence required by the brief, return to the van and receive the Engagement Report.
+Building C mission: ingress, cross reception and the office floor, reach the restricted corridor, install the probe and collect the evidence required by the brief, return to the van and receive the Engagement Report.
 
 Target mission length: 10-15 minutes for a first clear.
 
@@ -75,10 +75,10 @@ Design for five. Build three in v1, all five by v1.0 if time allows.
 
 ## Objectives
 
-- **Primary**: plant the rogue device on rack 4 in the server room. Hold interact for 3 seconds, uninterrupted.
+- **Primary.** Install the probe on rack 4 in Building C, scan both customer racks at the data centre or move the test parcel from the warehouse cage to dispatch. The probe takes three uninterrupted seconds.
 - **Evidence.** Building C requires one photo of either the unlocked workstation or the password note in the office. The probe and photo can be completed in either order. The second photo is a bonus. Both photos remain optional on the other sites.
-- **Exfil**: return to the van. Mission ends, report generates.
-- Checkpoints: on first entering the building, and immediately after planting the device.
+- **Exfil.** Return to the van at Building C or the marked car park return point at the other sites to generate the report.
+- Checkpoints save on entry and again after the final primary action.
 
 ## The Engagement Report (end screen, the signature)
 
@@ -231,6 +231,8 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 **Phase 31, playtest fixes.** The engagement schedule follows the visitor kiosk and skips locked contracts. Read the active Xbox controller across browser slots. RT alone or Space throws a coin ahead. The wide field view keeps the objective and its bearing at the right edge. The network test probe is already in the consultant's kit. The CCTV console explains what a loop does and how long it lasts. A detention notice waits for confirmation. Entrance restarts use a clear spot in the same room. A guard outside waits by the nearest entrance to resume patrol, or heads for the shutter in lockdown. Timed gates show a countdown and give a guard already crossing up to 1.1 seconds to clear the threshold. Start toggles pause on fresh presses. A held movement stick must return to centre or change direction before moving the selection. Guards build suspicion 8 percent more slowly and chase the last sighting when contact breaks. Furniture affects movement, pathfinding and coin landings. The server room vent is a short floor grille.
 
 Building C starts beside the van in visitor bay V-01. Skippable first-run practice demonstrates the three noise ranges with a hearing marker, the photo hold and a free coin throw. Practice cannot add evidence, distract a guard with a coin or spend mission coins. A shutter sounds on a successful photo. Each camera has a number that matches the console selection and loop timer. An alert guard reaching the last sighting turns towards audible footsteps along a clear route or searches until the existing chase timer expires.
+
+The office stays rainy. At the data centre on a clear night, scan the asset tags on both marked customer racks in the hosting cage in either order. Hold A or E for 1.5 seconds at each rack. At the warehouse in light snow, collect the sealed test parcel inside the secure cage and take it across the floor to dispatch bay 02. Hold A or E for one second to collect or deliver. Completed scans and the parcel survive detention. Both jobs finish at the marked return point in the car park. Weather affects presentation and audio only. Screen effects control falling rain and snow.
 
 Finish the probe, one office photo and the return to the van before both other engagements open together. Older saves retain ratings and times but need a completion with recorded evidence. A press that finishes printing the report cannot also leave it.
 

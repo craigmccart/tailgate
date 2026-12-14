@@ -12,6 +12,10 @@ import { PALETTE_HEX } from './palette';
  * cool UI grey; alarm red never appears here.
  */
 export const WEATHER = {
+  snow: {
+    speedY: 36, driftX: -15, lifespanMs: 2100, dropsPerSecondPer10kPx2: 1.6,
+    alphaPeak: 0.77, alphaTail: 0.53, tint: 0xe2edf6,
+  },
   /** Falling rain streaks, only ever over zones marked exterior in the map. */
   rain: {
     /** Above the grid (20), below the lighting veil (25): darkness dims the rain. */

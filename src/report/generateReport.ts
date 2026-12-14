@@ -133,8 +133,9 @@ function used(routes: readonly IngressRoute[], route: IngressRoute): boolean {
  * sentences; lower-case entries sit mid-sentence.
  */
 export interface ReportVenue {
-  /** Mid-sentence: where the device goes, e.g. "rack 4 in the server room". */
+  /** Mid-sentence: the work site, e.g. "rack 4 in the server room". */
   plantTarget?: string;
+  finding?: string;
   /** Sentence start: the propped fire door, e.g. "Fire door on the south elevation". */
   smokersDoor?: string;
   /** Mid-sentence: the badge gate, e.g. "the reception badge gate". */
@@ -147,6 +148,7 @@ export interface ReportVenue {
 
 /** The Building C wording, standing in wherever a level authors nothing. */
 const DEFAULT_VENUE: Required<ReportVenue> = {
+  finding: '',
   plantTarget: 'rack 4 in the server room',
   smokersDoor: 'Fire door on the south elevation',
   badgeGate: 'the reception badge gate',
@@ -196,12 +198,13 @@ export function generateReport(
     });
   }
 
-  // The primary objective: the planted device.
+  // The timestamp records the final required site action.
   if (stats.plantedAtMs !== null || mission.planted) {
     const at = stats.plantedAtMs ?? 0;
     findings.push({
       severity: 'CRITICAL',
-      text: `Rogue device planted on ${venue.plantTarget} at ${stampClock(at)}. Device remained undetected at time of exfil.`,
+      text: venue.finding ? venue.finding + ' at ' + stampClock(at) + '.'
+        : `Rogue device planted on ${venue.plantTarget} at ${stampClock(at)}. Device remained undetected at time of exfil.`,
     });
   }
 

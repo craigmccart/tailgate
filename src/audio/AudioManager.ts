@@ -55,6 +55,7 @@ export interface AudioFrame {
   closedDoorRects: WallRect[];
   alertLevel: number;
   venueAudio?: LevelAudioProfile;
+  raining?: boolean;
 }
 
 interface CueSpatialFrame {
@@ -359,7 +360,7 @@ export class AudioManager {
     this.updateGuardAudio(dtMs, frame);
     this.updateAmbience(dtMs, zoneName, frame.alertLevel);
     this.updateVenueProfile(frame.venueAudio);
-    graph.rooms.update(zoneName, graph.activeBed, frame.alertLevel);
+    graph.rooms.update(zoneName, graph.activeBed, frame.alertLevel, frame.raining);
     this.tensionNextPulseAt = nextTensionPulseAt(
       this.lastAlertLevel, frame.alertLevel, frame.nowMs, this.tensionNextPulseAt
     );
@@ -422,7 +423,7 @@ export class AudioManager {
     if (this.stepPhase < 1) return;
     this.stepPhase %= 1;
     if (frame.playerSpeed === 'creep') return;
-    if (zoneName === 'carPark' && this.playSample('wet-step', 'player-step',
+    if (frame.raining && zoneName === 'carPark' && this.playSample('wet-step', 'player-step',
       { gain: 0.42, pan: 0, playbackRate: 0.94 + Math.random() * 0.1, cutoffHz: 4600 })) return;
     this.playFootstep(AUDIO.zoneSurface[zoneName ?? ''] ?? 'concrete');
   }

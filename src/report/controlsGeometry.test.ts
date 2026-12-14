@@ -117,8 +117,9 @@ function reachableWithin(site: SiteId, closedDoor: string | null, point: string,
 const CASES = [
   { site: 'data-centre', door: 'noc', point: 'console', rangePx: HIJACK.console.interactRangePx, control: 'noc-door' },
   { site: 'data-centre', door: 'noc', point: 'workstation', rangePx: OBJECTIVES.photoRangePx, control: 'noc-door' },
-  { site: 'data-centre', door: 'cage', point: 'rack4', rangePx: OBJECTIVES.interactRangePx, control: 'cage-door' },
-  { site: 'warehouse', door: 'cage', point: 'rack4', rangePx: OBJECTIVES.interactRangePx, control: 'cage-door' },
+  { site: 'data-centre', door: 'cage', point: 'Rack A', rangePx: OBJECTIVES.scanRangePx, control: 'cage-door' },
+  { site: 'data-centre', door: 'cage', point: 'Rack B', rangePx: OBJECTIVES.scanRangePx, control: 'cage-door' },
+  { site: 'warehouse', door: 'cage', point: 'Test parcel', rangePx: OBJECTIVES.parcelRangePx, control: 'cage-door' },
   { site: 'warehouse', door: 'office', point: 'workstation', rangePx: OBJECTIVES.photoRangePx, control: 'office-door' },
 ] as const;
 

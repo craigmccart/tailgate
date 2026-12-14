@@ -11,7 +11,7 @@
  "width": 75,
  "height": 50,
  "nextlayerid": 12,
- "nextobjectid": 237,
+ "nextobjectid": 238,
  "tilesets": [],
  "layers": [
   {
@@ -2269,10 +2269,22 @@
    "objects": [
     {
      "id": 133,
-     "name": "rack4",
-     "type": "plant",
-     "x": 340,
-     "y": 420,
+     "name": "Test parcel",
+     "type": "collect",
+     "x": 262,
+     "y": 490,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 237,
+     "name": "Bay 02",
+     "type": "deliver",
+     "x": 1880,
+     "y": 1090,
      "width": 0,
      "height": 0,
      "point": true,

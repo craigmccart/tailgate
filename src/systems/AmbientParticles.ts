@@ -27,9 +27,9 @@ const RAIN_TEXTURE_PAD_PX = 1;
  * SBOM empty and the licence trivially CC0.
  */
 export class AmbientParticles {
-  /** One rain emitter per exterior zone. They start stopped. */
-  private readonly rainEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
-  private rainOn = false;
+  /** One weather emitter per exterior zone. They start stopped. */
+  private readonly weatherEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
+  private weatherOn = false;
   /** Every dust, steam and haze emitter. They start stopped. */
   private readonly atmosphereEmitters: Phaser.GameObjects.Particles.ParticleEmitter[] = [];
   private atmosphereOn = false;
@@ -38,10 +38,11 @@ export class AmbientParticles {
     scene: Phaser.Scene,
     lights: LightRect[],
     effects: EffectPoint[],
-    zones: readonly ZoneRect[]
+    zones: readonly ZoneRect[],
+    weather: 'rain' | 'clear' | 'snow' = 'rain'
   ) {
     AmbientParticles.ensureDot(scene);
-    AmbientParticles.ensureRainStreak(scene);
+    if (weather === 'rain') AmbientParticles.ensureRainStreak(scene);
 
     for (const light of lights) {
       if (light.kind === 'pool') {
@@ -59,23 +60,23 @@ export class AmbientParticles {
       }
     }
     for (const zone of zones) {
-      if (zone.exterior) {
-        this.addRain(scene, zone);
+      if (zone.exterior && weather !== 'clear') {
+        this.addWeather(scene, zone, weather === 'snow');
       }
     }
   }
 
   /**
-   * Starts or stops every rain emitter. Safe to call every frame: it only acts
+   * Starts or stops every outdoor emitter. Safe to call every frame: it only acts
    * when the state changes. Stopping lets the streaks already falling finish,
    * so the rain clears within one streak's life rather than vanishing.
    */
-  setRainEnabled(on: boolean): void {
-    if (on === this.rainOn) {
+  setWeatherEnabled(on: boolean): void {
+    if (on === this.weatherOn) {
       return;
     }
-    this.rainOn = on;
-    for (const emitter of this.rainEmitters) {
+    this.weatherOn = on;
+    for (const emitter of this.weatherEmitters) {
       if (on) {
         emitter.start();
       } else {
@@ -107,8 +108,8 @@ export class AmbientParticles {
   }
 
   /** Rain streaks scattered over one outdoor zone, falling and fading. */
-  private addRain(scene: Phaser.Scene, zone: ZoneRect): void {
-    const cfg = WEATHER.rain;
+  private addWeather(scene: Phaser.Scene, zone: ZoneRect, snow: boolean): void {
+    const cfg = snow ? { ...WEATHER.rain, ...WEATHER.snow } : WEATHER.rain;
     const spec = rainEmitterFor(zone, cfg);
     // Each new streak starts at a random point anywhere over the zone.
     const area: Phaser.Types.GameObjects.Particles.RandomZoneSource = {
@@ -118,12 +119,13 @@ export class AmbientParticles {
       },
     };
     const emitter = scene.add
-      .particles(0, 0, RAIN_KEY, {
+      .particles(0, 0, snow ? DOT_KEY : RAIN_KEY, {
+        scale: snow ? { min: 0.09, max: 0.19 } : 1,
         emitZone: { type: 'random', source: area },
         frequency: spec.frequencyMs,
         quantity: spec.quantity,
         lifespan: cfg.lifespanMs,
-        speedX: cfg.driftX,
+        speedX: snow ? { min: cfg.driftX * 1.5, max: cfg.driftX * 0.5 } : cfg.driftX,
         speedY: cfg.speedY,
         // Fade in from nothing, up to the peak, down to the tail, out to
         // nothing, spread evenly over the streak's life, so it never pops.
@@ -132,7 +134,7 @@ export class AmbientParticles {
         emitting: false,
       })
       .setDepth(cfg.depth);
-    this.rainEmitters.push(emitter);
+    this.weatherEmitters.push(emitter);
   }
 
   /** Slow drifting motes inside a pool light's throw. */

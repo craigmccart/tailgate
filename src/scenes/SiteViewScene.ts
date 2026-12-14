@@ -86,8 +86,9 @@ export class SiteViewScene extends Phaser.Scene {
         backgroundColor: '#101821e8', padding: { x: 8, y: 3 },
       }).setOrigin(0.5, 1).setDepth(23).setResolution(2));
     };
-    const target = this.map.objectives.find(point => point.kind === 'plant');
-    if (target) label(target.x, target.y - 60, 'Target rack');
+    for (const point of this.map.objectives) {
+      if (point.kind !== 'photo') label(point.x, point.y - 32, point.kind === 'plant' ? 'Target rack' : point.id);
+    }
     if (this.level.requiredPhotos) {
       for (const point of this.map.objectives) {
         if (point.kind === 'photo') label(point.x, point.y - 32, point.id === 'workstation' ? 'Screen' : 'Password note');
