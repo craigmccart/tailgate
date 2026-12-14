@@ -37,7 +37,11 @@ export class HintSystem {
       .setAlpha(0);
   }
 
-  update(now: number, playerX: number, playerY: number): void {
+  update(now: number, playerX: number, playerY: number, busy: boolean): void {
+    if (busy) {
+      if (this.active) this.clear();
+      return;
+    }
     this.text.setScale(getSettings().hudScale);
 
     if (this.active) {

@@ -2,6 +2,8 @@
   "levels": [
     {
       "id": "building-c",
+      "closingNotice": "RECEPTION PATROL. MIND THE FRONT DESK.",
+      "photoNotes": { "workstation": "THE SCREEN IS UNLOCKED. IT IS ALSO PAST FIVE.", "stickynote": "PASSWORD ON PAPER. BACKUP POLICY MET." },
       "playable": true,
       "name": "BUILDING C",
       "client": "MERIDIAN BUSINESS PARK",
@@ -46,6 +48,8 @@
     },
     {
       "id": "data-centre",
+      "closingNotice": "HALL B PATROL. WAIT FOR THE ENGINEER AT THE GATE.",
+      "photoNotes": { "workstation": "MONITORING DESK. NOBODY MONITORING IT.", "stickynote": "PASSWORD FILED UNDER THE KEYBOARD." },
       "playable": true,
       "name": "DATA CENTRE",
       "client": "HALVORSEN DATA SERVICES",
@@ -88,6 +92,8 @@
     },
     {
       "id": "warehouse",
+      "closingNotice": "DISPATCH PATROL. WATCH THE SHUTTER.",
+      "photoNotes": { "workstation": "DISPATCH SCREEN. STILL SIGNED IN.", "stickynote": "PASSWORD ON A NOTE. STOCK COUNT COMPLETE." },
       "playable": true,
       "name": "DISTRIBUTION WAREHOUSE",
       "client": "TRENT VALLEY DISTRIBUTION",
