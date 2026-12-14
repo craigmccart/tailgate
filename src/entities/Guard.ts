@@ -51,6 +51,7 @@ export interface GuardPerception {
   playerX: number;
   playerY: number;
   playerSpeed: SpeedState;
+  footstepRadius: number;
   closedDoors: WallRect[];
   /** Approach or cross a site entrance before resuming an indoor patrol. */
   returnPoint?: NavPoint;
@@ -226,7 +227,7 @@ export class Guard {
     this.trackProgress(now, dtSec);
     this.perceive(perception, dtSec);
     const spottedNow = this.updateState(now);
-    this.act(now, perception.returnPoint);
+    this.act(now, dtMs, perception);
     // Walk animation and shadow: the step rate follows however fast the guard
     // is actually moving, so an alert chase visibly hurries; an alert guard
     // runs on the run sheet.
@@ -368,13 +369,25 @@ export class Guard {
     return this.speedMultiplier * assist;
   }
 
-  private act(now: number, returnPoint?: NavPoint): void {
+  private act(now: number, dtMs: number, perception: GuardPerception): void {
+    const { returnPoint, playerX, playerY, footstepRadius } = perception;
     const mult = this.speedScale();
     this.lookingAround = this.guardState === 'curious' && now < this.investigateUntil;
     switch (this.guardState) {
       case 'alert':
-        // Chase the last sighting. A turn behind cover should break contact.
-        this.moveToward(now, this.lastSeen.x, this.lastSeen.y, DETECTION.speed.chase * mult);
+        // At the last sighting, turn towards a nearby footstep in the same
+        // open space. Sound alone never renews the chase clock or the radio.
+        if (this.moveToward(now, this.lastSeen.x, this.lastSeen.y, DETECTION.speed.chase * mult)
+            && !this.sawPlayer) {
+          const dx = playerX - this.x;
+          const dy = playerY - this.y;
+          if (footstepRadius > 0 && Math.hypot(dx, dy) <= footstepRadius &&
+              this.nav?.hasClearLine(this.x, this.y, playerX, playerY)) {
+            this.facing = Math.atan2(dy, dx);
+          } else {
+            this.facing = Phaser.Math.Angle.Wrap(this.facing + 2 * Math.PI * dtMs / DETECTION.timing.alertSearchTurnMs);
+          }
+        }
         break;
       case 'curious':
         if (now < this.investigateUntil) {

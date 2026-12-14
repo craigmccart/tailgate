@@ -88,6 +88,11 @@ export class SiteViewScene extends Phaser.Scene {
     };
     const target = this.map.objectives.find(point => point.kind === 'plant');
     if (target) label(target.x, target.y - 60, 'Target rack');
+    if (this.level.requiredPhotos) {
+      for (const point of this.map.objectives) {
+        if (point.kind === 'photo') label(point.x, point.y - 32, point.id === 'workstation' ? 'Screen' : 'Password note');
+      }
+    }
     for (const door of this.map.doors) {
       if (door.kind === 'badge' && door.id !== 'reception') continue;
       const name = door.kind === 'badge' ? 'Badge gate' : door.kind === 'shutter' ? 'Loading bay' : 'Fire door';

@@ -79,6 +79,8 @@ export const DETECTION = {
     maxCuriousMs: 9000,
     /** How long an ALERT guard keeps chasing after losing sight before giving up. */
     alertGiveUpMs: 4000,
+    /** Time for one turn at the last sighting if the trail goes quiet. */
+    alertSearchTurnMs: 3200,
   },
 
   /** How close (pixels, centre to centre) counts as the guard catching the player. */
