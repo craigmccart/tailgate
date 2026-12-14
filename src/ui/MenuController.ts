@@ -1,3 +1,4 @@
+import { type Controller } from '../input/controller';
 import Phaser from 'phaser';
 import { FONTS, PALETTE } from '../config/palette';
 
@@ -6,8 +7,13 @@ import { FONTS, PALETTE } from '../config/palette';
  */
 export interface MenuAction {
   kind: 'action';
+  disabled?: boolean;
+  /** Leave room below a title for a second line on the schedule. */
+  labelOffset?: number;
   label: string;
   onSelect: () => void;
+  /** Single-button selectors can change the target without leaving the button. */
+  adjust?: (dir: -1 | 1) => void;
 }
 
 /**
@@ -105,6 +111,11 @@ export class MenuController {
       ...style,
     };
 
+    // Returning from Settings is another handover. Ignore the B press
+    // that closed it until the player releases it on the previous screen.
+    const resetInput = () => { this.primed = false; };
+    scene.events.on(Phaser.Scenes.Events.RESUME, resetInput);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.RESUME, resetInput));
     this.buildKeys();
     this.buildRows();
     this.refresh();
@@ -115,7 +126,7 @@ export class MenuController {
   }
 
   /** Advances the menu one frame. Pass the active pad, or undefined if none. */
-  update(pad: Phaser.Input.Gamepad.Gamepad | undefined): void {
+  update(pad: Controller | undefined): void {
     const now = this.scene.time.now;
 
     const padUp = pad ? pad.up || pad.leftStick.y < -STICK_THRESHOLD : false;
@@ -129,6 +140,10 @@ export class MenuController {
     // (the A/Enter that opened this menu) does not immediately fire.
     if (!this.primed) {
       this.prevPad = { up: padUp, down: padDown, left: padLeft, right: padRight, a: padA, b: padB };
+      // A walking stick held while pausing must not scroll into Restart.
+      // Only a release or a deliberate change of direction starts a repeat.
+      this.repeatState.v = { dir: this.dirValue(padUp, padDown), nextAt: Infinity };
+      this.repeatState.h = { dir: this.dirValue(padLeft, padRight), nextAt: Infinity };
       this.primed = true;
       return;
     }
@@ -209,16 +224,19 @@ export class MenuController {
     this.caret.setVisible(!this.style.buttons);
     this.items.forEach((item, i) => {
       const y = top + i * rowHeight;
+      const disabled = item.kind === 'action' && item.disabled;
       if (this.style.buttons) {
         const fill = this.scene.add.rectangle(x, y, width, rowHeight - 7, 0x0e1116, 0.72)
           .setDepth(4).setInteractive({ useHandCursor: true });
         fill.on('pointerover', () => this.setIndex(i));
         fill.on('pointerdown', () => { this.setIndex(i); this.activate(); });
+        if (disabled) fill.disableInteractive();
         this.buttonFills.push(fill);
       }
 
+      const offset = item.kind === 'action' ? item.labelOffset ?? 0 : 0;
       const label = this.scene.add
-        .text(leftX + (this.style.buttons ? 17 : 0), y, item.label, {
+        .text(leftX + (this.style.buttons ? 17 : 0), y + offset, item.label, {
           fontFamily: this.style.buttons ? FONTS.display : FONTS.mono,
           fontSize: `${labelSize}px`,
           color: PALETTE.text,
@@ -231,6 +249,7 @@ export class MenuController {
         this.setIndex(i);
         this.activate();
       });
+      if (disabled) label.disableInteractive().setAlpha(0.72);
       this.labels.push(label);
 
       if (item.kind === 'value') {
@@ -260,7 +279,13 @@ export class MenuController {
   private move(dir: number): void {
     const step = dir < 0 ? -1 : 1;
     const n = this.items.length;
-    this.index = (this.index + step + n) % n;
+    for (let offset = 1; offset <= n; offset++) {
+      const next = (this.index + step * offset + n) % n;
+      const item = this.items[next];
+      if (item.kind === 'action' && item.disabled) continue;
+      this.index = next;
+      break;
+    }
     this.refresh();
   }
 
@@ -271,14 +296,14 @@ export class MenuController {
 
   private activate(): void {
     const item = this.items[this.index];
-    if (item.kind === 'action') {
+    if (item.kind === 'action' && !item.disabled) {
       item.onSelect();
     }
   }
 
-  private adjust(dir: number): void {
+  adjust(dir: number): void {
     const item = this.items[this.index];
-    if (item.kind === 'value') {
+    if (item.adjust) {
       item.adjust(dir < 0 ? -1 : 1);
       this.refresh();
     }
@@ -289,6 +314,7 @@ export class MenuController {
     const { top, rowHeight } = this.style;
     this.caret.setY(top + this.index * rowHeight);
     this.labels.forEach((label, i) => {
+      label.setText(this.items[i].label);
       if (this.style.buttons) {
         const selected = i === this.index;
         this.buttonFills[i].setFillStyle(selected ? 0xffb000 : 0x151a21, selected ? 1 : 0.8);

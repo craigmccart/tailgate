@@ -105,7 +105,7 @@ describe('validateControls', () => {
     expect(validateControls([{ id: 'c', name: 'C', bypassedIf: ['anyFeedLooped'] }], noConsole)).not.toEqual([]);
   });
   it('keeps every basis inside its column', () => {
-    for (const basis of ['Entry recorded', 'Console used', 'Breaker thrown', 'Hi-vis worn on site', 'Photo evidence taken', 'Device planted', 'Feed looped at console', 'Power cut at breaker', 'Crossed live cover', 'Noticed, see detections']) {
+    for (const basis of ['Entry recorded', 'Console used', 'Breaker thrown', 'Hi-vis worn on site', 'Photo evidence taken', 'Site task completed', 'Feed looped at console', 'Power cut at breaker', 'Crossed live cover', 'Noticed, see detections']) {
       expect(basis.length).toBeLessThanOrEqual(CONTROL_LIMITS.maxBasisChars);
     }
   });

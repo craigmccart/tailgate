@@ -1,27 +1,24 @@
 /**
- * Campaign progress: per-contract unlocks and personal bests, persisted to
- * localStorage under one versioned key. This joins settings as the only other
- * thing the game stores; runs themselves still evaporate on reload.
- *
- * The module knows nothing about the level registry on purpose: callers decide
- * what completing a contract unlocks, so the unlock chain lives with the
- * schedule data, not in here.
+ * Completed contracts and personal bests persist between visits. Availability
+ * follows the current schedule, even for saves with old cached unlock flags.
  */
-
+import { getLevel, getLevels, type LevelDef } from './levels';
 import type { Rating } from '../report/generateReport';
 
 export interface LevelProgress {
-  unlocked: boolean;
   /** Best outcome rating achieved, or null before the first completion. */
   bestRating: Rating | null;
   /** Fastest completed run in whole seconds, or null before the first. */
   bestTimeSec: number | null;
   completions: number;
+  /** Most photos returned in one completed run. Old probe-only saves have no proof of a photo. */
+  bestPhotoCount?: number;
 }
 
 interface ProgressState {
   version: 1;
   levels: Record<string, LevelProgress>;
+  campaignAcknowledged?: boolean;
   /** Contract ids whose briefing sheet has been read at least once. */
   briefingsSeen?: Record<string, boolean>;
   /** First-run hints already shown, keyed "levelId:hintId". */
@@ -47,6 +44,7 @@ try {
     const parsed = JSON.parse(raw) as Partial<ProgressState>;
     if (parsed.version === 1 && parsed.levels) {
       state.levels = parsed.levels;
+      state.campaignAcknowledged = parsed.campaignAcknowledged;
       state.briefingsSeen = parsed.briefingsSeen;
       state.hintsSeen = parsed.hintsSeen;
     }
@@ -66,7 +64,7 @@ function persist(): void {
 function entry(levelId: string): LevelProgress {
   let level = state.levels[levelId];
   if (!level) {
-    level = { unlocked: false, bestRating: null, bestTimeSec: null, completions: 0 };
+    level = { bestRating: null, bestTimeSec: null, completions: 0 };
     state.levels[levelId] = level;
   }
   return level;
@@ -75,7 +73,6 @@ function entry(levelId: string): LevelProgress {
 export function getLevelProgress(levelId: string): Readonly<LevelProgress> {
   return (
     state.levels[levelId] ?? {
-      unlocked: false,
       bestRating: null,
       bestTimeSec: null,
       completions: 0,
@@ -83,12 +80,25 @@ export function getLevelProgress(levelId: string): Readonly<LevelProgress> {
   );
 }
 
-export function unlockLevel(levelId: string): void {
-  const level = entry(levelId);
-  if (!level.unlocked) {
-    level.unlocked = true;
-    persist();
-  }
+export function pendingCampaignAward(): boolean {
+  const jobs = getLevels().filter(level => level.playable);
+  return !state.campaignAcknowledged && jobs.length > 0 && jobs.every(job => {
+    const progress = getLevelProgress(job.id);
+    return progress.completions > 0 && (progress.bestPhotoCount ?? 0) >= (job.requiredPhotos ?? 0);
+  });
+}
+
+export function acknowledgeCampaign(): void {
+  state.campaignAcknowledged = true;
+  persist();
+}
+
+export function canStartContract(level: Pick<LevelDef, 'playable' | 'requiresCompletion'>): boolean {
+  if (!level.playable || !level.requiresCompletion) return level.playable;
+  const prerequisite = getLevel(level.requiresCompletion);
+  if (!prerequisite) return false;
+  const progress = getLevelProgress(prerequisite.id);
+  return progress.completions > 0 && (progress.bestPhotoCount ?? 0) >= (prerequisite.requiredPhotos ?? 0);
 }
 
 /**
@@ -130,10 +140,10 @@ export function markHintSeen(levelId: string, hintId: string): void {
 }
 
 /** Records a finished run: any rating counts as a completion. */
-export function recordCompletion(levelId: string, rating: Rating, timeSec: number): void {
+export function recordCompletion(levelId: string, rating: Rating, timeSec: number, photoCount: number): void {
   const level = entry(levelId);
-  level.unlocked = true;
   level.completions += 1;
+  level.bestPhotoCount = Math.max(level.bestPhotoCount ?? 0, photoCount);
   if (level.bestRating === null || RATING_RANK[rating] > RATING_RANK[level.bestRating]) {
     level.bestRating = rating;
   }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FEED } from '../config/feed';
 import { getSettings } from '../state/settings';
+import { onUiResize } from '../ui/uiCamera';
 import { UI_HEIGHT, UI_WIDTH } from '../ui/viewport';
 import { grainStep } from './grainStep';
 
@@ -98,6 +99,9 @@ export class FeedTreatment {
     this.applyTint();
 
     this.sheets = [this.cast, this.grain, this.vignetteBase, this.vignette];
+    onUiResize(scene, extra => {
+      for (const sheet of this.sheets) sheet.setDisplaySize(w + extra * 2, h);
+    });
   }
 
   /**

@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { setAudioGameplayPaused } from '../audio/AudioManager';
 import { KIOSK, OPERATIVE } from '../config/kiosk';
@@ -8,7 +9,7 @@ import { resetRunStats } from '../state/runStats';
 import { getSettings } from '../state/settings';
 import { MenuController } from '../ui/MenuController';
 import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
-import { fitUiCamera } from '../ui/uiCamera';
+import { fitUiCamera, onUiResize } from '../ui/uiCamera';
 
 /** The badge card geometry, drawn portrait like a real access lanyard. */
 const CARD = { x: 480, y: 296, w: 384, h: 448 } as const;
@@ -33,9 +34,8 @@ type BadgePart =
  */
 export class PauseScene extends Phaser.Scene {
   private menu!: MenuController;
-  private prevStart = false;
-  /** Skip the first frame so the Start press that opened pause does not resume it. */
-  private startPrimed = false;
+  /** A new visit must see Start released before it can toggle back. */
+  private prevStart = true;
   /** The hanging card and its sway, held so SCREEN EFFECTS can still it. */
   private badge!: Phaser.GameObjects.Container;
   private swayTween?: Phaser.Tweens.Tween;
@@ -50,9 +50,11 @@ export class PauseScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.prevStart = true;
     fitUiCamera(this);
     // Dim the frozen game behind the badge.
-    this.add.rectangle(480, 270, 960, 540, PALETTE_HEX.base, 0.72);
+    const shade = this.add.rectangle(480, 270, 960, 540, PALETTE_HEX.base, 0.72);
+    onUiResize(this, extra => shade.setDisplaySize(960 + extra * 2, 540));
     this.drawLanyard();
 
     const top = CARD.y - CARD.h / 2;
@@ -151,7 +153,12 @@ export class PauseScene extends Phaser.Scene {
     // The sway is looping dressing, so it rides the SCREEN EFFECTS setting
     // like the kiosk's loops, re-checked when the settings sheet resumes us.
     this.applySwaySetting();
-    this.events.on(Phaser.Scenes.Events.RESUME, () => this.applySwaySetting());
+    const resumeBadge = () => {
+      this.prevStart = true;
+      this.applySwaySetting();
+    };
+    this.events.on(Phaser.Scenes.Events.RESUME, resumeBadge);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, resumeBadge));
   }
 
   /** Starts or stills the badge sway to match the SCREEN EFFECTS setting. */
@@ -175,17 +182,10 @@ export class PauseScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
 
     // Start toggles pause, so pressing it again here resumes.
     const startDown = pad?.buttons?.[PAD_START]?.pressed ?? false;
-    if (!this.startPrimed) {
-      this.prevStart = startDown;
-      this.startPrimed = true;
-      this.menu.update(pad);
-      return;
-    }
     if (startDown && !this.prevStart) {
       this.resume();
       return;

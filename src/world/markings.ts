@@ -377,7 +377,7 @@ export function markingShapes(marking: Marking, cfg: Cfg = MARKINGS): MarkingSha
     case 'cable_run':
       return cableRun(marking, cfg);
     case 'bay_number':
-      return marking.text ? [centredText(marking, marking.text, cfg.text.baySizePx, cfg.colours.white, cfg.alpha.paint)] : [];
+      return marking.text ? [centredText(marking, marking.text, cfg.text.baySizePx, cfg.colours.white, cfg.alpha.trim)] : [];
     case 'door_frame':
       return outline(marking, cfg.line.framePx, cfg.colours.frame, cfg.alpha.trim);
     case 'wall_sign':

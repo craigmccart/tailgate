@@ -51,7 +51,10 @@ export interface GuardPerception {
   playerX: number;
   playerY: number;
   playerSpeed: SpeedState;
+  footstepRadius: number;
   closedDoors: WallRect[];
+  /** Approach or cross a site entrance before resuming an indoor patrol. */
+  returnPoint?: NavPoint;
   /** Light level at the player, 0 dark to 1 lit. Darkness is cover. */
   lightLevel: number;
   /** True when a worn hi-vis should dampen the suspicion fill at range. */
@@ -224,7 +227,7 @@ export class Guard {
     this.trackProgress(now, dtSec);
     this.perceive(perception, dtSec);
     const spottedNow = this.updateState(now);
-    this.act(now, playerX, playerY);
+    this.act(now, dtMs, perception);
     // Walk animation and shadow: the step rate follows however fast the guard
     // is actually moving, so an alert chase visibly hurries; an alert guard
     // runs on the run sheet.
@@ -366,13 +369,25 @@ export class Guard {
     return this.speedMultiplier * assist;
   }
 
-  private act(now: number, playerX: number, playerY: number): void {
+  private act(now: number, dtMs: number, perception: GuardPerception): void {
+    const { returnPoint, playerX, playerY, footstepRadius } = perception;
     const mult = this.speedScale();
     this.lookingAround = this.guardState === 'curious' && now < this.investigateUntil;
     switch (this.guardState) {
       case 'alert':
-        // Chase the player's current position.
-        this.moveToward(now, playerX, playerY, DETECTION.speed.chase * mult);
+        // At the last sighting, turn towards a nearby footstep in the same
+        // open space. Sound alone never renews the chase clock or the radio.
+        if (this.moveToward(now, this.lastSeen.x, this.lastSeen.y, DETECTION.speed.chase * mult)
+            && !this.sawPlayer) {
+          const dx = playerX - this.x;
+          const dy = playerY - this.y;
+          if (footstepRadius > 0 && Math.hypot(dx, dy) <= footstepRadius &&
+              this.nav?.hasClearLine(this.x, this.y, playerX, playerY)) {
+            this.facing = Math.atan2(dy, dx);
+          } else {
+            this.facing = Phaser.Math.Angle.Wrap(this.facing + 2 * Math.PI * dtMs / DETECTION.timing.alertSearchTurnMs);
+          }
+        }
         break;
       case 'curious':
         if (now < this.investigateUntil) {
@@ -389,7 +404,15 @@ export class Guard {
         break;
       case 'patrol':
       default:
-        this.patrol(now);
+        if (returnPoint) {
+          // Waiting for a door is deliberate. Do not discard the indoor
+          // patrol stop or count a wait as a failed attempt to walk there.
+          if (this.moveToward(now, returnPoint.x, returnPoint.y, DETECTION.speed.patrol * mult)) {
+            this.stop();
+          }
+        } else {
+          this.patrol(now);
+        }
         break;
     }
   }

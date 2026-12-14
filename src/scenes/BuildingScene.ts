@@ -1,5 +1,7 @@
+import { readController, type Controller } from '../input/controller';
 import { coinResponse } from '../systems/coin';
-import { bearingTo } from '../systems/survey';
+import { actionFor } from '../systems/missionGoals';
+import { objectiveBearing } from '../systems/survey';
 import Phaser from 'phaser';
 import {
   AudioManager,
@@ -26,6 +28,7 @@ import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
 import { IMAGE_ASSETS } from '../config/tiles';
 import { NOISE_RING_TINT } from '../config/zones';
+import { InsideRelease } from '../systems/insideRelease';
 import { Door } from '../entities/Door';
 import type { Guard, GuardState } from '../entities/Guard';
 import { Player } from '../entities/Player';
@@ -44,6 +47,7 @@ import {
 import { AmbientParticles } from '../systems/AmbientParticles';
 import { padInputTimeAtStart, pointerIsLive, pointerLookAhead } from '../systems/cameraLookAhead';
 import type { FeedTreatment } from '../systems/FeedTreatment';
+import { guardCrossing, returnToSite } from '../systems/guardReturn';
 import { GuardAwareness } from '../systems/GuardAwareness';
 import { GuardRoster, type GuardDef } from '../systems/GuardRoster';
 import { LightBakeCache } from '../systems/LightBakeCache';
@@ -53,11 +57,13 @@ import { addRackGlows } from '../systems/rackGlows';
 import { SurfaceLight } from '../systems/surfaceLight';
 import { NavGrid } from '../systems/NavGrid';
 import type { Rect } from '../systems/occlusion';
+import { furnitureBounds } from '../world/footprints';
 import type { PickupPoint, WallRect, ZoneRect } from '../world/BuildingMap';
 import {
   getMission,
   raiseAlert,
   decayAlert,
+  lockdownRemainingMs,
   touchAlert,
   setCheckpoint,
   useHijackCharge,
@@ -78,6 +84,7 @@ import {
   recordSpotted,
   type IngressRoute,
 } from '../state/runStats';
+import { ArrivalPractice } from '../systems/ArrivalPractice';
 import { ObjectiveSystem } from '../systems/ObjectiveSystem';
 import { ThrowController } from '../systems/ThrowController';
 import type { AlertBanner } from '../ui/AlertBanner';
@@ -85,7 +92,7 @@ import type { FieldHud, HudFrame } from '../ui/FieldHud';
 import type { ScreenEdgeMarkers } from '../ui/ScreenEdgeMarkers';
 import { fadeIn, fadeOutThen, fadeToScene } from '../ui/transitions';
 import { shakeIntensityFor } from '../ui/cameraShake';
-import { refreshTextResolution, uiZoomOf } from '../ui/uiCamera';
+import { refreshTextResolution, sideSpace, uiZoomOf } from '../ui/uiCamera';
 import type { HintSystem } from '../systems/HintSystem';
 import { BuildingMap } from '../world/BuildingMap';
 import { WorldRenderer } from '../world/WorldRenderer';
@@ -133,6 +140,7 @@ export class BuildingScene extends Phaser.Scene {
   private staff: Staff[] = [];
   private throwController!: ThrowController;
   private objectives!: ObjectiveSystem;
+  private practice?: ArrivalPractice;
   private cameraSystem!: CameraSystem;
   private lightModel!: LightModel;
   /** Each static light baked with its wall shadows, for the veil to draw. */
@@ -143,6 +151,7 @@ export class BuildingScene extends Phaser.Scene {
   private feedTreatment!: FeedTreatment;
   private audio!: AudioManager;
   private mapZones: ZoneRect[] = [];
+  private obstacles: WallRect[] = [];
   private mapWalls: WallRect[] = [];
   /**
    * What stops the guards' torch beams on screen: the walls plus the doors
@@ -161,6 +170,9 @@ export class BuildingScene extends Phaser.Scene {
   private guardDebugOn = false;
   private lightingHidden = false;
   private detained = false;
+  private retryArmed = false;
+  private retryAfter = 0;
+  private retryKey?: Phaser.Input.Keyboard.Key;
   private missionOver = false;
   private appliedAlertLevel = -1;
   private closingRounds = false;
@@ -175,6 +187,7 @@ export class BuildingScene extends Phaser.Scene {
   private pauseKey?: Phaser.Input.Keyboard.Key;
   /** Last frame's pad A state, so the breaker sees a fresh press not a hold. */
   private padInteractWasDown = false;
+  private blockHeldInteract = false;
   /** Last frame's pad Start state, so pause fires on a fresh press not a hold. */
   private padStartWasDown = false;
   /**
@@ -293,7 +306,7 @@ export class BuildingScene extends Phaser.Scene {
     // every detain. A connected pad counts as just used.
     this.lastPadInputTimeMs = padInputTimeAtStart({
       previousMs: this.lastPadInputTimeMs,
-      padConnected: (this.input.gamepad?.total ?? 0) > 0,
+      padConnected: !!readController(this),
       nowMs: window.performance.now(),
     });
     // The scene instance persists across restart(), so every per-life field
@@ -309,13 +322,16 @@ export class BuildingScene extends Phaser.Scene {
 
     const map = new BuildingMap(this, this.mapKey);
     this.mapZones = map.zones;
+    const camerasData = this.cache.json.get(this.cameraDataKey) as CamerasData | undefined;
+    const furniture = furnitureBounds(map.props, camerasData?.console);
+    this.obstacles = [...map.walls, ...furniture];
     this.mapWalls = map.walls;
     // The first frame's beams need something to stop at before any door is read.
     this.beamOccluders = map.walls;
     // Phase 20 playtest fix: guards need a real map to walk, not a straight line
     // at whatever they are chasing. Built once here from the wall data, before
     // anything that navigates exists.
-    this.navGrid = new NavGrid(map.widthInPixels, map.heightInPixels, map.walls);
+    this.navGrid = new NavGrid(map.widthInPixels, map.heightInPixels, this.obstacles);
     this.world = new WorldRenderer(this, map, this.level.id);
     this.lightModel = new LightModel(map.zones, map.lights, map.walls);
     // The light the player sees stops at the same walls and shut doors. Its
@@ -324,7 +340,7 @@ export class BuildingScene extends Phaser.Scene {
     this.bakeCache = new LightBakeCache(this, this.lightModel.sources, map.walls, map.doors);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.bakeCache.destroy());
     // Wet tarmac wherever a lamp's light reaches the outdoor ground.
-    drawWetSheen(this, map.zones, this.lightModel.sources);
+    if (this.level.weather === 'rain') drawWetSheen(this, map.zones, this.lightModel.sources);
     // LED glows on the server racks, above the darkness so they shine in the dark.
     addRackGlows(this, this.lightModel.sources);
 
@@ -337,13 +353,15 @@ export class BuildingScene extends Phaser.Scene {
     const startX = checkpoint?.x ?? map.spawn.x;
     const startY = checkpoint?.y ?? map.spawn.y;
     this.player = new Player(this, startX, startY);
-    this.buildWalls(map);
+    this.buildWalls();
     this.spawnGuards(map);
     this.spawnDoors(map);
     this.spawnStaff();
     this.wireDoorColliders();
-    this.objectives = new ObjectiveSystem(this, map.objectives, map.spawn.clone());
-    const camerasData = this.cache.json.get(this.cameraDataKey) as CamerasData | undefined;
+    this.practice = this.level.practiceSign
+      ? new ArrivalPractice(this, this.level.id, this.level.practiceSign, !!checkpoint) : undefined;
+    const van = map.walls.find(wall => wall.name === 'van');
+    this.objectives = new ObjectiveSystem(this, map.objectives, van ?? map.spawn, this.level.requiredPhotos);
     this.cameraSystem = new CameraSystem(this, map.walls, camerasData);
     this.consoleOpen = false;
     this.feedCam = undefined;
@@ -360,7 +378,7 @@ export class BuildingScene extends Phaser.Scene {
     this.spawnHivisPickups(map);
     // Atmosphere: dust in the pool lights, steam and haze from the map data,
     // and rain over the exterior zones (switched by SCREEN EFFECTS in update).
-    this.ambient = new AmbientParticles(this, map.lights, map.effects, map.zones);
+    this.ambient = new AmbientParticles(this, map.lights, map.effects, map.zones, this.level.weather);
 
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
@@ -380,7 +398,7 @@ export class BuildingScene extends Phaser.Scene {
     this.awareness = new GuardAwareness(this);
     this.throwController = new ThrowController(
       this,
-      (x, y) => this.onNoise(x, y),
+      (x, y, practice) => this.onNoise(x, y, practice),
       checkpoint?.bolts,
       () => this.audio.playFoley('bolt-throw', 0.13),
       (x, y) => this.playWorldFoley('metal-impact', x, y, 600)
@@ -419,6 +437,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.interactKey = this.input.keyboard?.addKey('E');
     this.pauseKey = this.input.keyboard?.addKey('ESC');
+    this.retryKey = this.input.keyboard?.addKey('ENTER');
 
     if (import.meta.env.DEV) {
       const dev = this as unknown as {
@@ -453,6 +472,12 @@ export class BuildingScene extends Phaser.Scene {
       }
     };
     const resumeOverlay = (): void => {
+      // Resuming at a console must not count as using it. Also consume
+      // Start if a controller resumed a keyboard-initiated pause.
+      const pad = readController(this);
+      this.padStartWasDown = !!pad?.buttons[9]?.pressed;
+      this.padInteractWasDown = this.blockHeldInteract = !!pad?.A;
+      this.throwController.discardQueued(pad);
       if (this.scene.isPaused('fieldOverlay')) {
         this.scene.resume('fieldOverlay');
       }
@@ -520,7 +545,7 @@ export class BuildingScene extends Phaser.Scene {
       return; // the HUD scene is still starting; it attaches within a frame
     }
     // Rain is motion, so it follows SCREEN EFFECTS, even on frozen frames.
-    this.ambient.setRainEnabled(getSettings().screenEffects);
+    this.ambient.setWeatherEnabled(getSettings().screenEffects);
     // So do the dust motes, kettle steam and rack haze.
     this.ambient.setAtmosphereEnabled(getSettings().screenEffects);
     if (this.gridKey && Phaser.Input.Keyboard.JustDown(this.gridKey)) {
@@ -541,9 +566,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.surfaceLight?.setEnabled(this.surfaceLightOn && getSettings().screenEffects && this.sys.renderer.type === Phaser.WEBGL);
 
-    const gamepadPlugin = this.input.gamepad;
-    const pad =
-      gamepadPlugin && gamepadPlugin.total > 0 ? gamepadPlugin.getPad(0) : undefined;
+    const pad = readController(this);
     // Note when the pad was last used, so a parked mouse stops leaning the view
     // for a pad player. Phaser stamps the mouse's move time from the DOM event's
     // timeStamp, which is the same clock as performance.now().
@@ -562,6 +585,14 @@ export class BuildingScene extends Phaser.Scene {
     }
 
     if (this.detained || this.missionOver) {
+      if (this.detained && !this.missionOver) {
+        const held = pad?.A || this.retryKey?.isDown || this.input.activePointer.isDown;
+        if (!held) this.retryArmed = true;
+        else if (this.retryArmed && this.time.now >= this.retryAfter) {
+          this.missionOver = true;
+          fadeOutThen(this, () => this.scene.restart());
+        }
+      }
       // Frozen during the DETAINED flash or the handover to the report. The
       // camera's follow still eases on, and the veil is pinned to the world,
       // so it keeps being laid over the view.
@@ -596,6 +627,9 @@ export class BuildingScene extends Phaser.Scene {
     if (this.consoleOpen && getMission().alertLevel >= HIJACK.lockoutAlertLevel) {
       this.closeConsole('denied');
     }
+    for (const door of this.doors) {
+      door.release?.update(now, this.player, getMission().planted, interactPressed && !this.consoleOpen);
+    }
     this.updateDoorsAndStaff(now, delta);
     this.world.brushChairs(this.player.x, this.player.y, delta, getSettings().screenEffects);
     this.trackIngressAndCheckpoint();
@@ -615,10 +649,12 @@ export class BuildingScene extends Phaser.Scene {
     this.lightModel.setGuardTorches(this.guards.torches());
     const lightAtPlayer = this.lightModel.computeLightAt(this.player.x, this.player.y);
     const disguised = this.isDisguisePlausible();
-    const rosterTick = this.guards.update(now, delta, () => ({
+    const rosterTick = this.guards.update(now, delta, guard => ({
+      returnPoint: returnToSite(guard, this.mapZones, this.doors, getMission().alertLevel >= 2),
       playerX: this.player.x,
       playerY: this.player.y,
       playerSpeed: intent.speed,
+      footstepRadius: this.player.noiseRadius,
       closedDoors,
       lightLevel: lightAtPlayer,
       disguised,
@@ -668,7 +704,10 @@ export class BuildingScene extends Phaser.Scene {
       this.playWorldFoley('camera-return', camTick.breakerPoint.x, camTick.breakerPoint.y, 600);
     }
 
+    if (this.practice?.active && !this.playerWasOutside) this.practice.finish();
     const objTick = this.objectives.update({
+      walls: this.beamOccluders,
+      practiceTarget: this.practice?.update(this.player.x, this.player.y, !!pad?.X, this.player.noiseRadius),
       now,
       dtMs: delta,
       playerX: this.player.x,
@@ -678,19 +717,29 @@ export class BuildingScene extends Phaser.Scene {
       seenByGuard: this.guards.anyCanSeePlayer(),
       bumped: this.isBumped(),
     });
-    if (objTick.plantedNow) {
-      this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
-      this.fieldNote = {
-        line: 'DEVICE IN. ' + (this.level.closingNotice ?? 'RETURN TO THE VAN.'),
-        until: now + 5100,
-      };
-      // Second checkpoint: immediately after planting the device.
-      setCheckpoint({
-        x: this.player.x,
-        y: this.player.y,
-        bolts: this.throwController.remaining,
-        label: 'PLANT SITE',
-      });
+    if (objTick.practiceNow) {
+      this.practice?.photoTaken();
+      this.audio.playPhotographCue();
+    }
+    if (objTick.actionNow) {
+      const { kind, id } = objTick.actionNow;
+      if (kind === 'scan') this.audio.playConsoleCue('freeze');
+      else this.playWorldFoley('plant-complete', this.player.x, this.player.y, 500);
+      const next = this.objectives.guidance(this.player).target;
+      const notice = this.level.closingNotice ?? 'RETURN TO THE CAR PARK.';
+      const line = kind === 'plant'
+        ? 'PROBE IN. ' + (next?.kind === 'photo' ? 'PHOTOGRAPH THE OFFICE SCREEN OR PASSWORD NOTE.' : notice)
+        : kind === 'collect' ? 'PARCEL COLLECTED. TAKE IT TO BAY 02 IN DISPATCH.'
+          : next?.kind === 'scan' ? id.toUpperCase() + ' SAVED. NOW SCAN ' + next.id.toUpperCase() + '.' : notice;
+      this.fieldNote = { line, until: now + 4200 };
+      if (objTick.plantedNow) {
+        setCheckpoint({
+          x: this.player.x,
+          y: this.player.y,
+          bolts: this.throwController.remaining,
+          label: kind === 'plant' ? 'RACK 4' : id.toUpperCase(),
+        });
+      }
     }
     if (objTick.photographedNow) {
       this.audio.playPhotographCue();
@@ -707,19 +756,27 @@ export class BuildingScene extends Phaser.Scene {
     }
     // The objective prompt wins, then the console, then a pickup, then the
     // breaker. The multiplexer overlay owns the screen while it is open.
-    const consoleLine = this.updateConsole(interactPressed);
+    // The NOC desk and console ranges overlap. Honour the visible photo prompt.
+    const consoleLine = objTick.prompt ? null : this.updateConsole(interactPressed, now);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
+    const exitPrompt = this.doors.find(door => door.release?.prompt)?.release?.prompt;
     this.promptText.setText(
-      this.consoleOpen ? '' : (objTick.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
+      this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
+        exitPrompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
-    this.promptText.setScale(getSettings().hudScale);
+    this.promptText.setScale(getSettings().hudScale).setVisible(!!this.promptText.text);
 
     if (this.consoleOpen) {
       // Clicks made on the multiplexer belong to the multiplexer: drop them,
       // or the first frame after it closes would throw a bolt at the cursor.
-      this.throwController.discardQueued();
+      this.throwController.discardQueued(pad);
     } else {
-      this.throwController.update(this, delta, this.player.x, this.player.y, pad, this.beamOccluders);
+      const thrown = this.throwController.update(this, delta, this.player.x, this.player.y, pad,
+        intent.direction, [...this.obstacles, ...closedDoors], this.practice?.active);
+      if (thrown && this.practice?.active && this.practice.step === 'coin') {
+        this.practice.finish();
+        this.fieldNote = { line: 'PRACTICE COMPLETE. REAL COINS DRAW GUARDS TO THE SOUND.', until: now + 4000 };
+      }
     }
 
     this.audio.update({
@@ -748,6 +805,7 @@ export class BuildingScene extends Phaser.Scene {
       closedDoorRects: closedDoors,
       alertLevel: getMission().alertLevel,
       venueAudio: this.level.audio,
+      raining: this.level.weather === 'rain',
     });
 
     this.edgeMarkers.update(
@@ -760,7 +818,7 @@ export class BuildingScene extends Phaser.Scene {
     this.updateNoiseRings(now, delta, intent.speed, playerActualVelocity);
     this.awareness.update(now, this.guards.guards, this.player, (guard) => this.radioProgress(guard, now));
     this.hintSystem.update(now, this.player.x, this.player.y,
-      this.consoleOpen || getMission().planted || now < this.fieldNote.until);
+      !!this.practice?.active || this.consoleOpen || getMission().planted || now < this.fieldNote.until);
 
     this.hud.update(this.buildHudFrame(now, intent.speed, lightAtPlayer, nearest));
     this.drawGuardDebug();
@@ -789,7 +847,7 @@ export class BuildingScene extends Phaser.Scene {
    */
   private updateLookAhead(
     dir: Phaser.Math.Vector2,
-    pad: Phaser.Input.Gamepad.Gamepad | undefined
+    pad: Controller | undefined
   ): void {
     const targetX = dir.x * JUICE.camera.lookAheadPx;
     const targetY = dir.y * JUICE.camera.lookAheadPx;
@@ -812,7 +870,7 @@ export class BuildingScene extends Phaser.Scene {
         ? { x: pad.rightStick.x, y: pad.rightStick.y }
         : null;
     const lean = pointerLookAhead({
-      pointerUi: mouseUsable ? { x: pointer.x / zoom, y: pointer.y / zoom } : null,
+      pointerUi: mouseUsable ? { x: pointer.x / zoom - sideSpace(this), y: pointer.y / zoom } : null,
       stick,
       enabled: getSettings().screenEffects,
       maxPx: JUICE.camera.pointerLookAheadPx,
@@ -838,7 +896,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** True when the pad is in use this frame: a stick pushed past the aim deadzone or any button down. */
-  private padShowsInput(pad: Phaser.Input.Gamepad.Gamepad): boolean {
+  private padShowsInput(pad: Controller): boolean {
     return (
       pad.leftStick.length() >= THROW.aimDeadzone ||
       pad.rightStick.length() >= THROW.aimDeadzone ||
@@ -847,11 +905,11 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** True while the interact control is held: E on keyboard, A on the pad. */
-  private isInteractHeld(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private isInteractHeld(pad: Controller | undefined): boolean {
     if (this.interactKey?.isDown) {
       return true;
     }
-    return pad ? pad.A : false;
+    return !!pad?.A && !this.blockHeldInteract;
   }
 
   /**
@@ -860,16 +918,17 @@ export class BuildingScene extends Phaser.Scene {
    * holding the key cannot refire them. Must be called exactly once per frame
    * because it latches the keyboard edge and tracks the pad button's last state.
    */
-  private isInteractJustPressed(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private isInteractJustPressed(pad: Controller | undefined): boolean {
     const keyEdge = this.interactKey ? Phaser.Input.Keyboard.JustDown(this.interactKey) : false;
     const aDown = pad ? pad.A : false;
+    if (!aDown) this.blockHeldInteract = false;
     const padEdge = aDown && !this.padInteractWasDown;
     this.padInteractWasDown = aDown;
     return keyEdge || padEdge;
   }
 
   /** True on the frame Escape or the pad Start button is freshly pressed. */
-  private pausePressed(pad: Phaser.Input.Gamepad.Gamepad | undefined): boolean {
+  private pausePressed(pad: Controller | undefined): boolean {
     const escEdge = this.pauseKey ? Phaser.Input.Keyboard.JustDown(this.pauseKey) : false;
     const startDown = pad?.buttons?.[9]?.pressed ?? false;
     const startEdge = startDown && !this.padStartWasDown;
@@ -884,12 +943,12 @@ export class BuildingScene extends Phaser.Scene {
     this.scene.pause();
   }
 
-  /**
-   * The security console prompt and interact. Returns the HUD line, or null
-   * when out of range or the console is already open. Lockdown refuses
-   * service; the multiplexer overlay opens on a fresh interact press.
-   */
-  private updateConsole(interactPressed: boolean): string | null {
+  /** The console and site readout share the same deadline. */
+  private lockdownSeconds(now: number): number {
+    return Math.ceil(lockdownRemainingMs(now, DETECTION.alert.level2DecayMs) / 1000);
+  }
+
+  private updateConsole(interactPressed: boolean, now: number): string | null {
     const def = this.consoleDef;
     if (!def || this.consoleOpen) {
       return null;
@@ -901,16 +960,13 @@ export class BuildingScene extends Phaser.Scene {
       return null;
     }
     if (getMission().alertLevel >= HIJACK.lockoutAlertLevel) {
-      // Tell the player the lock is temporary. Lockdown stands down once the
-      // site has been quiet for a while (DETECTION.alert.level2DecayMs), and
-      // without saying so the console reads as permanently broken.
-      return 'CONSOLE LOCKED: SITE ON LOCKDOWN. STAY OUT OF SIGHT AND IT WILL STAND DOWN.';
+      return 'LOCKDOWN   /   CONSOLE REOPENS IN ' + this.lockdownSeconds(now) + 's';
     }
     if (interactPressed) {
       this.openConsole();
       return null;
     }
-    return '[E] SECURITY CONSOLE';
+    return '[A / E] SECURITY CONSOLE';
   }
 
   private openConsole(): void {
@@ -937,6 +993,7 @@ export class BuildingScene extends Phaser.Scene {
     }
     this.scene.stop('hijack');
     this.scene.setVisible(true, 'fieldOverlay');
+    this.cameraSystem.selectFeed();
     this.destroyFeedView();
   }
 
@@ -973,6 +1030,7 @@ export class BuildingScene extends Phaser.Scene {
     if (!feed) {
       return;
     }
+    this.cameraSystem.selectFeed(cameraId);
     this.ensureFeedView();
     this.feedCam?.centerOn(feed.x, feed.y);
   }
@@ -1016,7 +1074,7 @@ export class BuildingScene extends Phaser.Scene {
   private fitFeedView(cam: Phaser.Cameras.Scene2D.Camera): void {
     const zoom = uiZoomOf(this);
     const { x, y, width, height } = HIJACK.feed;
-    cam.setViewport(x * zoom, y * zoom, width * zoom, height * zoom);
+    cam.setViewport((x + sideSpace(this)) * zoom, y * zoom, width * zoom, height * zoom);
     cam.setZoom(zoom);
   }
 
@@ -1125,7 +1183,7 @@ export class BuildingScene extends Phaser.Scene {
         this.refreshDisguiseCast();
         return null;
       }
-      return '[E] TAKE HI-VIS VEST';
+      return '[A / E] TAKE HI-VIS VEST';
     }
     return null;
   }
@@ -1250,18 +1308,26 @@ export class BuildingScene extends Phaser.Scene {
     // First checkpoint: the first time the player stands in an interior zone,
     // guaranteed clear of every doorway by the hold above.
     if (this.playerWasOutside && !outside && !getMission().checkpoint) {
+      // A reset starts every shift at its first stop. Keep clear of that
+      // queue and the closed door while staying in the same entrance room.
+      const entry = this.lastDoorId ? this.level.restartPoints?.[this.lastDoorId] : undefined;
       setCheckpoint({
-        x: this.player.x,
-        y: this.player.y,
+        x: entry?.x ?? this.player.x,
+        y: entry?.y ?? this.player.y,
         bolts: this.throwController.remaining,
-        label: this.lastDoorId ? `${this.lastDoorId.toUpperCase()} DOOR` : 'SIGN-IN POINT',
+        label: entry?.label ?? 'SIGN-IN POINT',
       });
     }
     this.playerWasOutside = outside;
   }
 
   private spawnDoors(map: BuildingMap): void {
-    this.doors = map.doors.map((rect) => new Door(this, rect));
+    this.doors = map.doors.map(rect => {
+      const panel = this.level.exitReleases?.find(item => item.door === rect.id);
+      const room = map.zones.find(zone => zone.name === panel?.zone);
+      const release = panel && room && rect.kind === 'badge' ? new InsideRelease(panel, room, rect) : undefined;
+      return new Door(this, rect, release);
+    });
   }
 
   private spawnStaff(): void {
@@ -1327,7 +1393,8 @@ export class BuildingScene extends Phaser.Scene {
           }
         }
       }
-      door.update(now, lockdown, this.player.x, this.player.y, dtMs);
+      const crossing = door.isOpen && this.guards.guards.some(g => guardCrossing(g, door.rect));
+      door.update(now, lockdown, this.player.x, this.player.y, dtMs, crossing);
       if (door.isOpen !== wasOpen) {
         const group = door.kind === 'shutter' ? 'shutter' : 'door-latch';
         this.playWorldFoley(group, door.centreX, door.centreY, 600);
@@ -1350,7 +1417,7 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   /** A coin landed: pull any guard within earshot to investigate the spot. */
-  private onNoise(x: number, y: number): void {
+  private onNoise(x: number, y: number, practice: boolean): void {
     // Draw the reach of the noise whether or not anyone is close enough to
     // hear it. A throw that lands out of earshot is still information: it
     // shows the player how far a bolt carries, which is what made bolts feel
@@ -1359,6 +1426,7 @@ export class BuildingScene extends Phaser.Scene {
       endRadiusPx: THROW.noiseRadiusPx,
       lifeMs: THROW.noiseRingLifeMs,
     });
+    if (practice) return;
     const reactions = this.guards.hearNoise(x, y, THROW.noiseRadiusPx);
     this.fieldNote = { line: coinResponse(reactions), until: this.time.now + 2300 };
   }
@@ -1370,7 +1438,7 @@ export class BuildingScene extends Phaser.Scene {
         continue;
       }
       for (const door of this.doors) {
-        if (door.kind === 'badge' && door.isOpen && door.contains(this.player.x, this.player.y)) {
+        if (door.kind === 'badge' && !door.release?.open && door.isOpen && door.contains(this.player.x, this.player.y)) {
           guard.investigatePoint(this.player.x, this.player.y);
           break;
         }
@@ -1392,12 +1460,13 @@ export class BuildingScene extends Phaser.Scene {
     }
   }
 
-  /** Caught: a sharp DETAINED beat, then fade and reset the run to the last checkpoint. */
+  /** Hold the incident notice until the player is ready to retry. */
   private detain(): void {
     this.closeConsole();
     recordDetain();
     this.detained = true;
     this.physics.pause();
+    setAudioGameplayPaused(true);
     this.edgeMarkers.clear();
 
     // Sudden-motion effects (flash + shake) obey the screen-shake setting.
@@ -1413,15 +1482,14 @@ export class BuildingScene extends Phaser.Scene {
     const tipped =
       cue !== null && this.time.now - cue.atMs <= READABILITY.detain.cameraTipWindowMs;
     const cause = tipped
-      ? `CAUGHT BY PATROL, TIPPED OFF BY CAM ${cue.id.toUpperCase()}`
-      : 'CAUGHT BY SECURITY PATROL';
+      ? `Caught after an alert from ${cue.id.toUpperCase()}`
+      : 'A security patrol caught you.';
     const resumeAt = getMission().checkpoint?.label ?? 'THE VAN';
     // The card itself is screen fixed, so the overlay draws it.
     this.overlay.showDetained(cause, resumeAt);
 
-    this.time.delayedCall(READABILITY.detain.bannerMs, () =>
-      fadeOutThen(this, () => this.scene.restart())
-    );
+    this.retryArmed = false;
+    this.retryAfter = this.time.now + READABILITY.detain.retryDelayMs;
   }
 
   /**
@@ -1451,7 +1519,7 @@ export class BuildingScene extends Phaser.Scene {
     this.playerRing.clear();
     const moving = Math.hypot(playerVelocity.x, playerVelocity.y) > 1;
     if (radius > 0 && pace !== 'idle') {
-      this.playerRing.lineStyle(2, NOISE_RING_TINT, HUD.playerNoise.ringAlpha);
+      this.playerRing.lineStyle(2, NOISE_RING_TINT, this.practice?.active ? 0.86 : HUD.playerNoise.ringAlpha);
       this.playerRing.strokeCircle(this.player.x, this.player.y, radius);
       if (moving) {
         const stride = pace === 'run' ? CHARACTER_GAIT.runPxPerLoop : CHARACTER_GAIT.walkPxPerLoop;
@@ -1545,15 +1613,46 @@ export class BuildingScene extends Phaser.Scene {
     lightAtPlayer: number,
     nearest: Guard | undefined
   ): HudFrame {
-    const target = this.objectives.currentTarget();
-    const plantTarget = (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
-    const objective: HudFrame['objective'] =
-      target?.kind === 'exfil'
-        ? { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail }
-        : target
-          ? { heading: HUD.objective.plant, detail: plantTarget }
-          : { heading: HUD.objective.exfil, detail: HUD.objective.exfilDetail };
-    if (target) objective.heading = objective.heading + '  /  ' + bearingTo(this.player, target);
+    const { target, evidence, actionCount, returnToVan } = this.objectives.guidance(this.player);
+    const objective: HudFrame['objective'] = { heading: HUD.objective.exfil,
+      detail: this.level.exfilDetail ?? HUD.objective.exfilDetail };
+    if (target?.kind === 'photo') {
+      objective.heading = 'TAKE ONE OFFICE PHOTO';
+      objective.detail = 'UNLOCKED SCREEN OR PASSWORD NOTE';
+      objective.instruction = 'HOLD A OR E FOR 1 SECOND';
+    } else if (target && target.kind !== 'exfil') {
+      const action = actionFor(target);
+      objective.heading = action.verb;
+      objective.detail = action.detail || (this.level.venue?.plantTarget ?? 'rack 4 in the server room').toUpperCase();
+      if (target.kind === 'scan') {
+        objective.heading += '   ' + getMission().completedActions.length + '/' + actionCount;
+      }
+      if (target.kind !== 'plant') objective.instruction = 'HOLD A OR E FOR ' + action.ms / 1000 + 's';
+    }
+    if (target?.kind === 'exfil' && !returnToVan) objective.heading = 'RETURN TO THE CAR PARK';
+    const cage = this.doors.find(door => door.release?.panel.requiresScans)?.release;
+    if (target?.kind === 'exfil' && cage?.inside && !cage.open) {
+      objective.heading = 'OPEN THE CAGE GATE';
+      objective.detail = 'EXIT SWITCH INSIDE THE CAGE';
+      objective.instruction = cage.inReach ? 'PRESS A OR E' : 'MOVE CLOSER';
+      objective.direction = objectiveBearing(this.player, cage.panel, []);
+    } else if (target && !this.practice?.active) {
+      objective.direction = objectiveBearing(this.player, target, this.beamOccluders);
+    }
+    if (this.practice?.active) {
+      const step = this.practice.step;
+      if (step === 'move') {
+        objective.heading = '1 / 3   MOVE WITH LEFT STICK OR WASD';
+        objective.detail = 'LIGHT / SHIFT   SILENT\nWALK            SMALL RING\nFULL / C        LARGE RING';
+      } else if (step === 'photo') {
+        objective.heading = '2 / 3   PHOTOGRAPH THE SIGN';
+        objective.detail = 'STAND STILL AND HOLD A OR E';
+      } else {
+        objective.heading = '3 / 3   THROW A PRACTICE COIN';
+        objective.detail = 'AIM WITH RIGHT STICK OR MOUSE';
+      }
+      objective.instruction = 'X OR Q   /   SKIP PRACTICE';
+    }
     const disguise = getMission().disguise;
     return {
       pace,
@@ -1561,14 +1660,15 @@ export class BuildingScene extends Phaser.Scene {
       noiseMaxPx: MOVEMENT.noiseRadii.run,
       bolts: this.throwController.remaining,
       site: SITE_LABELS[getMission().alertLevel] ?? 'CALM',
+      lockdownSeconds: this.lockdownSeconds(now),
       exposure: lightAtPlayer,
       objective,
-      evidence: this.objectives.secondaryProgress(),
+      evidence,
       disguise: !disguise.worn ? 'none' : disguise.blown ? 'blown' : 'worn',
       loops: this.cameraSystem
         .feedInfos(now)
         .filter((f) => f.frozenRemainingMs > 0)
-        .map((f) => ({ id: f.id, secondsLeft: Math.ceil(f.frozenRemainingMs / 1000) })),
+        .map((f) => ({ id: f.number + '  ' + f.id.replace(/-/g, ' '), secondsLeft: Math.ceil(f.frozenRemainingMs / 1000) })),
       dev: import.meta.env.DEV
         ? { device: this.controller.activeDevice, lines: this.debugLines(nearest) }
         : null,
@@ -1626,10 +1726,10 @@ export class BuildingScene extends Phaser.Scene {
     }
   }
 
-  /** Turns each wall rectangle from the map into a static collision body. */
-  private buildWalls(map: BuildingMap): void {
+  /** Turns each wall and furniture footprint into a static collision body. */
+  private buildWalls(): void {
     this.walls = this.physics.add.staticGroup();
-    for (const wall of map.walls) {
+    for (const wall of this.obstacles) {
       // Tiled gives the top-left corner; Arcade bodies position by centre.
       const centreX = wall.x + wall.width / 2;
       const centreY = wall.y + wall.height / 2;

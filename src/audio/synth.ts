@@ -45,9 +45,9 @@ export function scheduleGainEnvelope(
   attackMs: number,
   holdMs: number,
   releaseMs: number,
-  peak: number
+  peak: number,
+  now = ctx.currentTime
 ): number {
-  const now = ctx.currentTime;
   const attackEnd = now + Math.max(0, attackMs) / 1000;
   const holdEnd = attackEnd + Math.max(0, holdMs) / 1000;
   const releaseEnd = holdEnd + Math.max(0, releaseMs) / 1000;
@@ -85,6 +85,7 @@ export function playFilteredNoiseBurst(
     peakGain: number;
     decayMs: number;
     attackMs?: number;
+    delayMs?: number;
     pan?: number;
   }
 ): void {
@@ -112,16 +113,18 @@ export function playFilteredNoiseBurst(
     gain.connect(destination);
   }
 
+  const startAt = ctx.currentTime + (options.delayMs ?? 0) / 1000;
   const stopAt = scheduleGainEnvelope(
     gain,
     ctx,
     options.attackMs ?? 2,
     0,
     options.decayMs,
-    options.peakGain
+    options.peakGain,
+    startAt
   );
 
-  source.start(ctx.currentTime);
+  source.start(startAt);
   source.stop(stopAt + 0.02);
   source.onended = () => {
     source.disconnect();

@@ -30,7 +30,7 @@ export interface RunStats {
   tailgated: boolean;
   /** Highest building alert level reached (0 calm, 1 cautious, 2 lockdown). */
   maxAlertLevel: number;
-  /** Elapsed ms into the run when the device was planted, or null. */
+  /** Elapsed ms into the run when the primary task was completed, or null. */
   plantedAtMs: number | null;
   /** Elapsed ms when each secondary was photographed, keyed by objective id. */
   secondaries: Record<string, number>;

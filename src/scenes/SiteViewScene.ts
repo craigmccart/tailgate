@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { IMAGE_ASSETS } from '../config/tiles';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
@@ -12,7 +13,7 @@ import { loadedSheetsFor } from '../entities/characterSprite';
 import type { StaffDef } from '../entities/Staff';
 import type { GuardDef } from '../systems/GuardRoster';
 import { getRenderedManifest, queueRenderedAssets } from '../world/renderedLoader';
-import { uiZoomOf } from '../ui/uiCamera';
+import { onUiResize, uiZoomOf } from '../ui/uiCamera';
 import { fadeIn, fadeOutThen } from '../ui/transitions';
 
 export function motionAllowed(): boolean {
@@ -85,8 +86,14 @@ export class SiteViewScene extends Phaser.Scene {
         backgroundColor: '#101821e8', padding: { x: 8, y: 3 },
       }).setOrigin(0.5, 1).setDepth(23).setResolution(2));
     };
-    const target = this.map.objectives.find(point => point.kind === 'plant');
-    if (target) label(target.x, target.y - 60, 'Target rack');
+    for (const point of this.map.objectives) {
+      if (point.kind !== 'photo') label(point.x, point.y - 32, point.kind === 'plant' ? 'Target rack' : point.id);
+    }
+    if (this.level.requiredPhotos) {
+      for (const point of this.map.objectives) {
+        if (point.kind === 'photo') label(point.x, point.y - 32, point.id === 'workstation' ? 'Screen' : 'Password note');
+      }
+    }
     for (const door of this.map.doors) {
       if (door.kind === 'badge' && door.id !== 'reception') continue;
       const name = door.kind === 'badge' ? 'Badge gate' : door.kind === 'shutter' ? 'Loading bay' : 'Fire door';
@@ -105,10 +112,14 @@ export class SiteViewScene extends Phaser.Scene {
     this.scale.on('resize', fit);
     this.events.once('shutdown', () => this.scale.off('resize', fit));
     const style = { fontFamily: FONTS.mono, fontSize: '14px', color: PALETTE.text };
-    this.add.rectangle(480, 23, 960, 46, PALETTE_HEX.base);
+    const header = this.add.rectangle(480, 23, 960, 46, PALETTE_HEX.base);
     this.add.text(24, 14, this.level.client + '    /    ' + this.level.name, style);
     this.add.text(936, 14, 'SITE SURVEY', { ...style, color: PALETTE.amber }).setOrigin(1, 0);
-    this.add.rectangle(480, 515, 960, 50, PALETTE_HEX.base);
+    const footer = this.add.rectangle(480, 515, 960, 50, PALETTE_HEX.base);
+    onUiResize(this, extra => {
+      header.setDisplaySize(960 + extra * 2, 46);
+      footer.setDisplaySize(960 + extra * 2, 50);
+    });
     this.title = this.add.text(24, 506, '', style);
     this.add.text(936, 506, 'A  /  ENTER  /  CLICK    SKIP', style).setOrigin(1, 0).setInteractive();
     this.cameras.main.ignore(this.children.list.slice(world.length));
@@ -118,7 +129,7 @@ export class SiteViewScene extends Phaser.Scene {
     if (this.leaving) return;
     this.elapsed += delta;
     this.frame();
-    const down = this.skipKeys.some(key => key.isDown) || this.input.gamepad?.getPad(0)?.A;
+    const down = this.skipKeys.some(key => key.isDown) || readController(this)?.A;
     if (!down) this.armed = true;
     if ((this.armed && down) || this.elapsed >= (motionAllowed() ? SURVEY_MS : 3100)) this.finish();
   }

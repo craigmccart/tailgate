@@ -32,7 +32,7 @@ export const DETECTION = {
      * the factors so a creep at max range (factor ~0.32 x 1.0) fills in ~3s, and
      * a run at close range (factor ~3.0 x 5.0) is near-instant.
      */
-    baseFillPerSecond: 100,
+    baseFillPerSecond: 92,
     /** Fill multiplier at point-blank range. */
     proximityAtPointBlank: 3.0,
     /** Fill multiplier at maximum range. Low, so far away is slow. */
@@ -79,6 +79,8 @@ export const DETECTION = {
     maxCuriousMs: 9000,
     /** How long an ALERT guard keeps chasing after losing sight before giving up. */
     alertGiveUpMs: 4000,
+    /** Time for one turn at the last sighting if the trail goes quiet. */
+    alertSearchTurnMs: 3200,
   },
 
   /** How close (pixels, centre to centre) counts as the guard catching the player. */
@@ -113,22 +115,8 @@ export const DETECTION = {
     radioAfterMs: 3000,
     /** Cautious (level 1) decays back to calm after this long without incident. */
     level1DecayMs: 60000,
-    /**
-     * Lockdown (level 2) stands down to cautious after this long with no fresh
-     * incident. Deliberately far longer than the cautious decay: a lockdown
-     * should be a serious setback you have to wait out from cover, not a
-     * shrug.
-     *
-     * Phase 20 playtest: lockdown used to be permanent for the engagement,
-     * which quietly killed the camera hijack. The security console refuses to
-     * serve at lockdown (HIJACK.lockoutAlertLevel), so one camera catching the
-     * player took the whole loop mechanic away for the rest of the run with no
-     * route back, and it read as the feature being broken. A site that can
-     * stand down keeps the pressure without the dead end. Raise this to make
-     * lockdown harsher; set it to Infinity to restore the old never-decays
-     * behaviour.
-     */
-    level2DecayMs: 120000,
+    /** One fixed sweep. Repeat alarms during lockdown cannot extend the console lock. */
+    level2DecayMs: 30000,
     /** Guard speed multiplier while the building is cautious. */
     level1SpeedMult: 1.3,
     /** Guard speed multiplier during lockdown (the sweep). */

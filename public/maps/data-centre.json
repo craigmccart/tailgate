@@ -11,7 +11,7 @@
  "width": 75,
  "height": 50,
  "nextlayerid": 11,
- "nextobjectid": 317,
+ "nextobjectid": 318,
  "tilesets": [],
  "layers": [
   {
@@ -3162,10 +3162,22 @@
    "objects": [
     {
      "id": 207,
-     "name": "rack4",
-     "type": "plant",
-     "x": 2230,
-     "y": 450,
+     "name": "Rack A",
+     "type": "scan",
+     "x": 2234,
+     "y": 340,
+     "width": 0,
+     "height": 0,
+     "point": true,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 317,
+     "name": "Rack B",
+     "type": "scan",
+     "x": 2234,
+     "y": 560,
      "width": 0,
      "height": 0,
      "point": true,
@@ -3188,7 +3200,7 @@
      "id": 209,
      "name": "stickynote",
      "type": "photo",
-     "x": 1310,
+     "x": 1272,
      "y": 1030,
      "width": 0,
      "height": 0,

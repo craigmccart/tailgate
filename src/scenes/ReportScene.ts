@@ -1,3 +1,4 @@
+import { readController, type Controller } from '../input/controller';
 import Phaser from 'phaser';
 import { AudioManager } from '../audio/AudioManager';
 import { KIOSK, OPERATIVE, REPORT_PAGE_TWO } from '../config/kiosk';
@@ -23,9 +24,9 @@ import {
   type PadFlipButtons,
   type PageState,
 } from '../report/reportPages';
-import { getActiveLevel, nextLevelAfter } from '../state/levels';
+import { getActiveLevel } from '../state/levels';
 import { getMission, resetMission } from '../state/mission';
-import { recordCompletion, unlockLevel } from '../state/progress';
+import { pendingCampaignAward, recordCompletion } from '../state/progress';
 import { getRunStats, resetRunStats } from '../state/runStats';
 import { MenuController } from '../ui/MenuController';
 import { drawOperativePhoto, loadOperativePortrait } from '../ui/operativePhoto';
@@ -85,8 +86,7 @@ const PAD_IDLE: PadFlipButtons = { dpadLeft: false, dpadRight: false, l1: false,
  *
  * The page prints itself line by line in a shade over a second, and the rating
  * stamp lands last with the document-stamp foley under it. Any key, pad button
- * or click completes the lot instantly, and the menu is live from the first
- * frame either way.
+ * or click finishes printing. Leaving the report takes a fresh press.
  */
 export class ReportScene extends Phaser.Scene {
   private menu!: MenuController;
@@ -132,7 +132,7 @@ export class ReportScene extends Phaser.Scene {
     }
   }
 
-  create(): void {
+  create(data: { alreadyRecorded?: boolean }): void {
     fitUiCamera(this);
     fadeIn(this);
     // Scene instances are reused across restarts, so nothing from the last
@@ -160,11 +160,13 @@ export class ReportScene extends Phaser.Scene {
     );
 
     // Reaching the report is a completion at any rating: log the personal
-    // best and countersign the next contract on the schedule.
-    recordCompletion(level.id, model.rating, Math.floor((stats.exfilAtMs ?? 0) / 1000));
-    const next = nextLevelAfter(level.id);
-    if (next) {
-      unlockLevel(next.id);
+    // best and make dependent contracts available.
+    if (!data?.alreadyRecorded && mission.planted && stats.exfilAtMs !== null) {
+      recordCompletion(level.id, model.rating, Math.floor(stats.exfilAtMs / 1000), mission.photographed.length);
+      if (pendingCampaignAward()) {
+        this.scene.start('campaign', { next: 'report' });
+        return;
+      }
     }
 
     const centreX = UI_WIDTH / 2;
@@ -219,8 +221,7 @@ export class ReportScene extends Phaser.Scene {
     if (this.exporting) {
       return; // the menu is hidden for the capture; it must not act either
     }
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.updatePageTurn(pad);
     this.menu.update(pad);
   }
@@ -231,7 +232,7 @@ export class ReportScene extends Phaser.Scene {
    * that skipped the reveal never also turns the page. The pad reads rising
    * edges, and its first frame only records what was already held.
    */
-  private updatePageTurn(pad: Phaser.Input.Gamepad.Gamepad | undefined): void {
+  private updatePageTurn(pad: Controller | undefined): void {
     const [left, right, a, d] = this.flipKeys;
     const justDown = (key: Phaser.Input.Keyboard.Key | undefined): boolean =>
       key ? Phaser.Input.Keyboard.JustDown(key) : false;
@@ -398,7 +399,7 @@ export class ReportScene extends Phaser.Scene {
   private armSkip(): void {
     const finish = (): void => this.finishReveal();
     this.input.keyboard?.once('keydown', finish);
-    this.input.gamepad?.once('down', finish);
+    this.input.once('padbutton', finish);
     this.input.once('pointerdown', finish);
   }
 
@@ -554,7 +555,7 @@ export class ReportScene extends Phaser.Scene {
     const { summary } = model;
     this.mono(left, y, `TIME ON SITE:  ${summary.timeOnSite}`, 11, PALETTE.text);
     this.mono(left + 240, y, `ALERT LEVEL:  ${summary.alertLevel}`, 11, PALETTE.text);
-    this.mono(left + 480, y, `SECONDARIES:  ${summary.secondaries}`, 11, PALETTE.text);
+    this.mono(left + 480, y, `PHOTOS:  ${summary.secondaries}`, 11, PALETTE.text);
     y += 20;
 
     this.printed.push(
@@ -607,13 +608,17 @@ export class ReportScene extends Phaser.Scene {
   /** The end-of-run actions, navigable on pad, keyboard and mouse alike. */
   private buildMenu(centreX: number): void {
     const top = UI_HEIGHT / 2 + PAGE.height / 2 - SLOTS.menuTop;
+    const afterReveal = (action: () => void) => () => {
+      if (!this.stampLanded) this.finishReveal();
+      if (canFlip(this.pageState, this.game.loop.frame, this.exporting)) action();
+    };
     this.menu = new MenuController(
       this,
       [
-        { kind: 'action', label: '[ RE-RUN ENGAGEMENT ]', onSelect: () => this.newEngagement() },
-        { kind: 'action', label: '[ EXPORT REPORT ]', onSelect: () => this.exportReport() },
-        { kind: 'action', label: '[ CONTRACTS ]', onSelect: () => this.contracts() },
-        { kind: 'action', label: '[ MAIN MENU ]', onSelect: () => this.mainMenu() },
+        { kind: 'action', label: '[ CHOOSE ENGAGEMENT ]', onSelect: afterReveal(() => this.contracts()) },
+        { kind: 'action', label: '[ RE-RUN ENGAGEMENT ]', onSelect: afterReveal(() => this.newEngagement()) },
+        { kind: 'action', label: '[ EXPORT REPORT ]', onSelect: afterReveal(() => this.exportReport()) },
+        { kind: 'action', label: '[ MAIN MENU ]', onSelect: afterReveal(() => this.mainMenu()) },
       ],
       { x: centreX, top, rowHeight: 26, width: 340, labelSize: 15 }
     );

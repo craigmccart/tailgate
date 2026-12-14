@@ -1,3 +1,4 @@
+import { readController } from '../input/controller';
 import { MIX_CONTROLS, setMixVolume } from '../state/settings';
 import Phaser from 'phaser';
 import { applyMixVolumes, setAudioMasterVolume, setAudioMuted } from '../audio/AudioManager';
@@ -15,7 +16,7 @@ import {
   setScreenShake,
 } from '../state/settings';
 import { MenuController } from '../ui/MenuController';
-import { applyRenderScale, fitUiCamera } from '../ui/uiCamera';
+import { applyRenderScale, fitUiCamera, onUiResize } from '../ui/uiCamera';
 
 /** Slider bounds and steps. The visibility floor maps 0..1 onto extraBrightness. */
 const VOLUME_STEP = 0.05;
@@ -50,7 +51,8 @@ export class SettingsScene extends Phaser.Scene {
     this.returnScene = data?.returnScene ?? 'menu';
 
     // Dim the paused scene behind, then draw the settings card.
-    this.add.rectangle(480, 270, 960, 540, PALETTE_HEX.base, 0.9);
+    const shade = this.add.rectangle(480, 270, 960, 540, PALETTE_HEX.base, 0.9);
+    onUiResize(this, extra => shade.setDisplaySize(960 + extra * 2, 540));
     this.add
       .text(480, 74, 'SETTINGS', { fontFamily: FONTS.display, fontSize: '46px', color: PALETTE.amber })
       .setOrigin(0.5);
@@ -155,8 +157,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.menu.update(pad);
   }
 

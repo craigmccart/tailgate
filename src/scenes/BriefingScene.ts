@@ -1,9 +1,10 @@
+import { readController } from '../input/controller';
 import Phaser from 'phaser';
 import { ENGAGEMENT } from '../config/engagement';
 import { KIOSK } from '../config/kiosk';
 import { FONTS, PALETTE, PALETTE_HEX } from '../config/palette';
 import { getActiveLevel, getLevel, setActiveLevel, type LevelDef } from '../state/levels';
-import { markBriefingSeen } from '../state/progress';
+import { canStartContract, markBriefingSeen } from '../state/progress';
 import { MenuController } from '../ui/MenuController';
 import { fadeIn, fadeToScene } from '../ui/transitions';
 import { fitUiCamera } from '../ui/uiCamera';
@@ -81,6 +82,7 @@ export class BriefingScene extends Phaser.Scene {
     this.mono(left, y, `SITE:       ${this.level.site}`, 11, PALETTE.text);
     this.mono(left + 440, y, `DATE:   ${ENGAGEMENT.date}`, 11, PALETTE.text);
     y += 15;
+    this.mono(left, y, 'KIT:        ' + (this.level.kit ?? 'Camera'), 11, PALETTE.text);
     this.mono(left + 440, y, `ATTEND: ${ENGAGEMENT.attendance}`, 11, PALETTE.text);
     y += 24;
 
@@ -102,8 +104,7 @@ export class BriefingScene extends Phaser.Scene {
   }
 
   update(): void {
-    const plugin = this.input.gamepad;
-    const pad = plugin && plugin.total > 0 ? plugin.getPad(0) : undefined;
+    const pad = readController(this);
     this.menu.update(pad);
   }
 
@@ -153,7 +154,7 @@ export class BriefingScene extends Phaser.Scene {
   private armSkip(): void {
     const finish = (): void => this.finishPrint();
     this.input.keyboard?.once('keydown', finish);
-    this.input.gamepad?.once('down', finish);
+    this.input.once('padbutton', finish);
     this.input.once('pointerdown', finish);
   }
 
@@ -232,6 +233,7 @@ export class BriefingScene extends Phaser.Scene {
 
   /** Signs the sheet and goes to site: a fresh run of this contract. */
   private proceed(): void {
+    if (!canStartContract(this.level)) return this.back();
     markBriefingSeen(this.level.id);
     setActiveLevel(this.level.id);
     fadeToScene(this, 'site-view');

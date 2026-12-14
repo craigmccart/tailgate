@@ -3,7 +3,7 @@ import { RoomTone } from './roomTone';
 import { CHARACTER_GAIT } from '../config/characters';
 import Phaser from 'phaser';
 import { AUDIO, type AmbienceBed, type Surface } from '../config/audio';
-import { makeNoiseBuffer, playClick, playToneBurst } from './synth';
+import { makeNoiseBuffer, playClick, playFilteredNoiseBurst, playToneBurst } from './synth';
 import { zoneAt } from './zoneAt';
 import type { ZoneRect, WallRect } from '../world/BuildingMap';
 import type { SpeedState } from '../input/InputState';
@@ -55,6 +55,7 @@ export interface AudioFrame {
   closedDoorRects: WallRect[];
   alertLevel: number;
   venueAudio?: LevelAudioProfile;
+  raining?: boolean;
 }
 
 interface CueSpatialFrame {
@@ -299,7 +300,7 @@ export class AudioManager {
     this.unlockListeners.arm(
       scene.input as unknown as UnlockEventTarget,
       scene.input.keyboard as unknown as UnlockEventTarget | undefined,
-      scene.input.gamepad as unknown as UnlockEventTarget | undefined
+      scene.input as unknown as UnlockEventTarget
     );
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unlockListeners.dispose());
   }
@@ -359,7 +360,7 @@ export class AudioManager {
     this.updateGuardAudio(dtMs, frame);
     this.updateAmbience(dtMs, zoneName, frame.alertLevel);
     this.updateVenueProfile(frame.venueAudio);
-    graph.rooms.update(zoneName, graph.activeBed, frame.alertLevel);
+    graph.rooms.update(zoneName, graph.activeBed, frame.alertLevel, frame.raining);
     this.tensionNextPulseAt = nextTensionPulseAt(
       this.lastAlertLevel, frame.alertLevel, frame.nowMs, this.tensionNextPulseAt
     );
@@ -422,7 +423,7 @@ export class AudioManager {
     if (this.stepPhase < 1) return;
     this.stepPhase %= 1;
     if (frame.playerSpeed === 'creep') return;
-    if (zoneName === 'carPark' && this.playSample('wet-step', 'player-step',
+    if (frame.raining && zoneName === 'carPark' && this.playSample('wet-step', 'player-step',
       { gain: 0.42, pan: 0, playbackRate: 0.94 + Math.random() * 0.1, cutoffHz: 4600 })) return;
     this.playFootstep(AUDIO.zoneSurface[zoneName ?? ''] ?? 'concrete');
   }
@@ -648,12 +649,14 @@ export class AudioManager {
     }
   }
 
-  /** Plays one subtle procedural shutter click when photographic evidence is saved. */
+  /** A completed photo triggers one shutter on the effects mix. */
   playPhotographCue(): void {
     if (!graph || graph.ctx.state !== 'running') {
       return;
     }
-    playClick(graph.ctx, graph.buses.foley.gain, graph.noiseBuffer, AUDIO.photograph);
+    for (const part of AUDIO.photograph) {
+      playFilteredNoiseBurst(graph.ctx, graph.buses.foley.gain, graph.noiseBuffer, part);
+    }
   }
 
   /** Plays one player footstep for the given floor surface. */

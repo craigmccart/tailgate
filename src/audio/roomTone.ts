@@ -5,12 +5,12 @@ import { rampGain, type MixCore } from './sharedMix';
 const TRACKS = ['rain-yard', 'rain-glass', 'vent', 'motor', 'machinery'] as const;
 type Track = typeof TRACKS[number];
 
-export function roomLevels(zone: string | null, bed: AmbienceBed, alert: number): Record<Track, number> {
+export function roomLevels(zone: string | null, bed: AmbienceBed, alert: number, raining = true): Record<Track, number> {
   const yard = zone === 'carPark';
   const interior = !yard && bed !== 'dock';
   return {
-    'rain-yard': yard ? 0.78 : bed === 'dock' ? 0.21 : 0,
-    'rain-glass': zone === 'reception' || zone === 'lobby' || zone === 'whLobby' ? 0.32 : bed === 'office' ? 0.13 : 0,
+    'rain-yard': !raining ? 0 : yard ? 0.78 : bed === 'dock' ? 0.21 : 0,
+    'rain-glass': !raining ? 0 : zone === 'reception' || zone === 'lobby' || zone === 'whLobby' ? 0.32 : bed === 'office' ? 0.13 : 0,
     vent: interior ? (bed === 'server' ? 0.83 : 0.35) : 0.09,
     motor: bed === 'server' || bed === 'dock' || zone === 'whFloor' ? 0.62 : yard ? 0.15 : 0.08,
     machinery: alert === 2 ? 0.33 : alert === 1 ? 0.14 : 0,
@@ -39,11 +39,11 @@ export class RoomTone {
       this.last = '';
     });
   }
-  update(zone: string | null, bed: AmbienceBed, alert: number): void {
-    const id = zone + '/' + bed + '/' + alert;
+  update(zone: string | null, bed: AmbienceBed, alert: number, raining = true): void {
+    const id = zone + '/' + bed + '/' + alert + '/' + raining;
     if (this.last === id) return;
     this.last = id;
-    const levels = roomLevels(zone, bed, alert);
+    const levels = roomLevels(zone, bed, alert, raining);
     for (const [track, node] of this.gains) {
       rampGain(this.mix.ctx, node.gain, levels[track], AUDIO.ambience.crossfadeMs);
     }

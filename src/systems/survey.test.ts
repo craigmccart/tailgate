@@ -12,7 +12,10 @@ it('frames the target, then the whole floor, then the starting position', () => 
 });
 
 it('reports the direction in screen coordinates and recognises arrival', () => {
-  expect(bearingTo(map.spawn, map.objectives[0])).toBe('NE');
-  expect(bearingTo(map.objectives[0], map.spawn)).toBe('SW');
-  expect(bearingTo(map.spawn, map.spawn)).toBe('HERE');
+  expect(bearingTo(map.spawn, map.objectives[0])).toBe('HEAD NORTH-EAST');
+  expect(bearingTo(map.objectives[0], map.spawn)).toBe('HEAD SOUTH-WEST');
+  expect(bearingTo(map.spawn, map.spawn)).toBe('IN REACH');
+  expect(bearingTo(map.spawn, { x: 320, y: 1420 })).toBe('HEAD WEST');
+  expect(bearingTo(map.spawn, { x: 350, y: 1420 })).toBe('HEAD WEST');
+  expect(bearingTo(map.spawn, { x: 352, y: 1420 })).toBe('IN REACH');
 });

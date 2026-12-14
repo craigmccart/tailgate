@@ -34,6 +34,16 @@ export interface LevelDef {
   id: string;
   /** False for contracts that exist in the schedule but have no map yet. */
   playable: boolean;
+  /** Contract whose report must be earned before this job can start. */
+  requiresCompletion?: string;
+  requiredPhotos?: number;
+  weather?: 'rain' | 'clear' | 'snow';
+  kit?: string;
+  exitReleases?: {
+    door: string; zone: string; x: number; y: number; rangePx: number; openMs: number; requiresScans?: boolean;
+  }[];
+  practiceSign?: { x: number; y: number; leaveRadiusPx: number; listener: { x: number; y: number } };
+  exfilDetail?: string;
   name: string;
   client: string;
   site: string;
@@ -54,6 +64,7 @@ export interface LevelDef {
   briefing?: LevelBriefing;
   /** First-run contextual hints; a level without them simply shows none. */
   hints?: LevelHint[];
+  restartPoints?: Record<string, { x: number; y: number; label: string }>;
   closingNotice?: string;
   photoNotes?: Record<string, string>;
 }
@@ -75,12 +86,6 @@ export function getLevels(): readonly LevelDef[] {
 
 export function getLevel(id: string): LevelDef | undefined {
   return levels.find((level) => level.id === id);
-}
-
-/** The contract after this one in schedule order, or undefined at the end. */
-export function nextLevelAfter(id: string): LevelDef | undefined {
-  const index = levels.findIndex((level) => level.id === id);
-  return index >= 0 ? levels[index + 1] : undefined;
 }
 
 export function setActiveLevel(id: string): void {

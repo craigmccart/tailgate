@@ -19,7 +19,7 @@ export class AudioUnlockListeners {
     this.armed = true;
     this.add(pointer, 'pointerdown');
     if (keyboard) this.add(keyboard, 'keydown');
-    if (gamepad) this.add(gamepad, 'down');
+    if (gamepad) this.add(gamepad, 'padbutton');
   }
 
   dispose(): void {

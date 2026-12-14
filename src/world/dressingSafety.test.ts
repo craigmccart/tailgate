@@ -1,3 +1,8 @@
+import levels from '../../public/data/levels.json';
+import { furnitureBounds } from './footprints';
+import { readDecorationLayer } from './mapPresentation';
+import { rectContains, segmentBlocked } from '../systems/occlusion';
+import { OBJECTIVES } from '../config/objectives';
 import { describe, expect, it } from 'vitest';
 import buildingC from '../../public/maps/building-c.json?raw';
 import dataCentre from '../../public/maps/data-centre.json?raw';
@@ -282,10 +287,74 @@ describe('Phase 24 dressing', () => {
     expect(warnings).toEqual([]);
   });
 
-  it('marks the Building C van wall none, so no wall face draws over the van', () => {
-    const van = parseMapData(buildingC).walls.find((w) => w.x === 180 && w.y === 1360)!;
+  it('parks the solid Building C van inside visitor bay V-01 without drawing a wall over it', () => {
+    const bank = markingsOf('building-c').find(m => m.kind === 'parking_bay' && m.text === 'VISITOR')!;
+    const sprite = layerObjects('building-c', 'props').find(p => p.name === 'env_van')!;
+    const van = parseMapData(buildingC).walls.find(w =>
+      w.x + w.width / 2 === sprite.x && w.y + w.height / 2 === sprite.y)!;
+    expect(sprite.rotation).toBe(0);
+    expect(overlapShare(van, [{ ...bank, width: bank.width / bank.bays! }])).toBe(1);
+    const spawn = layerObjects('building-c', 'spawn').find(p => p.name === 'playerStart')!;
+    expect(spawn.x).toBeLessThan(van.x - 16);
+    expect(Math.hypot(spawn.x! - van.x, spawn.y! - sprite.y!)).toBeLessThan(OBJECTIVES.exfilRangePx);
     expect(van.material).toBe('none');
     expect(wallTopMaterial(van, ctxFor(buildingC, 'building-c'))).toBeNull();
     expect(wallSideSegments(van, ctxFor(buildingC, 'building-c'))).toEqual([]);
+  });
+});
+
+describe('Playable furniture and checkpoints', () => {
+  it.each(SITES_ALL)('%s: staff can walk their shifts and guards start clear', site => {
+    const props = readDecorationLayer({ objects: layerObjects(site, 'props') });
+    const desk = JSON.parse(SITES[site].cameras).console;
+    const bounds = furnitureBounds(props, desk);
+    const padded = bounds.map(b => ({
+      x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16,
+    }));
+    const staff = JSON.parse(SITES[site].staff).staff as Route[];
+    const guards = JSON.parse(SITES[site].guards).guards as Route[];
+    for (const member of [...guards, ...staff]) {
+      const { x, y } = member.route[0];
+      expect.soft(padded.find(b => rectContains(b, x, y)), `spawn ${x},${y}`).toBeUndefined();
+    }
+    for (const member of staff) {
+      for (const [a, b] of legs(member.route)) {
+        const blocked = padded.find(r => rectContains(r, a.x, a.y) ||
+          segmentBlocked(a.x, a.y, b.x, b.y, [r]));
+        expect.soft(blocked, `staff ${a.x},${a.y} to ${b.x},${b.y}`).toBeUndefined();
+      }
+    }
+  });
+
+  it.each(SITES_ALL)('%s: every entrance can reach every interaction when doors open', site => {
+    const data = parseMapData(SITES[site].map);
+    const props = readDecorationLayer({ objects: layerObjects(site, 'props') });
+    const furniture = furnitureBounds(props, JSON.parse(SITES[site].cameras).console);
+    const grid = new NavGrid(data.widthPx, data.heightPx, [...data.walls, ...furniture]);
+    const staff = JSON.parse(SITES[site].staff).staff as Route[];
+    const guards = JSON.parse(SITES[site].guards).guards as Route[];
+    const level = levels.levels.find(l => l.id === site)!;
+    for (const { x, y } of Object.values(level.restartPoints)) {
+      for (const person of [...staff, ...guards]) {
+        expect(Math.hypot(x - person.route[0].x, y - person.route[0].y)).toBeGreaterThan(90);
+      }
+      grid.setDynamicBlockers(data.doors);
+      expect(grid.isBlockedAt(x, y)).toBe(false);
+      grid.setDynamicBlockers([]);
+      for (const target of keyPoints(site)) {
+        // The console monitor and some evidence sit on a solid desk.
+        const approaches = [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({
+          x: target.x + 36 * Math.cos(i * Math.PI / 4),
+          y: target.y + 36 * Math.sin(i * Math.PI / 4),
+        }));
+        const reachable = approaches.some(p => {
+          if (grid.isBlockedAt(p.x, p.y)) return false;
+          const path = grid.findPath(x, y, p.x, p.y);
+          const last = path?.[path.length - 1];
+          return last && Math.hypot(last.x - target.x, last.y - target.y) < OBJECTIVES.interactRangePx;
+        });
+        expect(reachable, JSON.stringify(target)).toBe(true);
+      }
+    }
   });
 });

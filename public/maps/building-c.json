@@ -78,7 +78,7 @@
         { "id": 36, "name": "receptionRight", "type": "", "x": 1560, "y": 1000, "width": 24, "height": 224, "rotation": 0, "visible": true },
         { "id": 643, "name": "receptionNorthLeft", "type": "", "x": 976, "y": 976, "width": 144, "height": 24, "rotation": 0, "visible": true },
         { "id": 644, "name": "receptionNorthRight", "type": "", "x": 1380, "y": 976, "width": 204, "height": 24, "rotation": 0, "visible": true },
-        { "id": 37, "name": "van", "type": "", "x": 180, "y": 1360, "width": 170, "height": 104, "rotation": 0, "visible": true, "properties": [{ "name": "material", "type": "string", "value": "none" }] }
+        { "id": 37, "name": "van", "type": "", "x": 500, "y": 1348, "width": 104, "height": 170, "rotation": 0, "visible": true, "properties": [{ "name": "material", "type": "string", "value": "none" }] }
       ]
     },
     {
@@ -91,7 +91,7 @@
       "x": 0,
       "y": 0,
       "objects": [
-        { "id": 50, "name": "playerStart", "type": "", "x": 420, "y": 1440, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
+        { "id": 50, "name": "playerStart", "type": "", "x": 452, "y": 1440, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
       ]
     },
     {
@@ -166,7 +166,7 @@
         { "id": 646, "name": "env_sign_panel", "type": "", "x": 1745, "y": 650, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "SECURITY" }] },
         { "id": 647, "name": "env_sign_panel", "type": "", "x": 2125, "y": 650, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "SERVER ROOM" }] },
         { "id": 648, "name": "env_sign_panel", "type": "", "x": 2175, "y": 520, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true, "properties": [{ "name": "scale", "type": "float", "value": 0.24 }, { "name": "label", "type": "string", "value": "RACK 4" }] },
-        { "id": 662, "name": "env_van", "type": "", "x": 265, "y": 1412, "width": 0, "height": 0, "point": true, "rotation": -90, "visible": true },
+        { "id": 662, "name": "env_van", "type": "", "x": 552, "y": 1433, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
         { "id": 663, "name": "env_sofa", "type": "", "x": 1075, "y": 1197, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
         { "id": 664, "name": "env_plant", "type": "", "x": 1526, "y": 1034, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
         { "id": 665, "name": "env_desk_lamp", "type": "", "x": 879, "y": 586, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
@@ -213,8 +213,8 @@
       "y": 0,
       "objects": [
         { "id": 450, "name": "rack4", "type": "plant", "x": 2175, "y": 560, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
-        { "id": 451, "name": "workstation", "type": "photo", "x": 1040, "y": 636, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
-        { "id": 452, "name": "stickynote", "type": "photo", "x": 1440, "y": 636, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
+        { "id": 451, "name": "workstation", "type": "photo", "x": 1040, "y": 600, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true },
+        { "id": 452, "name": "stickynote", "type": "photo", "x": 1400, "y": 600, "width": 0, "height": 0, "point": true, "rotation": 0, "visible": true }
       ]
     },
     {
@@ -309,7 +309,7 @@
       "x": 0,
       "y": 0,
       "objects": [
-        { "id": 682, "name": "", "type": "parking_bay", "x": 480, "y": 1306, "width": 576, "height": 121, "rotation": 0, "visible": true, "properties": [{ "name": "bays", "type": "int", "value": 6 }, { "name": "open", "type": "string", "value": "south" }] },
+        { "id": 682, "name": "", "type": "parking_bay", "x": 480, "y": 1306, "width": 576, "height": 228, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "VISITOR" }, { "name": "bays", "type": "int", "value": 4 }, { "name": "open", "type": "string", "value": "south" }] },
         { "id": 683, "name": "", "type": "bay_number", "x": 604, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-04" }] },
         { "id": 684, "name": "", "type": "bay_number", "x": 796, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-05" }] },
         { "id": 685, "name": "", "type": "bay_number", "x": 988, "y": 1333, "width": 40, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "V-06" }] },
@@ -321,7 +321,7 @@
         { "id": 691, "name": "", "type": "wall_sign", "x": 264, "y": 886, "width": 74, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "SWITCH ROOM" }, { "name": "tone", "type": "string", "value": "blue" }] },
         { "id": 692, "name": "", "type": "hazard_stripe", "x": 1856, "y": 1203, "width": 320, "height": 6, "rotation": 0, "visible": true },
         { "id": 693, "name": "", "type": "cable_run", "x": 2086, "y": 394, "width": 244, "height": 4, "rotation": 0, "visible": true },
-        { "id": 694, "name": "", "type": "vent", "x": 2112, "y": 499, "width": 202, "height": 19, "rotation": 0, "visible": true },
+        { "id": 694, "name": "", "type": "vent", "x": 2248, "y": 499, "width": 44, "height": 12, "rotation": 0, "visible": true },
         { "id": 695, "name": "", "type": "wall_sign", "x": 2159, "y": 358, "width": 98, "height": 14, "rotation": 0, "visible": true, "properties": [{ "name": "text", "type": "string", "value": "GAS SUPPRESSION" }, { "name": "tone", "type": "string", "value": "blue" }] }
       ]
     }

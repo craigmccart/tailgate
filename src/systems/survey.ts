@@ -1,3 +1,6 @@
+import { inReach } from './missionGoals';
+import type { Rect } from './occlusion';
+
 export interface Position { x: number; y: number }
 export interface SiteGeometry {
   widthInPixels: number;
@@ -9,7 +12,7 @@ export const SURVEY_MS = 8500;
 
 export function surveyCamera(map: SiteGeometry, progress: number, motion: boolean) {
   const centre = { x: map.widthInPixels / 2, y: map.heightInPixels / 2 };
-  const target = map.objectives.find(o => o.kind === 'plant') ?? centre;
+  const target = map.objectives.find(o => o.kind !== 'photo') ?? centre;
   const fit = Math.min(916 / map.widthInPixels, 438 / map.heightInPixels);
   if (!motion) return { ...centre, zoom: fit };
   // Open on the job, pull out to show the whole site, settle beside the van.
@@ -22,9 +25,22 @@ export function surveyCamera(map: SiteGeometry, progress: number, motion: boolea
   return { x: mix(from.x, to.x), y: mix(from.y, to.y), zoom: mix(from.zoom, to.zoom) };
 }
 
-export function bearingTo(from: Position, to: Position): string {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  if (Math.hypot(dx, dy) < 58) return 'HERE';
-  return ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8];
+export function compassDirection(from: Position, to: Position): string {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const directions = ['EAST', 'SOUTH-EAST', 'SOUTH', 'SOUTH-WEST', 'WEST', 'NORTH-WEST', 'NORTH', 'NORTH-EAST'];
+  return directions[(Math.round(angle * 4 / Math.PI) + 8) % 8];
+}
+
+export function bearingTo(from: Position, to: Position & { kind?: string }, walls: readonly Rect[] = []): string {
+  if (inReach(from, to, walls)) return 'IN REACH';
+  return 'HEAD ' + compassDirection(from, to);
+}
+
+/** Keep the bearing visible beside the interaction state, even up close. */
+export function objectiveBearing(from: Position, to: Position & { kind?: string }, walls: readonly Rect[]): string {
+  const bearing = bearingTo(from, to, walls);
+  if (Math.hypot(from.x - to.x, from.y - to.y) < 2) return bearing;
+  const direction = compassDirection(from, to);
+  const short = direction.split('-').map(part => part[0]).join('');
+  return (bearing === 'IN REACH' ? bearing + '   ' + direction : bearing) + ' (' + short + ')';
 }

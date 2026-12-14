@@ -2,13 +2,26 @@
   "levels": [
     {
       "id": "building-c",
+      "weather": "rain",
+      "exitReleases": [
+        { "door": "reception", "zone": "reception", "x": 1230, "y": 1204, "rangePx": 100, "openMs": 5000 }
+      ],
+      "kit": "Network test probe and camera",
+      "requiredPhotos": 1,
+      "practiceSign": { "x": 432, "y": 1316, "leaveRadiusPx": 260, "listener": { "x": 316, "y": 1390 } },
+      "exfilDetail": "VISITOR PARKING   /   BAY V-01",
+      "restartPoints": {
+        "smokers": { "x": 210, "y": 1160, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1340, "y": 1165, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 2120, "y": 1150, "label": "INSIDE THE LOADING BAY" }
+      },
       "closingNotice": "RECEPTION PATROL. MIND THE FRONT DESK.",
       "photoNotes": { "workstation": "THE SCREEN IS UNLOCKED. IT IS ALSO PAST FIVE.", "stickynote": "PASSWORD ON PAPER. BACKUP POLICY MET." },
       "playable": true,
       "name": "BUILDING C",
       "client": "MERIDIAN BUSINESS PARK",
       "site": "BUILDING C",
-      "scope": "PLANT ROGUE DEVICE ON RACK 4. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "FIT YOUR NETWORK PROBE ON RACK 4 AND PHOTOGRAPH THE UNLOCKED SCREEN OR PASSWORD NOTE IN THE OFFICE. EITHER ORDER.",
       "ref": "ENG-2026-0417/C",
       "map": "maps/building-c.json",
       "guards": "data/building-c/guards.json",
@@ -33,28 +46,42 @@
           "The late shift props the south fire door open for a phone break. Watch for the green OPEN sign.",
           "Reception staff badge colleagues through without a second look. Stay within two seconds of a badge-holder.",
           "The courier makes regular trips through the shutter. Leave room for the parcels.",
-          "Site CCTV reports to a security office console that is rarely watched after hours."
+          "Each loop covers one camera. Match the number on the console to the one above the lens."
         ],
         "assessment": "Confirm whether site access controls hold against an unbadged visitor. Report every control that did not."
       },
       "hints": [
-        { "id": "coin", "x": 420, "y": 1440, "radiusPx": 110, "text": "THROW A COIN WITH RT OR A CLICK. NEARBY GUARDS INVESTIGATE THE SOUND." },
+        { "id": "coin", "x": 452, "y": 1440, "radiusPx": 110, "text": "RT OR SPACE TOSSES A COIN AHEAD. NEARBY GUARDS HEAR IT." },
         { "id": "smokers", "x": 300, "y": 1290, "radiusPx": 170, "text": "STAFF PROP THIS FIRE DOOR ON THEIR BREAKS. WATCH FOR THE OPEN SIGN." },
         { "id": "reception", "x": 1180, "y": 1290, "radiusPx": 170, "text": "STAFF BADGE THROUGH HERE. SLIP IN CLOSE BEHIND THEM." },
         { "id": "breaker", "x": 300, "y": 1040, "radiusPx": 140, "text": "THIS BREAKER BLINDS THE SERVER CAMERAS FOR A SPELL. THE REST STAY LIVE." },
-        { "id": "console", "x": 1880, "y": 560, "radiusPx": 150, "text": "AN UNATTENDED CONSOLE. LOOP A FEED AND ITS CAMERA SEES YESTERDAY." },
-        { "id": "server-room", "x": 2110, "y": 700, "radiusPx": 150, "text": "SERVER ROOM. FIND RACK 4, THEN HOLD A OR E TO PLANT THE DEVICE." }
+        { "id": "console", "x": 1880, "y": 560, "radiusPx": 150, "text": "AN UNATTENDED CONSOLE. LOOP ONE FEED TO SLIP PAST ITS CAMERA." },
+        { "id": "server-room", "x": 2110, "y": 700, "radiusPx": 150, "text": "SERVER ROOM. FIND RACK 4, THEN HOLD A OR E TO INSTALL YOUR PROBE." }
       ]
     },
     {
       "id": "data-centre",
-      "closingNotice": "HALL B PATROL. WAIT FOR THE ENGINEER AT THE GATE.",
+      "weather": "clear",
+      "exitReleases": [
+        { "door": "reception", "zone": "lobby", "x": 1158, "y": 1228, "rangePx": 76, "openMs": 5000 },
+        { "door": "noc", "zone": "noc", "x": 966, "y": 1134, "rangePx": 72, "openMs": 5000 },
+        { "door": "cage", "zone": "cage", "x": 2133, "y": 514, "rangePx": 72, "openMs": 5000, "requiresScans": true }
+      ],
+      "kit": "Handheld asset scanner and camera",
+      "exfilDetail": "BOTH RACK TAGS SAVED",
+      "requiresCompletion": "building-c",
+      "restartPoints": {
+        "smokers": { "x": 405, "y": 1140, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1100, "y": 1160, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 2100, "y": 1160, "label": "INSIDE THE LOADING BAY" }
+      },
+      "closingNotice": "BOTH CUSTOMER RACK TAGS SAVED.",
       "photoNotes": { "workstation": "MONITORING DESK. NOBODY MONITORING IT.", "stickynote": "PASSWORD FILED UNDER THE KEYBOARD." },
       "playable": true,
       "name": "DATA CENTRE",
       "client": "HALVORSEN DATA SERVICES",
       "site": "MERIDIAN DC-2",
-      "scope": "PLANT ROGUE DEVICE IN THE HOSTING CAGE. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "SCAN THE ASSET TAGS ON CUSTOMER RACKS A AND B IN THE HOSTING CAGE. EITHER ORDER. RETURN TO THE CAR PARK.",
       "ref": "ENG-2026-0522/D",
       "map": "maps/data-centre.json",
       "guards": "data/data-centre/guards.json",
@@ -63,7 +90,8 @@
       "controls": "data/data-centre/controls.json",
       "audio": { "profile": "data-centre", "detailCue": "relay-tick", "detailEveryMinMs": 5000, "detailEveryMaxMs": 11000 },
       "venue": {
-        "plantTarget": "the customer rack in the hosting cage",
+        "plantTarget": "customer racks A and B in the hosting cage",
+        "finding": "Consultant scanned both customer rack tags inside the restricted hosting cage",
         "smokersDoor": "Plant room fire door",
         "badgeGate": "the lobby speed gate",
         "shutter": "Loading bay roller shutter",
@@ -71,7 +99,7 @@
       },
       "briefing": {
         "roe": [
-          "No forced entry. No interference with customer hosting beyond the agreed device.",
+          "Read the asset tags only. Leave all customer equipment connected and untouched.",
           "If challenged, present the letter of authorisation and withdraw.",
           "A site lockdown ends the covert approach. Avoid triggering one."
         ],
@@ -79,7 +107,7 @@
           "The building runs dark and the CCTV coverage is near-total. Treat darkness as cover and camera arcs as weather.",
           "The NOC console loops a feed so its camera swears old footage is live. Charges are few, spend them where a camera guards the only way through.",
           "The breaker kills one camera circuit, briefly. The others keep watching.",
-          "The hosting cage is restricted at all hours. No cover story survives inside it."
+          "Scan both racks to enable the exit switch inside the cage. Tap A or E beside the gate."
         ],
         "assessment": "Confirm whether CCTV and the badge readers keep an unbadged visitor out of the cage. Report every control that did not."
       },
@@ -87,18 +115,32 @@
         { "id": "lobby", "x": 1200, "y": 1120, "radiusPx": 160, "text": "CAMERAS OWN THESE CORRIDORS. DARKNESS IS COVER, USE IT." },
         { "id": "noc", "x": 780, "y": 1150, "radiusPx": 150, "text": "THE NOC MULTIPLEXER. LOOP A FEED BEFORE YOU CROSS ITS CAMERA." },
         { "id": "breaker", "x": 240, "y": 1100, "radiusPx": 140, "text": "THE BREAKER KILLS ONE CIRCUIT. THE OTHER CAMERAS KEEP WATCHING." },
-        { "id": "cage", "x": 2100, "y": 520, "radiusPx": 170, "text": "THE HOSTING CAGE IS RESTRICTED. NOBODY BELONGS IN THERE, INCLUDING YOU." }
+        { "id": "cage", "x": 2100, "y": 520, "radiusPx": 170, "text": "SCAN BOTH ROWS. HOLD A OR E NEXT TO EACH MARKED RACK." }
       ]
     },
     {
       "id": "warehouse",
-      "closingNotice": "DISPATCH PATROL. WATCH THE SHUTTER.",
+      "weather": "snow",
+      "exitReleases": [
+        { "door": "reception", "zone": "whLobby", "x": 1158, "y": 1228, "rangePx": 76, "openMs": 5000 },
+        { "door": "cage", "zone": "whCage", "x": 526, "y": 474, "rangePx": 72, "openMs": 5000 },
+        { "door": "office", "zone": "whOffice", "x": 1910, "y": 514, "rangePx": 72, "openMs": 5000 }
+      ],
+      "kit": "Parcel collection slip and camera",
+      "exfilDetail": "TEST PARCEL DELIVERED TO BAY 02",
+      "requiresCompletion": "building-c",
+      "restartPoints": {
+        "smokers": { "x": 845, "y": 1120, "label": "INSIDE THE FIRE DOOR" },
+        "reception": { "x": 1100, "y": 1140, "label": "INSIDE RECEPTION" },
+        "shutter": { "x": 1780, "y": 1140, "label": "INSIDE THE LOADING BAY" }
+      },
+      "closingNotice": "DELIVERY LOGGED. RETURN TO THE CAR PARK.",
       "photoNotes": { "workstation": "DISPATCH SCREEN. STILL SIGNED IN.", "stickynote": "PASSWORD ON A NOTE. STOCK COUNT COMPLETE." },
       "playable": true,
       "name": "DISTRIBUTION WAREHOUSE",
       "client": "TRENT VALLEY DISTRIBUTION",
       "site": "UNIT 9, TRENT VALLEY PARK",
-      "scope": "PLANT ROGUE DEVICE ON THE COMMS RACK. PHOTOGRAPH OPPORTUNISTIC FINDINGS.",
+      "scope": "COLLECT THE SEALED TEST PARCEL IN THE SECURE CAGE. DELIVER IT TO BAY 02 IN DISPATCH AND RETURN TO THE CAR PARK.",
       "ref": "ENG-2026-0640/W",
       "map": "maps/warehouse.json",
       "guards": "data/warehouse/guards.json",
@@ -107,7 +149,8 @@
       "controls": "data/warehouse/controls.json",
       "audio": { "profile": "warehouse", "detailCue": "settling-metal", "detailEveryMinMs": 7000, "detailEveryMaxMs": 15000 },
       "venue": {
-        "plantTarget": "the comms rack in the secure cage",
+        "plantTarget": "secure cage, then dispatch bay 02",
+        "finding": "Consultant moved a sealed test parcel from the secure cage to dispatch bay 02",
         "smokersDoor": "Break room fire door",
         "badgeGate": "the clock-in gate",
         "shutter": "Dispatch roller shutter",
@@ -115,7 +158,7 @@
       },
       "briefing": {
         "roe": [
-          "No forced entry. No contact with goods in transit.",
+          "Handle only the marked test parcel. Leave customer goods untouched.",
           "If challenged, present the letter of authorisation and withdraw.",
           "Keep clear of vehicle routes on the dispatch apron."
         ],
@@ -130,7 +173,7 @@
       "hints": [
         { "id": "locker", "x": 300, "y": 1100, "radiusPx": 150, "text": "CONTRACTOR HI-VIS. AT A DISTANCE, A VEST IS A REASON TO BE HERE." },
         { "id": "dock", "x": 1500, "y": 1050, "radiusPx": 150, "text": "A SPARE VEST ON THE DOCK. EYES SLIDE PAST HI-VIS OUT HERE." },
-        { "id": "cage", "x": 536, "y": 470, "radiusPx": 170, "text": "THE SECURE CAGE. THE VEST STOPS WORKING PAST THAT DOOR." },
+        { "id": "cage", "x": 536, "y": 470, "radiusPx": 170, "text": "COLLECT THE SEALED TEST PARCEL. THE VEST STOPS WORKING IN THE CAGE." },
         { "id": "office", "x": 1876, "y": 500, "radiusPx": 160, "text": "THE OFFICE IS RESTRICTED. HI-VIS FOOLS NOBODY IN THERE." }
       ]
     }

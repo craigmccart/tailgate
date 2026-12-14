@@ -7,6 +7,13 @@ export const OBJECTIVES = {
   /** How close, in pixels, the player must be to an objective to interact. */
   interactRangePx: 48,
 
+  /** A photo can be taken from the aisle behind the desk chair. */
+  photoRangePx: 92,
+  scanRangePx: 92,
+  parcelRangePx: 60,
+  scanHoldMs: 1500,
+  parcelHoldMs: 1000,
+
   /** Planting the rogue device on rack 4: hold this long, uninterrupted. */
   plantHoldMs: 3000,
 

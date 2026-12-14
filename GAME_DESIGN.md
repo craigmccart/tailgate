@@ -18,7 +18,7 @@ You're a red teamer with a letter of authorisation in one pocket and a rogue dev
 
 Moment to moment (60-90 seconds): observe patrol timings, badge schedules and camera sweeps, pick a route, execute, survive the complication, adapt.
 
-Mission: ingress, cross reception and the office floor, reach the restricted corridor, plant the device in the server room, exfil to the van, receive the Engagement Report.
+Building C mission: ingress, cross reception and the office floor, reach the restricted corridor, install the probe and collect the evidence required by the brief, return to the van and receive the Engagement Report.
 
 Target mission length: 10-15 minutes for a first clear.
 
@@ -57,7 +57,7 @@ State machine: PATROL, CURIOUS, SEARCHING, ALERT, SWEEP, back to PATROL.
 
 - **Level 0, calm.** Normal routines.
 - **Level 1, cautious.** Guards walk faster and add extra patrol nodes. Decays back to calm after 60 seconds without incident.
-- **Level 2, lockdown.** Badge doors deny everyone, guards sweep the floor, exfil only via the loading dock or fire exit. Does not decay.
+- **Level 2, lockdown.** Badge doors and the CCTV console lock for a 30-second sweep. The site then returns to cautious. Repeat alarms during a sweep do not extend it. The HUD and console show the remaining time.
 
 ## The level: Meridian Business Park, Building C
 
@@ -75,10 +75,10 @@ Design for five. Build three in v1, all five by v1.0 if time allows.
 
 ## Objectives
 
-- **Primary**: plant the rogue device on rack 4 in the server room. Hold interact for 3 seconds, uninterrupted.
-- **Secondary** (v1 ships two): photograph an unlocked, unattended workstation. Photograph the password sticky note in the office. Each one is a bonus finding in the report.
-- **Exfil**: return to the van. Mission ends, report generates.
-- Checkpoints: on first entering the building, and immediately after planting the device.
+- **Primary.** Install the probe on rack 4 in Building C, scan both customer racks at the data centre or move the test parcel from the warehouse cage to dispatch. The probe takes three uninterrupted seconds.
+- **Evidence.** Building C requires one photo of either the unlocked workstation or the password note in the office. The probe and photo can be completed in either order. The second photo is a bonus. Both photos remain optional on the other sites.
+- **Exfil.** Return to the van at Building C or the marked car park return point at the other sites to generate the report.
+- Checkpoints save on entry and again after the final primary action.
 
 ## The Engagement Report (end screen, the signature)
 
@@ -139,7 +139,7 @@ Done when: a public URL and a repo Craig would happily put on his CV.
 
 ## v2 build phases
 
-v2 was confirmed by Craig in July 2026: a full art pass, two new buildings, and the camera hijack and hi-vis disguise mechanics, un-parked from the parking lot below. The campaign is three jobs with sequential unlocks: complete a contract at any rating and the next one is countersigned. Progress (unlocks and per-contract best ratings) joins settings in localStorage. Same rules as v1: one branch and one PR per phase, greybox before dressing, everything data-driven.
+v2 was confirmed by Craig in July 2026: a full art pass, two new buildings, and the camera hijack and hi-vis disguise mechanics, un-parked from the parking lot below. The campaign starts with Building C. Its updated report at any rating opens both later jobs. Local storage keeps settings, best ratings, times and the highest photo count returned in a single completion. Same rules as v1: one branch and one PR per phase, greybox before dressing, everything data-driven.
 
 **Phase 7, multi-level foundation.** Level registry in `public/data/levels.json`, per-level data folders, contract-select screen styled as the consultancy's engagement schedule, per-contract best ratings and unlocks persisted, BuildingScene parameterised by level id.
 Done when: Building C launches via contract select and plays identically to v1, the best rating survives a reload, and completing it countersigns the second contract slot.
@@ -227,6 +227,18 @@ Done when: a fresh session hears the rain after sign-in, the office sounds diffe
 **Phase 29, closing rounds.** Once the device is in, one guard per site changes rounds. Reception, Hall B and dispatch each have their own closing route and notice. The second patrol carries on. Planting never raises the alarm. Interrupted holds explain why, evidence earns a short field note and the HUD guides the return without hiding interactions.
 
 **Phase 30, playtest build.** The Controls sheet explains the coin and its silver landing ring. The site survey shows the crew at their first stops and names the entrances and rack during the wide shot. The playtest build includes fresh screenshots and a review of the complete campaign.
+
+**Phase 31, playtest fixes.** The engagement schedule follows the visitor kiosk and skips locked contracts. Read the active Xbox controller across browser slots. RT alone or Space throws a coin ahead. The wide field view keeps the objective and its bearing at the right edge. The network test probe is already in the consultant's kit. The CCTV console explains what a loop does and how long it lasts. A detention notice waits for confirmation. Entrance restarts use a clear spot in the same room. A guard outside waits by the nearest entrance to resume patrol, or heads for the shutter in lockdown. Timed gates show a countdown and give a guard already crossing up to 1.1 seconds to clear the threshold. Start toggles pause on fresh presses. A held movement stick must return to centre or change direction before moving the selection. Guards build suspicion 8 percent more slowly and chase the last sighting when contact breaks. Furniture affects movement, pathfinding and coin landings. The server room vent is a short floor grille.
+
+Building C starts beside the van in visitor bay V-01. Skippable first-run practice demonstrates the three noise ranges with a hearing marker, the photo hold and a free coin throw. Practice cannot add evidence, distract a guard with a coin or spend mission coins. A shutter sounds on a successful photo. Each camera has a number that matches the console selection and loop timer. An alert guard reaching the last sighting turns towards audible footsteps along a clear route or searches until the existing chase timer expires.
+
+The office stays rainy. At the data centre on a clear night, scan the asset tags on both marked customer racks in the hosting cage in either order. Hold A or E for 1.5 seconds at each rack. Every badge door has an inside exit button that works even during lockdown. Only the hosting cage requires both scans first. Tap A or E to open the door for five seconds. The release resets when you leave and never closes on a player still crossing. Staff badges still control entry. At the warehouse in light snow, collect the sealed test parcel inside the secure cage and take it across the floor to dispatch bay 02. Hold A or E for one second to collect or deliver. Completed scans and the parcel survive detention. Both jobs finish at the marked return point in the car park. Weather affects presentation and audio only. Screen effects control falling rain and snow.
+
+Finish the probe, one office photo and the return to the van before both other engagements open together. Older saves retain ratings and times but need a completion with recorded evidence. A press that finishes printing the report cannot also leave it.
+
+After all three contracts are complete, a one-time sign-off shows each best rating and fastest time before the last report. Returning players with three completed contracts receive it at the kiosk.
+
+Done when the checks pass, the entrance checkpoints and objective routes are tested across all three jobs, and the preview is available for a physical controller check.
 
 ## v2 parking lot (still parked, do not build)
 
