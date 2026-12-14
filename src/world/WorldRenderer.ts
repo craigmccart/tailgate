@@ -103,6 +103,29 @@ interface RenderedWallFaces {
  * world.
  */
 export class WorldRenderer {
+  private readonly chairs: {
+    x: number; y: number; offset: number; speed: number;
+    parts: { image: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite; start: number }[];
+  }[] = [];
+
+  /** A light nudge on the castors, with no force applied to the player. */
+  brushChairs(x: number, y: number, dtMs: number, enabled: boolean): void {
+    const dt = Math.min(0.05, dtMs / 1000);
+    for (const chair of this.chairs) {
+      const dx = chair.x - x;
+      const distance = Math.hypot(dx, chair.y - y);
+      if (distance > 30 && chair.offset === 0) continue;
+      const target = Math.sign(dx) * Math.max(0, 30 - distance) * 0.28;
+      chair.speed += (target - chair.offset) * 125 * dt;
+      chair.speed *= Math.exp(-12 * dt);
+      chair.offset += chair.speed * dt;
+      if (!enabled || (target === 0 && Math.abs(chair.offset) + Math.abs(chair.speed) < 0.05)) {
+        chair.offset = chair.speed = 0;
+      }
+      for (const part of chair.parts) part.image.x = part.start + chair.offset;
+    }
+  }
+
   private readonly grid: Phaser.GameObjects.Graphics;
   private readonly litList: Phaser.GameObjects.GameObject[] = [];
 
@@ -650,7 +673,7 @@ export class WorldRenderer {
       if (draw.kind === 'missing' || draw.kind === 'marking') continue;
       // The silhouette drop shadow follows whichever sprite draws (P24-16):
       // same texture, scale and angle, offset by the venue profile.
-      scene.add
+      const shadow = scene.add
         .sprite(
           prop.x + profile.propShadow.offsetX,
           prop.y + profile.propShadow.offsetY,
@@ -665,7 +688,14 @@ export class WorldRenderer {
       if (draw.kind === 'rendered') {
         this.litList.push(sprite);
       }
-      this.addPropContactShadow(scene, prop, sprite, profile);
+      const contact = this.addPropContactShadow(scene, prop, sprite, profile);
+      if (prop.key === 'env_chair') {
+        const images = contact ? [sprite, shadow, contact] : [sprite, shadow];
+        this.chairs.push({
+          x: prop.x, y: prop.y, offset: 0, speed: 0,
+          parts: images.map(image => ({ image, start: image.x })),
+        });
+      }
     }
   }
 
@@ -682,7 +712,7 @@ export class WorldRenderer {
     prop: DecorationPoint,
     sprite: Phaser.GameObjects.Sprite,
     profile: VenueVisualProfile
-  ): void {
+  ): Phaser.GameObjects.Image | undefined {
     if (!scene.textures.exists(PROP_CONTACT_TEXTURE_KEY)) {
       return;
     }
@@ -690,7 +720,7 @@ export class WorldRenderer {
       sprite.displayWidth,
       sprite.displayHeight
     );
-    scene.add
+    return scene.add
       .image(
         prop.x,
         prop.y + sprite.displayHeight * CONTACT_SHADOW.prop.offsetFactor,
