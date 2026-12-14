@@ -28,6 +28,7 @@ import { PALETTE_HEX } from '../config/palette';
 import { THROW } from '../config/throw';
 import { IMAGE_ASSETS } from '../config/tiles';
 import { NOISE_RING_TINT } from '../config/zones';
+import { InsideRelease } from '../systems/insideRelease';
 import { Door } from '../entities/Door';
 import type { Guard, GuardState } from '../entities/Guard';
 import { Player } from '../entities/Player';
@@ -136,6 +137,7 @@ export class BuildingScene extends Phaser.Scene {
   /** What each guard is thinking, drawn over their head. */
   private awareness!: GuardAwareness;
   private doors: Door[] = [];
+  private exitRelease?: InsideRelease;
   private staff: Staff[] = [];
   private throwController!: ThrowController;
   private objectives!: ObjectiveSystem;
@@ -626,6 +628,7 @@ export class BuildingScene extends Phaser.Scene {
     if (this.consoleOpen && getMission().alertLevel >= HIJACK.lockoutAlertLevel) {
       this.closeConsole('denied');
     }
+    this.exitRelease?.update(now, this.player, getMission().planted, interactPressed && !this.consoleOpen);
     this.updateDoorsAndStaff(now, delta);
     this.world.brushChairs(this.player.x, this.player.y, delta, getSettings().screenEffects);
     this.trackIngressAndCheckpoint();
@@ -752,11 +755,12 @@ export class BuildingScene extends Phaser.Scene {
     }
     // The objective prompt wins, then the console, then a pickup, then the
     // breaker. The multiplexer overlay owns the screen while it is open.
-    const consoleLine = this.updateConsole(interactPressed, now);
+    // The NOC desk and console ranges overlap. Honour the visible photo prompt.
+    const consoleLine = objTick.prompt ? null : this.updateConsole(interactPressed, now);
     const pickupLine = this.consoleOpen ? null : this.updateHivisPickups(interactPressed);
     this.promptText.setText(
       this.consoleOpen ? '' : (objTick.prompt ?? (this.practice?.active ? this.practice.prompt : null) ??
-        consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
+        this.exitRelease?.prompt ?? consoleLine ?? pickupLine ?? camTick.prompt ?? (now < this.fieldNote.until ? this.fieldNote.line : ''))
     );
     this.promptText.setScale(getSettings().hudScale).setVisible(!!this.promptText.text);
 
@@ -1316,7 +1320,16 @@ export class BuildingScene extends Phaser.Scene {
   }
 
   private spawnDoors(map: BuildingMap): void {
-    this.doors = map.doors.map((rect) => new Door(this, rect));
+    const panel = this.level.exitRelease;
+    const room = map.zones.find(zone => zone.name === panel?.zone);
+    this.exitRelease = undefined;
+    this.doors = map.doors.map(rect => {
+      if (panel && room && rect.kind === 'badge' && rect.id === panel.door) {
+        this.exitRelease = new InsideRelease(panel, room, rect);
+        return new Door(this, rect, this.exitRelease);
+      }
+      return new Door(this, rect);
+    });
   }
 
   private spawnStaff(): void {
@@ -1619,7 +1632,14 @@ export class BuildingScene extends Phaser.Scene {
       if (target.kind !== 'plant') objective.instruction = 'HOLD A OR E FOR ' + action.ms / 1000 + 's';
     }
     if (target?.kind === 'exfil' && !returnToVan) objective.heading = 'RETURN TO THE CAR PARK';
-    if (target && !this.practice?.active) objective.direction = objectiveBearing(this.player, target, this.beamOccluders);
+    if (target?.kind === 'exfil' && this.exitRelease?.inside && !this.exitRelease.open) {
+      objective.heading = 'OPEN THE CAGE GATE';
+      objective.detail = 'EXIT SWITCH INSIDE THE CAGE';
+      objective.instruction = this.exitRelease.inReach ? 'PRESS A OR E' : 'MOVE CLOSER';
+      objective.direction = objectiveBearing(this.player, this.exitRelease.panel, []);
+    } else if (target && !this.practice?.active) {
+      objective.direction = objectiveBearing(this.player, target, this.beamOccluders);
+    }
     if (this.practice?.active) {
       const step = this.practice.step;
       if (step === 'move') {

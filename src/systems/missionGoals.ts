@@ -6,12 +6,12 @@ type Position = { x: number; y: number };
 export type Exit = Position & { width?: number; height?: number };
 
 // Keep the HUD and the hold action in sync. Furniture does not hide a photo.
-export function inReach(from: Position, to: Position & { kind?: string }, walls: readonly Rect[] = []): boolean {
+export function inReach(from: Position, to: Position & { kind?: string; rangePx?: number }, walls: readonly Rect[] = []): boolean {
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
   const range = to.kind === 'photo' ? OBJECTIVES.photoRangePx
     : to.kind === 'scan' ? OBJECTIVES.scanRangePx
       : to.kind === 'collect' || to.kind === 'deliver' ? OBJECTIVES.parcelRangePx
-        : OBJECTIVES.interactRangePx;
+        : to.rangePx ?? OBJECTIVES.interactRangePx;
   return distance <= range && !segmentBlocked(from.x, from.y, to.x, to.y, walls);
 }
 
