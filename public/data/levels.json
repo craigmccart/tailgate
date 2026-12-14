@@ -3,6 +3,9 @@
     {
       "id": "building-c",
       "weather": "rain",
+      "exitReleases": [
+        { "door": "reception", "zone": "reception", "x": 1230, "y": 1204, "rangePx": 100, "openMs": 5000 }
+      ],
       "kit": "Network test probe and camera",
       "requiredPhotos": 1,
       "practiceSign": { "x": 432, "y": 1316, "leaveRadiusPx": 260, "listener": { "x": 316, "y": 1390 } },
@@ -59,7 +62,11 @@
     {
       "id": "data-centre",
       "weather": "clear",
-      "exitRelease": { "door": "cage", "zone": "cage", "x": 2133, "y": 514, "rangePx": 72, "openMs": 5000 },
+      "exitReleases": [
+        { "door": "reception", "zone": "lobby", "x": 1158, "y": 1228, "rangePx": 76, "openMs": 5000 },
+        { "door": "noc", "zone": "noc", "x": 966, "y": 1134, "rangePx": 72, "openMs": 5000 },
+        { "door": "cage", "zone": "cage", "x": 2133, "y": 514, "rangePx": 72, "openMs": 5000, "requiresScans": true }
+      ],
       "kit": "Handheld asset scanner and camera",
       "exfilDetail": "BOTH RACK TAGS SAVED",
       "requiresCompletion": "building-c",
@@ -114,6 +121,11 @@
     {
       "id": "warehouse",
       "weather": "snow",
+      "exitReleases": [
+        { "door": "reception", "zone": "whLobby", "x": 1158, "y": 1228, "rangePx": 76, "openMs": 5000 },
+        { "door": "cage", "zone": "whCage", "x": 526, "y": 474, "rangePx": 72, "openMs": 5000 },
+        { "door": "office", "zone": "whOffice", "x": 1910, "y": 514, "rangePx": 72, "openMs": 5000 }
+      ],
       "kit": "Parcel collection slip and camera",
       "exfilDetail": "TEST PARCEL DELIVERED TO BAY 02",
       "requiresCompletion": "building-c",

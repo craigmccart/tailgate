@@ -79,10 +79,11 @@ export class Door {
       const { x, y } = release.panel;
       scene.add.rectangle(x, y, 14, 19, PALETTE_HEX.base).setStrokeStyle(1, PALETTE_HEX.text).setDepth(26);
       this.switchLight = scene.add.rectangle(x, y, 8, 11, PALETTE_HEX.sheet).setDepth(27);
-      this.switchLabel = scene.add.text(x + 12, y, 'EXIT SWITCH', {
+      const facingLeft = rect.height > rect.width && x < cx;
+      this.switchLabel = scene.add.text(x + (facingLeft ? -12 : 12), y, 'EXIT SWITCH', {
         fontFamily: FONTS.mono, fontSize: '11px', color: PALETTE.amber, backgroundColor: PALETTE.base,
         padding: { x: 5, y: 3 },
-      }).setOrigin(0, 0.5).setDepth(27).setResolution(2).setVisible(false);
+      }).setOrigin(facingLeft ? 1 : 0, 0.5).setDepth(27).setResolution(2).setVisible(false);
     }
     this.applyOpen(false);
   }
