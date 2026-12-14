@@ -30,6 +30,7 @@ export interface PickupPoint {
 
 /** A collision rectangle read from the Tiled `walls` object layer. */
 export interface WallRect {
+  name?: string;
   x: number;
   y: number;
   width: number;
@@ -222,6 +223,7 @@ export class BuildingMap {
       const props = obj.properties as { name: string; value: unknown }[] | undefined;
       const material = readWallMaterial(props?.find((p) => p.name === 'material')?.value);
       return {
+        name: obj.name,
         x: obj.x ?? 0,
         y: obj.y ?? 0,
         width: obj.width ?? 0,

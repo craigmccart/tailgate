@@ -287,8 +287,16 @@ describe('Phase 24 dressing', () => {
     expect(warnings).toEqual([]);
   });
 
-  it('marks the Building C van wall none, so no wall face draws over the van', () => {
-    const van = parseMapData(buildingC).walls.find((w) => w.x === 180 && w.y === 1360)!;
+  it('parks the solid Building C van inside visitor bay V-01 without drawing a wall over it', () => {
+    const bank = markingsOf('building-c').find(m => m.kind === 'parking_bay' && m.text === 'VISITOR')!;
+    const sprite = layerObjects('building-c', 'props').find(p => p.name === 'env_van')!;
+    const van = parseMapData(buildingC).walls.find(w =>
+      w.x + w.width / 2 === sprite.x && w.y + w.height / 2 === sprite.y)!;
+    expect(sprite.rotation).toBe(0);
+    expect(overlapShare(van, [{ ...bank, width: bank.width / bank.bays! }])).toBe(1);
+    const spawn = layerObjects('building-c', 'spawn').find(p => p.name === 'playerStart')!;
+    expect(spawn.x).toBeLessThan(van.x - 16);
+    expect(Math.hypot(spawn.x! - van.x, spawn.y! - sprite.y!)).toBeLessThan(OBJECTIVES.exfilRangePx);
     expect(van.material).toBe('none');
     expect(wallTopMaterial(van, ctxFor(buildingC, 'building-c'))).toBeNull();
     expect(wallSideSegments(van, ctxFor(buildingC, 'building-c'))).toEqual([]);
