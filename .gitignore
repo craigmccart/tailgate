@@ -13,6 +13,7 @@ dist/
 .claude/
 .remember/
 *.local
+*.bak
 
 # OS noise
 Thumbs.db

@@ -6,7 +6,7 @@ A skippable camera tour shows you the target rack, three entrances and the van. 
 
 Complete Building C at any rating to unlock the data centre and warehouse together. Your best rating and time for each contract are saved between sessions.
 
-[Play the live release](https://tailgate-three.vercel.app)
+[Play the live release](https://playtailgate.vercel.app)
 
 Full design document: [GAME_DESIGN.md](GAME_DESIGN.md).
 
