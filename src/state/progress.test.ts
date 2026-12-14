@@ -69,3 +69,26 @@ describe('contract availability', () => {
     expect(await availability()).toEqual([true, true, true]);
   });
 });
+
+describe('campaign sign-off', () => {
+  it.each(['warehouse', 'data-centre'])('recognises %s last and celebrates once', async last => {
+    const p = await fresh();
+    p.recordCompletion('building-c', 'NOISY', 45, 1);
+    p.recordCompletion(last === 'warehouse' ? 'data-centre' : 'warehouse', 'GHOST', 35, 0);
+    expect(p.pendingCampaignAward()).toBe(false);
+    p.recordCompletion(last, 'DETAINED', 85, 0);
+    expect(p.pendingCampaignAward()).toBe(true);
+    p.acknowledgeCampaign();
+    p.recordCompletion(last, 'GHOST', 34, 0);
+    expect(p.pendingCampaignAward()).toBe(false);
+  });
+
+  it('recognises existing saves and honours the first contract evidence requirement', async () => {
+    const levels = Object.fromEntries(schedule.levels.map(l => [l.id, { completions: 1, bestPhotoCount: 0 }]));
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify({ version: 1, levels }) });
+    const p = await fresh();
+    expect(p.pendingCampaignAward()).toBe(false);
+    p.recordCompletion('building-c', 'PROFESSIONAL', 65, 1);
+    expect(p.pendingCampaignAward()).toBe(true);
+  });
+});

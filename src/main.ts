@@ -1,3 +1,4 @@
+import { CampaignScene } from './scenes/CampaignScene';
 import { SiteViewScene } from './scenes/SiteViewScene';
 import { installTextureFilters } from './world/applyTextureFilters';
 import { LIGHTING } from './config/lighting';
@@ -92,6 +93,7 @@ async function boot(): Promise<void> {
       BuildingScene,
       FieldOverlayScene,
       ReportScene,
+      CampaignScene,
       PauseScene,
       SettingsScene,
       HijackScene,
