@@ -1,4 +1,5 @@
-import { OBJECTIVES } from '../config/objectives';
+import { inReach } from './missionGoals';
+import type { Rect } from './occlusion';
 
 export interface Position { x: number; y: number }
 export interface SiteGeometry {
@@ -24,10 +25,10 @@ export function surveyCamera(map: SiteGeometry, progress: number, motion: boolea
   return { x: mix(from.x, to.x), y: mix(from.y, to.y), zoom: mix(from.zoom, to.zoom) };
 }
 
-export function bearingTo(from: Position, to: Position): string {
+export function bearingTo(from: Position, to: Position & { kind?: string }, walls: readonly Rect[] = []): string {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  if (Math.hypot(dx, dy) <= OBJECTIVES.interactRangePx) return 'IN REACH';
+  if (inReach(from, to, walls)) return 'IN REACH';
   const directions = ['EAST', 'SOUTH-EAST', 'SOUTH', 'SOUTH-WEST', 'WEST', 'NORTH-WEST', 'NORTH', 'NORTH-EAST'];
   return 'HEAD ' + directions[(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8];
 }

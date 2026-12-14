@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import schedule from '../../public/data/levels.json';
 import map from '../../public/maps/building-c.json';
-import { atExit, missionGoals } from './missionGoals';
+import { bearingTo } from './survey';
+import { atExit, inReach, missionGoals } from './missionGoals';
 
 const layer = (name: string) => map.layers.find(l => l.name === name)!.objects;
 const points = layer('objectives').map(({ name, type, x, y }) => ({ id: name, kind: type, x, y }));
@@ -19,6 +20,25 @@ describe('Building C scope', () => {
       expect(goals.ready).toBe(false);
       expect(goals.target).toEqual(photo);
     }
+  });
+
+  it.each(photos)('can photograph $id from either side and behind its chair', (photo) => {
+    expect(layer('props')).toContainEqual(expect.objectContaining({ name: 'prop_desk', x: photo.x, y: photo.y }));
+    for (const [dx, dy] of [[0, 82], [-55, 0], [55, 0], [0, -38], [40, 36]]) {
+      const player = { x: photo.x + dx, y: photo.y + dy };
+      expect(inReach(player, photo, layer('walls'))).toBe(true);
+      expect(bearingTo(player, photo, layer('walls'))).toBe('IN REACH');
+    }
+    expect(inReach({ x: photo.x, y: photo.y + 120 }, photo)).toBe(false);
+  });
+
+  it('blocks photos through walls or closed doors and keeps the original probe and practice ranges', () => {
+    const photo = photos[0];
+    const player = { x: photo.x, y: photo.y + 70 };
+    const barrier = [{ x: photo.x - 20, y: photo.y + 30, width: 40, height: 10 }];
+    expect(inReach(player, photo, barrier)).toBe(false);
+    expect(bearingTo(player, photo, barrier)).toBe('HEAD NORTH');
+    for (const kind of ['plant', 'practice']) expect(inReach(player, { ...photo, kind })).toBe(false);
   });
 
   it.each(photos)('accepts $id before or after the probe', ({ id }) => {

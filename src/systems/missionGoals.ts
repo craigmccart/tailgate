@@ -1,7 +1,16 @@
+import { OBJECTIVES } from '../config/objectives';
+import { segmentBlocked, type Rect } from './occlusion';
 import type { ObjectivePoint } from '../world/BuildingMap';
 
 type Position = { x: number; y: number };
 export type Exit = Position & { width?: number; height?: number };
+
+// Keep the HUD and the hold action in sync. Furniture does not hide a photo.
+export function inReach(from: Position, to: Position & { kind?: string }, walls: readonly Rect[] = []): boolean {
+  const distance = Math.hypot(to.x - from.x, to.y - from.y);
+  if (to.kind !== 'photo') return distance <= OBJECTIVES.interactRangePx;
+  return distance <= OBJECTIVES.photoRangePx && !segmentBlocked(from.x, from.y, to.x, to.y, walls);
+}
 
 /** A solid vehicle can be approached from any side. Other sites use a return point. */
 export function atExit(exit: Exit, x: number, y: number, range: number): boolean {
