@@ -20,7 +20,7 @@ const manifest = parseRenderedManifest(JSON.parse(manifestRaw));
 
 const MAPS = [['building-c', buildingC], ['warehouse', warehouse], ['data-centre', dataCentre]] as const;
 const NONE_WALLS: Record<string, [number, number][]> = {
-  'building-c': [[180, 1360]],
+  'building-c': [[500, 1348]],
   warehouse: [[700, 560], [1400, 560], [400, 760], [1100, 760], [1800, 760]],
   'data-centre': [[260, 340], [1300, 340], [260, 470], [1300, 470], [260, 600], [1300, 600]],
 };

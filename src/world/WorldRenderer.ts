@@ -178,7 +178,7 @@ export class WorldRenderer {
       const width = bank.width / count;
       for (let i = 0; i < count; i++) {
         markings.push({ kind: 'bay_number', x: bank.x + i * width, y: bank.y + 16,
-          width, height: 16, text: 'V-' + String(i + 1).padStart(2, '0') });
+          width, height: 16, text: (bank.text ? bank.text + ' ' : '') + 'V-' + String(i + 1).padStart(2, '0') });
       }
     }
     return markings;
